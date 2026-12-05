@@ -22,11 +22,57 @@ Seven prefixes, a small routing table with a value for each:
 | `10.5.6.128/26` | dmz 2 |
 | `10.20.30.0/24` | branch |
 
-BART builds this trie from them. The picture is not drawn by hand: it
-shows the structure that BART actually builds, printed with its debug
-dump.
+`fmt.Println(tbl)` or `tbl.Fprint(os.Stdout)` shows the content as a
+hierarchy: every prefix below its longest covering prefix, in CIDR order.
+This is the view of the routing table, independent of how the trie is
+built:
+
+```text
+IPv4 (7 prefixes)
+└─ 10.0.0.0/8 → core
+   ├─ 10.1.0.0/16 → site A
+   │  ├─ 10.1.2.0/23 → office
+   │  └─ 10.1.7.0/24 → lab
+   ├─ 10.5.6.64/26 → dmz 1
+   ├─ 10.5.6.128/26 → dmz 2
+   └─ 10.20.30.0/24 → branch
+```
+
+And this is the trie that BART builds from these prefixes:
 
 ![The example trie of chapter 8](images/example-trie.svg)
+
+The picture is not drawn freely, it follows BART's internal debug dump,
+which the tests use to compare structures:
+
+```text
+IPv4  size 7  nodes 4  skips 1  leaves 1  fringes 1
+● 0.0.0.0/0  depth 0
+└─[10] node  10.0.0.0/8  depth 1
+   │     10.0.0.0/8
+   ├─[1] node  10.1.0.0/16  depth 2
+   │  │     10.1.0.0/16
+   │  │     10.1.2.0/23
+   │  └─[7] fringe  10.1.7.0/24
+   ├─[5] skip 6 ⇒ node  10.5.6.0/24  depth 3
+   │        10.5.6.64/26
+   │        10.5.6.128/26
+   └─[20] leaf  10.20.30.0/24
+```
+
+How to read it:
+
+- a line `[octet] node  base  depth d` is a slot and the node it leads to;
+  the root is the line with `●`;
+- the indented prefixes below a node line are the prefixes of its prefix
+  table;
+- `[7] fringe` and `[20] leaf` are slot contents with their prefix;
+- `[5] skip 6 ⇒ node  10.5.6.0/24  depth 3` is a skip edge in slot 5: it
+  jumps over the octet `6` to a node at depth 3.
+
+Compare the two views: the hierarchy shows `10.5.6.64/26` directly below
+`10.0.0.0/8`, because no prefix in between covers it. In the trie it is
+two levels deeper, behind a jump, in a node of its own.
 
 Everything from the previous chapters is in there:
 
