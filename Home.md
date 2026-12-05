@@ -62,8 +62,8 @@ AMD EPYC 9275F:
 
 ## Credits
 
-BART stands on the shoulders of giants: Donald E. Knuth, who invented the
-Allotment Routing Table (ART); Yoichi Hariguchi, who
-[deciphered it](https://github.com/hariguchi/art/blob/master/docs/art.pdf);
-the engineering team at Tailscale, whose ART implementation in Go was the
-starting point; and Daniel Lemire for his blog about fast bit manipulation.
+BART stands on the shoulders of giants:
+* Donald E. Knuth, who invented the Allotment Routing Table (ART)
+* Yoichi Hariguchi, who [deciphered it](https://github.com/hariguchi/art/blob/master/docs/art.pdf)
+* the engineering team at Tailscale, whose ART implementation in Go was the starting point
+* Daniel Lemire for his blog about fast bit manipulation.
