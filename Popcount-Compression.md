@@ -27,7 +27,9 @@ positions:
 
 - a **bitset** of 256 bits, bit *i* set if position *i* is occupied;
 - a **slice** with the items of the occupied positions only, packed, in
-  ascending order of their index.
+  ascending order of their index. An item is the **payload** of its index:
+  in the prefix table a value of type `T`, e.g. a next hop; in the slots a
+  child node, or one of the space savers of the next chapters.
 
 ![A popcount-compressed sparse array](images/sparse-array.svg)
 
@@ -43,7 +45,7 @@ the number of set bits below bit *i*. This number is called the **rank** of
 *i*.
 
 In the example above, only bit 3 is set below 10, so the rank of 10 is 1,
-and its value is `items[1]`.
+and its payload is `items[1]`, B.
 
 Counting set bits is what the CPU instruction **POPCNT** (population count)
 does: it counts the ones in a 64-bit word in a single instruction. The rank
