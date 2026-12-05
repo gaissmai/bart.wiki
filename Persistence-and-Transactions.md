@@ -1,0 +1,163 @@
+# 10. Persistence and Transactions
+
+> **In short:** a router looks up millions of addresses per second while
+> its routing table changes. BART lets readers work without any lock: an
+> update never changes the table that readers see, it builds a new
+> version that shares all unchanged nodes with the old one, and a writer
+> publishes it through an atomic pointer. A single persistent update copies
+> one path; a **transaction** batches many updates and copies each node at
+> most once, which makes bursts of updates much cheaper.
+
+## Readers and writers
+
+A routing table is read far more often than it is written: every packet is
+a lookup, a route change is rare in comparison. But changes do happen,
+sometimes in bursts, for example when a BGP session resets and thousands
+of routes are withdrawn and announced again.
+
+The classic answer is a lock, a read-write mutex around the table. It works,
+but every lookup pays for taking and releasing the lock, and on many CPU
+cores the shared lock word itself becomes a bottleneck. A lookup of 10
+nanoseconds can easily cost more for its lock than for the lookup.
+
+BART takes another route: **readers never wait and never take a lock.**
+
+## Persistent updates
+
+The methods `InsertPersist`, `DeletePersist` and `ModifyPersist` don't
+change the table they are called on. They return a **new table**, and the
+old one stays exactly as it was. That is called a *persistent* update, the
+old version persists.
+
+Copying the whole table for every update would be far too expensive. It
+isn't necessary either: an update only changes the nodes on the path to its
+prefix. So a persistent update copies **only that path**, from the root to
+the node it changes, and the new nodes point to all the old, unchanged
+nodes beside the path. This is called *copy-on-write*, or *path copying*:
+
+![Copy-on-write: a persistent update copies one path](images/path-copy.svg)
+
+Version 1 and version 2 share the nodes B and D, and everything below them.
+Nobody can tell from outside: both are complete tables, each with its own
+content.
+
+The cost is one path: at most 4 nodes for IPv4, 16 for IPv6, with their
+items. In practice the copy of the root dominates, because in a full table
+the root has many occupied slots. Measured in the Tier-1 IPv4 table, one
+`InsertPersist` allocates about 9 KB in 9 allocations.
+
+## Lock-free readers
+
+With persistent updates, the concurrency pattern is simple. The current
+version of the table lives behind an atomic pointer:
+
+![Snapshots behind an atomic pointer](images/snapshots.svg)
+
+```go
+var current atomic.Pointer[bart.Table[*Route]]
+
+// readers, any number of goroutines, no locks
+route, ok := current.Load().Lookup(ip)
+
+// a writer, one at a time
+mu.Lock()
+next := current.Load().InsertPersist(pfx, route)
+current.Store(next)
+mu.Unlock()
+```
+
+- **Readers** load the pointer and look up in the version they got. That
+  version never changes while they use it, there is nothing to lock.
+- **Writers** serialize among themselves with an ordinary mutex, build the
+  next version and publish it with one atomic store.
+- A reader that still holds the old version keeps a complete, consistent
+  table. When no reader holds it anymore, the garbage collector frees the
+  nodes that only the old version used.
+
+The repository has a complete example with concurrent readers and writers
+that runs clean under the race detector: `ExampleTable_concurrent`.
+
+### Values are shared
+
+The versions share their nodes, and with them the stored values. BART never
+copies a value implicitly. That is cheap and correct, as long as one rule
+holds: **never change a stored value in place, store a new one.** If the
+value type is a pointer to a route structure, build a new structure for the
+change, and keep the old one as it is: readers of the old version may still
+be looking at it.
+
+Values without pointers, an `int` or a plain struct, are copied anyway and
+need no care.
+
+## Transactions
+
+A persistent update copies its whole path, also when the previous update
+just copied the same nodes and nobody will ever see that intermediate
+version. For a burst of updates that is wasteful: a thousand persistent
+updates copy the root a thousand times.
+
+A **transaction** fixes that. It starts from a table, collects any number
+of updates, and returns the new table at the end:
+
+```go
+tx := current.Load().Txn()
+for _, u := range updates {
+	if u.withdraw {
+		tx.Delete(u.pfx)
+	} else {
+		tx.Insert(u.pfx, u.route)
+	}
+}
+current.Store(tx.Commit())
+```
+
+The difference: **a transaction copies each node at most once.** The first
+update that touches a node copies it, as a persistent update would. But the
+copy belongs to the transaction, nobody else can see it yet, so every
+later update in the same transaction changes it in place.
+
+![A transaction copies each node at most once](images/txn-copies.svg)
+
+How much that saves depends on how close the updates are to each other.
+Measured with batches of 1,000 updates of existing routes in the Tier-1
+tables, memory allocated:
+
+| batch of 1,000 updates | as persistent updates | as one transaction |
+|---|---|---|
+| IPv4, random routes | 8.9 MB | 1.8 MB |
+| IPv4, neighboring routes | 8.6 MB | 27 KB |
+| IPv6, random routes | 4.7 MB | 1.1 MB |
+| IPv6, neighboring routes | 3.3 MB | 52 KB |
+
+Random routes still spread over many paths, the transaction saves a
+factor of four or five. Neighboring routes, as they come from one peer,
+share almost all of their path: the transaction needs about 60 times
+(IPv6) to 300 times (IPv4) less memory, and most updates cost only the
+change itself.
+
+A few rules:
+
+- The table the transaction started from stays unchanged, during and after
+  the transaction. Readers keep using it.
+- `Get`, `Lookup`, `Contains` and the other read methods of the transaction
+  see its current state, including its own updates.
+- A transaction belongs to one goroutine. `Commit` ends it, any further
+  use panics: its nodes now belong to the committed table. To throw a
+  transaction away, just drop it.
+- `bart.Lite` has the same with `LiteTxn`.
+
+## In-place updates and decoupling
+
+The in-place methods `Insert`, `Delete` and `Modify` change the table they
+are called on. They are the fastest way to build a table and fine as long
+as nobody else reads it at the same time, or everybody uses a lock.
+
+They must not be mixed with persistent updates on versions that share
+nodes: an in-place update would change a shared node, and with it the other
+versions. If a table from `InsertPersist` or a transaction shall be
+changed in place again, `Clone` gives a deep copy that shares nothing.
+
+---
+
+Previous: [9. Beyond Lookups: What the Bitsets Give](Beyond-Lookups) ·
+Next: [11. Performance Engineering in Go](Performance-Engineering-in-Go)
