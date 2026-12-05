@@ -133,20 +133,26 @@ later update in the same transaction changes it in place.
 
 How much that saves depends on how close the updates are to each other.
 Measured with batches of 1,000 updates of existing routes in the Tier-1
-tables, memory allocated:
+tables on an AMD EPYC 9275F, one core, time and memory allocated per batch:
 
-| batch of 1,000 updates | as persistent updates | as one transaction |
-|---|---|---|
-| IPv4, random routes | 8.9 MB | 1.8 MB |
-| IPv4, neighboring routes | 8.6 MB | 27 KB |
-| IPv6, random routes | 4.7 MB | 1.1 MB |
-| IPv6, neighboring routes | 3.3 MB | 52 KB |
+| batch of 1,000 updates | as persistent updates | as one transaction | in place, for reference |
+|---|---:|---:|---:|
+| IPv4, random routes | 3.9 ms, 8.9 MB | 0.98 ms, 1.8 MB | 24 µs |
+| IPv4, neighboring routes | 3.4 ms, 8.6 MB | 47 µs, 27 KB | 17 µs |
+| IPv6, random routes | 2.4 ms, 4.7 MB | 0.71 ms, 1.1 MB | 50 µs |
+| IPv6, neighboring routes | 1.5 ms, 3.3 MB | 100 µs, 52 KB | 33 µs |
 
 Random routes still spread over many paths, the transaction saves a
-factor of four or five. Neighboring routes, as they come from one peer,
-share almost all of their path: the transaction needs about 60 times
-(IPv6) to 300 times (IPv4) less memory, and most updates cost only the
-change itself.
+factor of four or five in memory and is three to four times faster.
+Neighboring routes, as they come from one peer, share almost all of their
+path: the transaction needs about 60 times (IPv6) to 300 times (IPv4) less
+memory, is 15 to 70 times faster, and most updates cost only the change
+itself. **For neighboring routes a transaction comes within a factor of
+three of updating in place**, and readers never see a half-done batch.
+
+What matters is that the routes are neighbors, not their order: the same
+1,000 neighboring routes in shuffled order allocate exactly the same, and
+take about the same time.
 
 A few rules:
 
