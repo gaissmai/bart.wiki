@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 386" width="760" height="386" role="img" aria-label="The inliner test reads the assembly">
+<title>The inliner test reads the assembly</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<text x="20" y="22" class="t" text-anchor="start">TestInlinedHotPath reads the machine code instead of trusting the compiler's diagnostics:</text>
+<rect x="20" y="44" width="330" height="40" rx="4" class="bxa"/>
+<text x="32" y="69" class="tm" text-anchor="start">go build -gcflags=-S .</text>
+<text x="370" y="69" class="t" text-anchor="start">the assembly of package bart</text>
+<line x1="185" y1="84" x2="185" y2="108" class="ac" marker-end="url(#arr)"/>
+<rect x="20" y="108" width="330" height="40" rx="4" class="bxa"/>
+<text x="32" y="133" class="tm" text-anchor="start">TEXT … (*Table[…]).Lookup</text>
+<text x="370" y="133" class="t" text-anchor="start">every TEXT line starts a function</text>
+<line x1="185" y1="148" x2="185" y2="172" class="ac" marker-end="url(#arr)"/>
+<rect x="20" y="172" width="330" height="40" rx="4" class="bxa"/>
+<text x="32" y="197" class="tm" text-anchor="start">CALL … sparse.(*Array256).InsertAt</text>
+<text x="370" y="197" class="t" text-anchor="start">every CALL is a call that was not inlined</text>
+<line x1="185" y1="212" x2="185" y2="236" class="ac" marker-end="url(#arr)"/>
+<rect x="20" y="236" width="330" height="40" rx="4" class="bxh"/>
+<text x="32" y="261" class="tm" text-anchor="start">rule 1 and rule 2</text>
+<text x="370" y="261" class="t" text-anchor="start">fail on any CALL that is not allowed</text>
+<text x="20" y="306" class="tb" text-anchor="start">rule 1:</text>
+<text x="90" y="306" class="t" text-anchor="start">no function calls bitset, sparse, art, lpm or allot, except a short allow list</text>
+<text x="90" y="326" class="ts" text-anchor="start">(InsertAt, DeleteAt, DeleteMany: write path, they shift the items)</text>
+<text x="20" y="352" class="tb" text-anchor="start">rule 2:</text>
+<text x="90" y="352" class="t" text-anchor="start">Contains and Lookup call nothing but the runtime, math/bits and</text>
+<text x="90" y="372" class="t" text-anchor="start">netip.Prefix.Contains: the whole trie walk is one function</text>
+</svg>

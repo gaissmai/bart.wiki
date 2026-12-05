@@ -1,0 +1,298 @@
+# 11. Performance Engineering in Go
+
+> **In short:** a lookup in a full Internet table takes 9 to 23 ns. That
+> leaves no room for a single unnecessary function call or heap
+> allocation. In Go this mostly means one thing: **inlining**. This chapter
+> shows how the Go compiler decides what to inline, why generics and one
+> blank import matter, how a test checks the machine code, how to write
+> benchmarks that measure what users run, and which ideas were measured and
+> thrown away.
+
+## The budget
+
+On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.0 ns for IPv6, `Lookup`
+14.0 and 23.0 ns (see [Home](Home)). That is a few dozen clock cycles for
+the whole walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
+follow a pointer.
+
+In that budget two things are expensive:
+
+- **A function call.** The call itself is cheap, but it ends the
+  optimization at the call boundary: arguments go to registers, values
+  that are live across the call are saved and reloaded, and nothing is
+  combined across the boundary. In a loop that runs 4 or 16 times per
+  lookup, this adds up.
+- **A heap allocation.** It costs time, and it costs the garbage collector
+  later. A lookup in BART allocates nothing.
+
+Both are decided by the compiler, not by the source code. So the source has
+to be written in a way that lets the compiler do the right thing, and a test
+has to check that it really does.
+
+## Inlining is decided at the call site
+
+The Go compiler *inlines* a function: it copies the function body into
+the caller instead of calling it. Whether it does that depends on the
+**inline cost** of the function, roughly the number of nodes in its
+syntax tree. The budget is **80**. Up to that, a function is inlined,
+above it not (profile-guided optimization can raise the budget for hot
+call sites, BART does not rely on that).
+
+`go build -gcflags=-m=2` shows the costs. The helpers on the lookup path:
+
+| function | cost |
+|---|---:|
+| `bitset.BitSet256.Overlaps` | 42 |
+| `sparse.Array256.Get` | 49 |
+| `netip.Addr.AsSlice` | 53 |
+| `netip.PrefixFrom` | 70 |
+| `netip.Prefix.Contains` | 182, not inlinable |
+
+All of them except `netip.Prefix.Contains` are inlined into
+`Table.Contains`:
+
+![The hot path is inlined into one function](images/inline-hotpath.svg)
+
+Some of the source is shaped by this budget:
+
+- **`sparse.Array256.Get` inlines its helpers by hand.** It needs the
+  presence test and the rank (see [5. Popcount Compression](Popcount-Compression)).
+  Both exist as methods, but `Get` repeats their two lines and loads the
+  bitset word only once. With cost 49 it stays well below the budget, a
+  test in `internal/sparse` makes sure that it stays there.
+- **The walk is written in `Table.Contains` itself,** not as a method of
+  the root node. `Table.Contains` is far too large to be inlined (cost 565),
+  so a method on the node would cost a second, real call per lookup.
+- **Small wrappers inline into user code.** `Lite.Contains` only forwards
+  to the walk of its table, cost 63. In your code the call of
+  `Lite.Contains` disappears, you pay for the walk alone.
+
+The **leaf check** is the one real call: `netip.Prefix.Contains` is too
+large. It is called at most once per lookup, and only when the walk ends
+at a leaf. An inlined replacement was measured, see
+[experiments](#experiments-that-did-not-pay).
+
+### Inlining also prevents allocations
+
+`netip.Addr.AsSlice` returns the address as a byte slice, the slice of a
+local array:
+
+```go
+var ret [16]byte
+byteorder.BEPutUint64(ret[:8], ip.addr.hi)
+byteorder.BEPutUint64(ret[8:], ip.addr.lo)
+return ret[:]
+```
+
+Compiled on its own, the array has to outlive the function, so the compiler
+moves it to the heap: `-gcflags=-m` reports `moved to heap: ret`.
+**Inlined into the lookup, the array lives on the lookup's stack** and
+nothing is allocated. The same holds for the stack of nodes in `Lookup`
+(see [8. A Lookup, Step by Step](A-Lookup-Step-by-Step)), a fixed array of
+16 pointers. With the inlining in place, a lookup allocates nothing, and
+the benchmarks check that with `-benchmem`.
+
+## Generics are compiled where they are instantiated
+
+`Table[T]` is generic, and so is most of `internal/nodes`. Go compiles
+generic code per *GC shape*: all pointer types share one shape, `int` has
+its own, `struct{}` another. And it compiles that code **in the package
+that instantiates it**. If your program uses `bart.Table[int]`, the walk of
+`Table[int].Contains` is compiled in your package, with the inline
+decisions made there.
+
+That has a surprising consequence. `Table.Contains` calls
+`n.Prefixes.Overlaps(…)`. `Prefixes` is a sparse array, `Overlaps` a method
+of the `BitSet256` embedded in it, from package `internal/bitset`. Package
+`bart` does not import `bitset` itself, only through `nodes` and `lpm`.
+Compiled like that, **`Overlaps` is not inlined**, neither in `bart` nor in
+your package, even though its cost is only 42. The same happens to
+`AndTop` in `Lookup` and to several bitset methods in `internal/nodes`.
+
+The fix is one blank import in `doc.go`:
+
+```go
+import (
+	// Inlining: the generic code of internal/nodes is compiled in this
+	// package, where Table instantiates it. Without the direct import of
+	// bitset the compiler does not inline the BitSet256 methods into it.
+	_ "github.com/gaissmai/bart/internal/bitset"
+)
+```
+
+![One blank import decides the inlining](images/blank-import.svg)
+
+With it, all bitset methods are inlined, in `bart` and in the package of
+the user. This was observed with Go 1.24, and checked in both places: in
+the assembly of `bart` and of a small program that uses `Table[int]`.
+**Why the compiler behaves like this is less important than noticing it
+at all,** and that is the job of the next test.
+
+## Trust the machine code, not the diagnostics
+
+`-gcflags=-m` prints `can inline Overlaps with cost 42`. That only says
+that the function *may* be inlined. Whether a particular call site in a
+particular package really got the body is a different question, as the
+blank import shows. A test on the `-m` output would have missed it.
+
+So `TestInlinedHotPath` reads the **assembly**:
+
+![The inliner test reads the assembly](images/inline-test.svg)
+
+It runs `go build -gcflags=-S .` and parses the output: every `TEXT` line
+starts a function, every `CALL` inside it is a call that was not inlined.
+Generic functions appear once per shape, the test merges them. Two rules:
+
+1. **No function calls the small helper packages** `bitset`, `sparse`,
+   `art`, `lpm` and `allot`. A short allow list names the exceptions with
+   a reason: `InsertAt`, `DeleteAt` and `DeleteMany` of the sparse array
+   shift the items, they are on the write path and too large to inline.
+2. **`Table.Contains` and `Table.Lookup` call nothing** but the runtime
+   (panics, stack growth), `math/bits` (the `POPCNT` fallback, see below)
+   and `netip.Prefix.Contains`. The whole trie walk is one function.
+
+Two details make the test cheap. It does not pass `-o`: without it, `go
+build` replays the compiler output from the build cache, so a second run
+costs almost nothing. With `-o`, a cached build prints no assembly at all.
+And the test only runs on amd64 and arm64, where the machine code was
+checked.
+
+The test fails if someone removes the blank import, adds a helper that is
+too large, or a new Go version changes its inliner. Then it is time to look
+again, before users notice.
+
+### POPCNT and GOAMD64
+
+The rank in `sparse.Array256.Get` counts bits with `bits.OnesCount64`. On
+amd64 that is a single `POPCNT` instruction, but only CPUs from about 2008
+on have it. With the default `GOAMD64=v1` the compiler therefore checks
+a CPU flag before every `POPCNT` and keeps a call to the software fallback.
+With `GOAMD64=v3` it may assume the instruction: in `Table.Contains` the
+flag tests and the fallback call disappear, the function shrinks from 1,143
+to 901 bytes. **Build with `GOAMD64=v3` or higher** for the numbers that
+matter. The benchmarks in the README are run with `GOAMD64=v4`.
+
+## Registers and bounds checks
+
+Two more effects are visible only in the machine code.
+
+**Registers.** A loop that runs 16 times per lookup should keep everything
+it needs in registers. Every variable that is live over the whole loop
+occupies one. The walk once kept the IP version in an `is4` variable.
+Nothing wrong with it, but it occupied a register in the hot loop, the compiler
+spilled the current octet to the stack, and on one test machine the IPv6
+miss lookup got about 25 % slower. Now the IP version comes from
+`len(octets)`, which the loop needs anyway. For the same reason a skip
+edge converts the address on each jump instead of caching it in a variable:
+jumps are rare, a cache would cost a register on every level.
+
+**Bounds checks.** Go checks every index against the length of the slice or
+array. In `Lookup`, `d &= 15` before `stack[d] = n` proves to the compiler
+that `d` fits into the stack of 16 nodes, and the check disappears. For
+`octets[d]` it stays: the slice has 4 or 16 bytes, the compiler cannot know
+which. That check is a compare of two registers and is always predicted
+correctly. `-gcflags=-d=ssa/check_bce` lists all remaining checks.
+
+## Benchmarks that measure what users run
+
+A benchmark can lie in several ways. The most subtle one in Go 1.24:
+**inside the body of a `b.Loop` loop, the compiler does not inline
+calls.** That is intended, it keeps the compiler from optimizing the
+benchmarked code away. But for a wrapper like `Lite.Contains`, which is
+inlined in user code, a benchmark written the obvious way measures a call
+that users never pay.
+
+The BART benchmarks therefore run the lookups in **batch functions**:
+
+![Batch functions keep the inlining of user code](images/bloop-batch.svg)
+
+```go
+contains: func(ips []netip.Addr, start int) (hits int) {
+	for k := start; k < start+batchSize; k++ {
+		if t.Contains(ips[k&mask]) {
+			hits++
+		}
+	}
+	return hits
+},
+```
+
+The `b.Loop` body calls the batch function once per 1,024 lookups. Inside
+it, `Contains` is inlined exactly as in user code. A helper `perOp`
+divides the elapsed time by `b.N × 1024` and reports it as `ns/op`. The
+result goes to a package variable, so the compiler cannot drop the work.
+
+A few more rules, each learned the hard way:
+
+- **Names in key=value form.** A benchmark is named like
+  `BenchmarkLookup/ip=v4/data=tier1/probe=match/op=Contains/impl=Lite`.
+  `benchstat` can then put any key into the columns: `-col /impl` compares
+  `Table` and `Lite`, `-row /ip,/probe -col /op` gives the matrix of the
+  README.
+- **`-bench` splits at the slashes.** Each part of the pattern matches one
+  level of the name, an empty part matches anything:
+  `-bench='^BenchmarkTxn$////impl=Table'`.
+- **Real data.** The lookups run against the full Tier-1 tables, with
+  addresses that hit and addresses that miss. Random prefixes would build a
+  different trie, with fewer leaves and other depths.
+- **Allocations are exact, times are not.** `B/op` and `allocs/op` are the
+  same on every machine and in every run. Times vary with the CPU, its
+  clock, and everything else that runs on the machine. Time is measured
+  with `-count=6` or more on a quiet machine, and compared with `benchstat`,
+  which reports the spread and whether a difference is significant.
+- **Check what a benchmark really measures.** The transaction benchmark of
+  [chapter 10](Persistence-and-Transactions) first had a batch called
+  `sorted`, and it was much faster than `random`. The same routes in
+  shuffled order allocated exactly the same: the speed came from the routes
+  being neighbors, not from their order. The batch is now called
+  `neighbors`.
+
+## Experiments that did not pay
+
+Every idea in BART was measured before it stayed. Some did not survive,
+and they are worth telling.
+
+**An inlined leaf check.** `netip.Prefix.Contains` is the only real call in
+the walk. It handles every case: IPv4 and IPv6, with and without zone,
+invalid prefixes. At a leaf, BART already knows the IP version and has
+removed the zone, so a short replacement for exactly that case seemed
+obvious. It was inlined as planned. Result: no gain, and IPv6 misses got
+2–5 % slower. The larger loop body cost more than the call it saved. The
+replacement was dropped, and a comment in `Table.Contains` says why, so
+nobody tries again.
+
+**A node with room for its skip edge.** The base of a skip edge needs 24
+bytes (see [7. Path Compression](Path-Compression)). Storing it in the node
+itself instead of a separate `Skip` object would grow every node from 128
+to 152 bytes, beyond two cache lines. The expectation was a measurable
+cost on the lookup path. The measurement on the EPYC: identical lookup
+times. So the cache lines were *not* an argument for the separate `Skip`.
+The arguments that stay are memory and the common path, see chapter 7.
+
+**A variable for the IP version,** the `is4` story above. It looks harmless
+and cost 25 % on one machine.
+
+The lesson of all three: **intuition about the hot path is often wrong.**
+The compiler, the CPU and its caches decide. A benchmark with `benchstat`,
+and a look at the machine code, are the only arguments that count.
+
+## Checklist
+
+For anyone who writes a hot path in Go:
+
+- Keep the helpers on the hot path below cost 80, check with `-gcflags=-m=2`.
+- Write the hot loop in the function the user calls, not one call further.
+- Check the inlining in the machine code (`-gcflags=-S`) of the package
+  where the generic code is instantiated, and do it in a test.
+- Inlining decides about allocations, too: check `-benchmem` for 0
+  allocations.
+- Keep few variables live across the hot loop.
+- In benchmarks, run the measured calls in a batch function, not directly
+  in the `b.Loop` body.
+- Build with `GOAMD64=v3` or higher when bit counting matters.
+- Measure every idea, keep only what pays, and write down what did not.
+
+---
+
+Previous: [10. Persistence and Transactions](Persistence-and-Transactions) ·
+Next: [12. Testing a Trie](Testing-a-Trie)

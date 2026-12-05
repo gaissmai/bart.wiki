@@ -50,7 +50,7 @@ so you can jump in anywhere.
 10. [Persistence and Transactions](Persistence-and-Transactions): lock-free
     readers, copy-on-write updates
 11. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
-    benchmarks, and an experiment that failed
+    benchmarks, and experiments that did not pay
 12. [Testing a Trie](Testing-a-Trie): how to know that it is right
 13. [Using BART](Using-BART): `Table` or `Lite`, examples
 
