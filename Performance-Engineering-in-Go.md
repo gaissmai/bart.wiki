@@ -379,9 +379,42 @@ The steps are the caches:
   a small part of the 18 MB table.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
   88 ns, a lookup that misses DRAM on several levels would take far
-  longer. Its L3 is large enough for the whole table: **the full IPv4
-  Internet table, in BART, fits into the L3 cache of a server CPU.** That
-  is the payoff of 20 bytes per prefix.
+  longer. The L3 of one core complex, 32 MB, holds the whole table:
+  **the full IPv4 Internet table, in BART, fits into the L3 cache of a
+  server CPU.** That is the payoff of 20 bytes per prefix. The next
+  section shows where that limit is.
+
+### Beyond the L3
+
+To see where the L3 of the EPYC ends, `BenchmarkCacheSweepSize` turns the
+experiment around. The probe set stays large, 1 million addresses, and
+the table grows: from 8k to 4M synthetic IPv6 prefixes with random lengths
+from `/16` to `/56`. Random prefixes share few paths, so these tables need
+about 75 bytes per prefix, much more than real ones, and the largest one
+needs about 300 MiB. Both variants use `Lookup` here. `Contains` would stop
+at the first covering prefix, and in a synthetic table full of short
+prefixes that is almost always near the root.
+
+| prefixes | table size | lookup | chase |
+|---:|---:|---:|---:|
+| 8,192 | 0.8 MiB | 18 ns | 28 ns |
+| 65,536 | 4.3 MiB | 25 ns | 42 ns |
+| 131,072 | 8.8 MiB | 27 ns | 46 ns |
+| 262,144 | 17.5 MiB | 36 ns | 63 ns |
+| 524,288 | 39 MiB | 95 ns | 153 ns |
+| 1,048,576 | 90 MiB | 173 ns | 304 ns |
+| 4,194,304 | 306 MiB | 244 ns | 488 ns |
+
+![Lookup time over the table size](images/cache-size.svg)
+
+Up to 17.5 MiB the time grows slowly. Between 17.5 and 39 MiB it more than
+doubles, and beyond that the lookups go to main memory. The step sits
+where AMD puts the limit: the 256 MB of L3 of the EPYC 9275F are
+**eight separate caches of 32 MB**, one per core complex, and a core sees
+only the L3 of its own complex
+([AMD EPYC 9005 architecture overview](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/user-guides/58462_amd-epyc-9005-tg-architecture-overview.pdf)).
+The real Tier-1 IPv4 table with its 18 MB sits below that limit, the IPv6
+table with about 7 MB far below.
 
 So the honest summary for IPv4 on the EPYC: **9 ns warm, about 20 ns per
 lookup over the whole table**, and 30 to 90 ns for a single isolated
