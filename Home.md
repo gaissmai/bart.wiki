@@ -68,6 +68,12 @@ AMD EPYC 9275F:
 | memory per prefix | about 20 bytes | about 42 bytes |
 | heap allocations per lookup | 0 | 0 |
 
+The lookup times are the warm case: 1,024 probe addresses that repeat, the
+touched part of the table stays in the CPU caches. With random addresses
+over the whole IPv4 table, `Contains` takes about 20 ns; the table fits
+into the L3 cache of the EPYC. See
+[What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
+
 ## Credits
 
 BART stands on the shoulders of giants:

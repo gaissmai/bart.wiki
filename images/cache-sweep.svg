@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 436" width="760" height="436" role="img" aria-label="Lookup time over the number of probe addresses">
+<title>Lookup time over the number of probe addresses</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<text x="20" y="22" class="t" text-anchor="start">BenchmarkCacheSweep: the full Tier-1 IPv4 table, probe sets of growing size, ns per lookup.</text>
+<line x1="80" y1="360.0" x2="600" y2="360.0" class="lnd"/>
+<text x="72" y="364.0" class="ts" text-anchor="end">0</text>
+<line x1="80" y1="308.3333333333333" x2="600" y2="308.3333333333333" class="lnd"/>
+<text x="72" y="312.3333333333333" class="ts" text-anchor="end">40</text>
+<line x1="80" y1="256.6666666666667" x2="600" y2="256.6666666666667" class="lnd"/>
+<text x="72" y="260.6666666666667" class="ts" text-anchor="end">80</text>
+<line x1="80" y1="205.0" x2="600" y2="205.0" class="lnd"/>
+<text x="72" y="209.0" class="ts" text-anchor="end">120</text>
+<line x1="80" y1="153.33333333333334" x2="600" y2="153.33333333333334" class="lnd"/>
+<text x="72" y="157.33333333333334" class="ts" text-anchor="end">160</text>
+<line x1="80" y1="101.66666666666663" x2="600" y2="101.66666666666663" class="lnd"/>
+<text x="72" y="105.66666666666663" class="ts" text-anchor="end">200</text>
+<line x1="80" y1="50.0" x2="600" y2="50.0" class="lnd"/>
+<text x="72" y="54.0" class="ts" text-anchor="end">240</text>
+<line x1="80" y1="360" x2="600" y2="360" class="ln"/>
+<line x1="80" y1="360" x2="80" y2="50" class="ln"/>
+<text x="80.0" y="378" class="ts" text-anchor="middle">256</text>
+<text x="154.28571428571428" y="378" class="ts" text-anchor="middle">1k</text>
+<text x="228.57142857142858" y="378" class="ts" text-anchor="middle">4k</text>
+<text x="302.8571428571429" y="378" class="ts" text-anchor="middle">16k</text>
+<text x="377.14285714285717" y="378" class="ts" text-anchor="middle">64k</text>
+<text x="451.42857142857144" y="378" class="ts" text-anchor="middle">256k</text>
+<text x="525.7142857142858" y="378" class="ts" text-anchor="middle">1M</text>
+<text x="600.0" y="378" class="ts" text-anchor="middle">4M</text>
+<text x="340.0" y="400" class="ts" text-anchor="middle">number of probe addresses</text>
+<text x="24" y="205.0" class="ts" text-anchor="middle" transform="rotate(-90 24 205.0)">ns per lookup</text>
+<polyline points="80.0,317.5 154.3,304.9 228.6,283.6 302.9,98.8 377.1,62.6 451.4,62.1 525.7,63.5 600.0,63.5" fill="none" stroke="#9a6700" stroke-width="2.5"/>
+<circle cx="80.0" cy="317.5" r="3" fill="#9a6700"/>
+<circle cx="154.3" cy="304.9" r="3" fill="#9a6700"/>
+<circle cx="228.6" cy="283.6" r="3" fill="#9a6700"/>
+<circle cx="302.9" cy="98.8" r="3" fill="#9a6700"/>
+<circle cx="377.1" cy="62.6" r="3" fill="#9a6700"/>
+<circle cx="451.4" cy="62.1" r="3" fill="#9a6700"/>
+<circle cx="525.7" cy="63.5" r="3" fill="#9a6700"/>
+<circle cx="600.0" cy="63.5" r="3" fill="#9a6700"/>
+<text x="610" y="67.49791666666664" class="ts" text-anchor="start">Ryzen chase</text>
+<polyline points="80.0,339.1 154.3,335.7 228.6,328.0 302.9,313.3 377.1,282.9 451.4,287.6 525.7,287.6 600.0,287.6" fill="none" stroke="#9a6700" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="80.0" cy="339.1" r="3" fill="#9a6700"/>
+<circle cx="154.3" cy="335.7" r="3" fill="#9a6700"/>
+<circle cx="228.6" cy="328.0" r="3" fill="#9a6700"/>
+<circle cx="302.9" cy="313.3" r="3" fill="#9a6700"/>
+<circle cx="377.1" cy="282.9" r="3" fill="#9a6700"/>
+<circle cx="451.4" cy="287.6" r="3" fill="#9a6700"/>
+<circle cx="525.7" cy="287.6" r="3" fill="#9a6700"/>
+<circle cx="600.0" cy="287.6" r="3" fill="#9a6700"/>
+<text x="610" y="291.6020833333333" class="ts" text-anchor="start">Ryzen contains</text>
+<polyline points="80.0,321.7 154.3,317.6 228.6,282.0 302.9,274.0 377.1,274.8 451.4,262.6 525.7,246.3 600.0,248.3" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="80.0" cy="321.7" r="3" fill="#0969da"/>
+<circle cx="154.3" cy="317.6" r="3" fill="#0969da"/>
+<circle cx="228.6" cy="282.0" r="3" fill="#0969da"/>
+<circle cx="302.9" cy="274.0" r="3" fill="#0969da"/>
+<circle cx="377.1" cy="274.8" r="3" fill="#0969da"/>
+<circle cx="451.4" cy="262.6" r="3" fill="#0969da"/>
+<circle cx="525.7" cy="246.3" r="3" fill="#0969da"/>
+<circle cx="600.0" cy="248.3" r="3" fill="#0969da"/>
+<text x="610" y="252.32250000000002" class="ts" text-anchor="start">EPYC chase</text>
+<polyline points="80.0,348.2 154.3,348.0 228.6,346.1 302.9,337.4 377.1,335.3 451.4,334.8 525.7,334.1 600.0,334.6" fill="none" stroke="#0969da" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="80.0" cy="348.2" r="3" fill="#0969da"/>
+<circle cx="154.3" cy="348.0" r="3" fill="#0969da"/>
+<circle cx="228.6" cy="346.1" r="3" fill="#0969da"/>
+<circle cx="302.9" cy="337.4" r="3" fill="#0969da"/>
+<circle cx="377.1" cy="335.3" r="3" fill="#0969da"/>
+<circle cx="451.4" cy="334.8" r="3" fill="#0969da"/>
+<circle cx="525.7" cy="334.1" r="3" fill="#0969da"/>
+<circle cx="600.0" cy="334.6" r="3" fill="#0969da"/>
+<text x="610" y="338.63166666666666" class="ts" text-anchor="start">EPYC contains</text>
+<text x="318.8571428571429" y="121.04166666666666" class="ts" text-anchor="start">Ryzen: the table (18 MB) no longer</text>
+<text x="318.8571428571429" y="136.04166666666666" class="ts" text-anchor="start">fits its L3 (4 MB): DRAM</text>
+<text x="347.14285714285717" y="230.83333333333331" class="ts" text-anchor="start">EPYC: no DRAM step</text>
+<text x="144.28571428571428" y="256.6666666666667" class="ts" text-anchor="middle">L2 full</text>
+<line x1="164.28571428571428" y1="263.125" x2="224.57142857142858" y2="279.91666666666663" class="lnd"/>
+<text x="20" y="428" class="ts" text-anchor="start">solid: chase, dependent lookups (latency) · dashed: contains, independent lookups (throughput)</text>
+</svg>

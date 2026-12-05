@@ -326,6 +326,65 @@ A few more rules, each learned the hard way:
   being neighbors, not from their order. The batch is now called
   `neighbors`.
 
+## What the numbers mean: caches
+
+`BenchmarkLookup` uses 1,024 probe addresses and runs over them again and
+again. The nodes these probes touch stay in the CPU caches. The numbers on
+[Home](Home) are therefore the **warm case**: realistic for traffic with
+locality, many packets to few destinations, but not for addresses spread
+over the whole table.
+
+`BenchmarkCacheSweep` makes this visible. The table stays the same, the
+full Tier-1 IPv4 table with its 18 MB. Only the number of probe addresses
+grows, from 256 to 4 million, all of them random addresses in random
+stored prefixes. With few probes, the touched nodes fit into L1 and L2.
+With more, they need the L3. From a few hundred thousand probes on, the
+whole table is in play. Two variants:
+
+- **contains:** `Lite.Contains`, independent lookups. The CPU works on
+  several lookups at once and overlaps their cache misses. This is the
+  **throughput** a router sees.
+- **chase:** `Table[int].Lookup`, every lookup depends on the previous
+  one: the next probe index is computed from the looked up value. Nothing
+  overlaps, this is the **latency** of a single lookup.
+
+The `chase` variant needs a loaded value. A `bool` from `Contains` is the
+result of branches, and the CPU predicts it and runs ahead speculatively;
+the dependency would exist only on paper.
+
+Measured on the EPYC 9275F and on a laptop with an AMD Ryzen 7 PRO 4750U
+(512 KB L2 per core, 4 MB L3 per core complex), ns per lookup:
+
+| probes | EPYC contains | EPYC chase | Ryzen contains | Ryzen chase |
+|---:|---:|---:|---:|---:|
+| 256 | 9.1 | 30 | 16 | 33 |
+| 1,024 | 9.3 | 33 | 19 | 43 |
+| 4,096 | 10.8 | 60 | 25 | 59 |
+| 16,384 | 17.5 | 67 | 36 | 202 |
+| 65,536 | 19.1 | 66 | 60 | 230 |
+| 1,048,576 | 20.1 | 88 | 56 | 230 |
+| 4,194,304 | 19.6 | 86 | 56 | 230 |
+
+![Lookup time over the number of probe addresses](images/cache-sweep.svg)
+
+The steps are the caches:
+
+- **Between 1k and 4k probes the L2 runs full.** The latency nearly
+  doubles on both machines. The throughput barely moves: the overlapped
+  misses hide it.
+- **On the Ryzen, the L3 runs full at 16k probes.** The latency jumps from
+  59 to over 200 ns, the lookups go to main memory. 4 MB of L3 hold only
+  a small part of the 18 MB table.
+- **On the EPYC, there is no such jump.** The latency rises slowly to
+  88 ns, a lookup that misses DRAM on several levels would take far
+  longer. Its L3 is large enough for the whole table: **the full IPv4
+  Internet table, in BART, fits into the L3 cache of a server CPU.** That
+  is the payoff of 20 bytes per prefix.
+
+So the honest summary for IPv4 on the EPYC: **9 ns warm, about 20 ns per
+lookup over the whole table**, and 30 to 90 ns for a single isolated
+lookup, depending on where its nodes are.
+
 ## Experiments that did not pay
 
 Every idea in BART was measured before it stayed. Some did not survive,
