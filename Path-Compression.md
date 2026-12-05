@@ -72,6 +72,36 @@ case *nodes.Skip[T]:
 
 A jump over 14 octets costs one comparison, not 14 steps.
 
+### Why a skip object, and not a base in the node?
+
+The obvious alternative is the classic one: give every node a field for
+its base and depth, and let a node simply hang deeper than its parent's
+slot suggests. BART stores the jump in a separate small object in the slot
+instead, for four reasons:
+
+- **The node keeps its two cache lines.** A node is exactly 128 bytes. Go
+  places objects of this size at multiples of 128 bytes, so every node
+  occupies exactly two cache lines. A base in the node adds at least 16
+  bytes: 144 bytes, and the nodes no longer line up with the cache lines.
+  Many of them then span three cache lines, and a lookup that reads the
+  bitsets and the slice headers of a node can need one more memory access
+  per node. Measured, all lookups got noticeably slower.
+- **Only jumps pay.** The Tier-1 IPv4 table has one skip for 24,604 nodes,
+  the IPv6 table 1,595 skips for 22,495 nodes. A base in the node would cost
+  every node those 16 bytes, 12.5% more memory for all nodes. A skip
+  object costs 32 bytes, and only where a jump is.
+- **No extra test on the common path.** A lookup already looks at the type
+  of each slot content: node, leaf or fringe. A skip is just one more case
+  of the same type switch, and plain edges run exactly the code they would
+  run without path compression. With a base in the node, every step would
+  have to check whether the next node is deeper than expected, also in the
+  dense parts of the table where there are no jumps at all.
+- **A jump that doesn't match never loads its target.** The skipped octets
+  are checked at the small skip object. If they don't match, the lookup is
+  over without touching the target node. With the base in the node, the
+  lookup would first have to load the node, possibly a cache miss, only to
+  find out that the address doesn't belong there.
+
 ## Insert: splitting
 
 When a new prefix collides with the content of a slot, the slot needs a
