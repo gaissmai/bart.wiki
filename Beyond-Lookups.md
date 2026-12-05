@@ -114,14 +114,28 @@ few paths of the small table, and nothing else of the large one.
 `Lite.AggregatePersist` returns the smallest set of prefixes that covers
 exactly the same addresses: drop every prefix that is covered by another
 one, and merge two sibling prefixes into their parent, again and again.
-Another example, seven prefixes:
+Another example, a `Lite` with seven prefixes, printed with `String()`:
 
 ```text
-10.1.0.0/23, 10.1.0.0/25, 10.1.2.0/24, 10.1.3.0/24, 10.1.4.0/24, 10.1.5.0/24, 10.1.6.0/23
+IPv4 (7 prefixes)
+├─ 10.1.0.0/23
+│  └─ 10.1.0.0/25
+├─ 10.1.2.0/24
+├─ 10.1.3.0/24
+├─ 10.1.4.0/24
+├─ 10.1.5.0/24
+└─ 10.1.6.0/23
 ```
 
-aggregate into a single `10.1.0.0/21`. Inside the node at depth 2 all of
-this is bitset work:
+`10.1.0.0/25` hangs below `10.1.0.0/23`, it adds no address. The rest are
+neighbors without gaps. After `AggregatePersist`:
+
+```text
+IPv4 (1 prefix)
+└─ 10.1.0.0/21
+```
+
+Inside the node at depth 2 all of this is bitset work:
 
 ![Aggregation merges pairs of siblings](images/aggregate-pairs.svg)
 
