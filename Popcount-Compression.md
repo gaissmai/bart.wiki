@@ -121,6 +121,13 @@ bytes per occupied slot: with 3 prefixes and 2 slots that is
 A lookup in a node is still a handful of instructions: one bit test whether
 the slot is occupied, one popcount for its position, one load.
 
+**This is the balance in BART's name.** The uncompressed ART node finds a
+slot with a single array access, as fast as it gets, but pays with 4 KiB
+per node. BART pays one popcount per step and needs about a twentieth of
+the memory. It gives up the last bit of speed for a large gain in memory,
+and with millions of prefixes, memory that fits into the caches also makes
+the lookups fast again.
+
 But some nodes would still be wasteful: a node with a single entry, just to
 carry one prefix further down. The next chapter removes them.
 

@@ -4,6 +4,12 @@
 store millions of CIDR prefixes, and for any IP address find the most
 specific prefix that contains it, in about 10 nanoseconds.
 
+The *balanced* in the name is not about balancing a tree. It is the
+balance between speed and memory: BART does not chase the last nanosecond
+that plain arrays in every node would give, at many times the memory.
+It aims for very good speed with very little memory, about 20 bytes per
+IPv4 prefix.
+
 This wiki explains what makes BART fast and small, and how it works inside.
 It is written for two kinds of readers:
 
