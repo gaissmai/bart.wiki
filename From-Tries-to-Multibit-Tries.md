@@ -19,9 +19,9 @@ For the data structure an address is just a string of bits, 32 for IPv4,
 10.1.2.0/23  = 00001010 00000001 0000001
 ```
 
-A prefix is the beginning of such a bit string, the rest doesn't matter. An
-address lies in a prefix if its bit string starts with the bits of the
-prefix.
+A prefix is the beginning of such a bit string, the rest doesn't matter. **An**
+**address lies in a prefix if its bit string starts with the bits of the**
+**prefix.**
 
 ## The binary trie
 
