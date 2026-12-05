@@ -75,21 +75,17 @@ A jump over 14 octets costs one comparison, not 14 steps.
 ### Why a skip object, and not a base in the node?
 
 The obvious alternative is the classic one: give every node a field for
-its base and depth, and let a node simply hang deeper than its parent's
-slot suggests. BART stores the jump in a separate small object in the slot
-instead, for four reasons:
+its base, and let a node simply hang deeper than its parent's slot
+suggests. BART stores the jump in a separate small object in the slot
+instead, for three reasons:
 
-- **The node keeps its two cache lines.** A node is exactly 128 bytes. Go
-  places objects of this size at multiples of 128 bytes, so every node
-  occupies exactly two cache lines. A base in the node adds at least 16
-  bytes: 144 bytes, and the nodes no longer line up with the cache lines.
-  Many of them then span three cache lines, and a lookup that reads the
-  bitsets and the slice headers of a node can need one more memory access
-  per node. Measured, all lookups got noticeably slower.
-- **Only jumps pay.** The Tier-1 IPv4 table has one skip for 24,604 nodes,
-  the IPv6 table 1,595 skips for 22,495 nodes. A base in the node would cost
-  every node those 16 bytes, 12.5% more memory for all nodes. A skip
-  object costs 32 bytes, and only where a jump is.
+- **Only jumps pay.** A base needs the address and its length, 24 bytes
+  with alignment. Every node would grow from 128 to 152 bytes, which Go
+  allocates in its 160-byte size class: 25% more per node. Measured with
+  the Tier-1 tables, that is 4% more memory per prefix for IPv4, where the
+  fringes dominate, and 11% for IPv6. But the IPv4 table has one skip for
+  24,604 nodes, the IPv6 table 1,595 skips for 22,495 nodes. A skip object
+  costs 32 bytes, and only where a jump is.
 - **No extra test on the common path.** A lookup already looks at the type
   of each slot content: node, leaf or fringe. A skip is just one more case
   of the same type switch, and plain edges run exactly the code they would
