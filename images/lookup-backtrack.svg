@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 338" width="760" height="338" role="img" aria-label="The two phases of a lookup">
+<title>The two phases of a lookup</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<text x="20" y="24" class="t" text-anchor="start">Lookup(10.5.6.200): phase 1 descends and pushes every node on the stack, phase 2 walks back up.</text>
+<text x="40" y="58" class="ts" text-anchor="start">the stack, indexed by depth</text>
+<text x="40" y="98" class="tm" text-anchor="start">stack[0]</text>
+<rect x="120" y="70" width="250" height="46" rx="4" class="bx"/>
+<text x="130" y="90" class="t" text-anchor="start">root</text>
+<text x="130" y="108" class="ts" text-anchor="start">no prefixes</text>
+<text x="40" y="152" class="tm" text-anchor="start">stack[1]</text>
+<rect x="120" y="124" width="250" height="46" rx="4" class="bxh"/>
+<text x="130" y="144" class="tb" text-anchor="start">node 10.0.0.0/8</text>
+<text x="130" y="162" class="th" text-anchor="start">octet 5: hit, 1 = 10.0.0.0/8</text>
+<text x="40" y="206" class="tm" text-anchor="start">stack[2]</text>
+<rect x="120" y="178" width="250" height="46" rx="4" class="bx"/>
+<text x="130" y="198" class="t" text-anchor="start">nil, skipped by the jump</text>
+<text x="40" y="260" class="tm" text-anchor="start">stack[3]</text>
+<rect x="120" y="232" width="250" height="46" rx="4" class="bx"/>
+<text x="130" y="252" class="t" text-anchor="start">node 10.5.6.0/24</text>
+<text x="130" y="270" class="ts" text-anchor="start">octet 200: no prefix covers it</text>
+<line x1="400" y1="80" x2="400" y2="268" class="ac" marker-end="url(#arr)"/>
+<text x="410" y="96" class="tac" text-anchor="start">phase 1: down</text>
+<text x="410" y="116" class="ts" text-anchor="start">root → slot 10 → node</text>
+<text x="410" y="134" class="ts" text-anchor="start">slot 5: skip, 10.5.6 matches</text>
+<text x="410" y="152" class="ts" text-anchor="start">jump to depth 3</text>
+<text x="410" y="170" class="ts" text-anchor="start">slot 200: empty, stop</text>
+<line x1="630" y1="268" x2="630" y2="80" class="ac" marker-end="url(#arr)"/>
+<text x="620" y="192" class="tac" text-anchor="end">phase 2: up</text>
+<text x="620" y="212" class="ts" text-anchor="end">depth 3: no hit</text>
+<text x="620" y="230" class="ts" text-anchor="end">depth 2: nil, skip</text>
+<text x="620" y="248" class="th" text-anchor="end">depth 1: hit, done</text>
+<text x="20" y="302" class="t" text-anchor="start">Each check is one AND with lpm.LookupTbl: the deepest node with a covering prefix has the longest match.</text>
+<text x="20" y="324" class="th" text-anchor="start">Result: 10.0.0.0/8 → core.</text>
+</svg>
