@@ -149,7 +149,8 @@ Inside the node at depth 2 all of this is bitset work:
   with 128 that becomes 64, and so on up to 32, `10.1.0.0/21`.
 
 The aggregation works bottom-up, node by node, and copies only the nodes it
-changes. For the full Tier-1 table it takes about 40 ms.
+changes. For the full Tier-1 table, more than a million prefixes, it
+takes about 26 ms.
 
 ## Union
 
