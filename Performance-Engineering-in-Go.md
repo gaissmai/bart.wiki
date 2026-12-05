@@ -34,9 +34,20 @@ has to check that it really does.
 The Go compiler *inlines* a function: it copies the function body into
 the caller instead of calling it. Whether it does that depends on the
 **inline cost** of the function, roughly the number of nodes in its
-syntax tree. The budget is **80**. Up to that, a function is inlined,
-above it not (profile-guided optimization can raise the budget for hot
-call sites, BART does not rely on that).
+syntax tree.
+
+The decision is made **at each call site**, in
+[`inlineCostOK`](https://github.com/golang/go/blob/go1.24.7/src/cmd/compile/internal/inline/inl.go#L901) of the compiler. Two conditions
+must hold there:
+
+- **The cost fits the limit of this call site.** The limit is **80**. In a
+  very large caller, more than 5,000 nodes, it drops to 20. Closures get
+  twice the limit, and profile-guided optimization can raise it for hot
+  call sites. BART relies on none of these exceptions.
+- **The compiler has the body.** For a function from another package, the
+  body must be in the export data of a package that the caller imports.
+  `-m` does not show this condition, the next section shows why it
+  matters.
 
 `go build -gcflags=-m=2` shows the costs. The helpers on the lookup path:
 
@@ -113,9 +124,17 @@ The fix is one blank import in `doc.go`:
 
 ```go
 import (
-	// Inlining: the generic code of internal/nodes is compiled in this
-	// package, where Table instantiates it. Without the direct import of
-	// bitset the compiler does not inline the BitSet256 methods into it.
+	// Inlining: the compiler inlines a function only if it has its body,
+	// and it reads bodies only from the export data of the packages it
+	// imports. A package passes on the body of a foreign function only if
+	// it inlined that function itself (exportBody in
+	// cmd/compile/internal/noder/linker.go). nodes and sparse call the
+	// BitSet256 methods only in generic code, which is compiled here, not
+	// there, so they pass no bodies on. Without this import Overlaps in
+	// Table.Contains, AndTop in Table.Lookup, Test in nodes.Find and more
+	// are real calls, here and in the packages of the users (Table[int]).
+	// With it, bart inlines them and passes the bodies on to the users.
+	// TestInlinedHotPath fails without it.
 	_ "github.com/gaissmai/bart/internal/bitset"
 )
 ```
@@ -123,10 +142,31 @@ import (
 ![One blank import decides the inlining](images/blank-import.svg)
 
 With it, all bitset methods are inlined, in `bart` and in the package of
-the user. This was observed with Go 1.24, and checked in both places: in
-the assembly of `bart` and of a small program that uses `Table[int]`.
-**Why the compiler behaves like this is less important than noticing it
-at all,** and that is the job of the next test.
+the user. This was checked with Go 1.24 in both places: in the assembly of
+`bart` and of a small program that uses `Table[int]`.
+
+The reason is the second condition, the body. The compiler reads inline
+bodies only from the export data of the packages it imports. Which bodies
+a package puts into its export data is decided in
+[`exportBody`](https://github.com/golang/go/blob/go1.24.7/src/cmd/compile/internal/noder/linker.go#L219): the bodies of its own functions,
+and the bodies of foreign functions **that it inlined somewhere itself**.
+The comment there even names the remedy: *"in the worst case, adding a
+blank import ensures the function body is available for inlining."*
+
+For BART that means:
+
+- `nodes` and `sparse` call `Overlaps` only in generic code. Generic code
+  is not compiled in its own package, so nothing is inlined there, and
+  the body of `Overlaps` is not passed on.
+- Without the blank import, `bart` gets the body from nowhere. Cost 42
+  doesn't help, there is nothing to copy.
+- With the blank import, `bart` reads the export data of `bitset` itself
+  and inlines `Overlaps`. Because it did, it passes the body on in its own
+  export data, and **your package gets it from `bart`**, without ever
+  importing `bitset`.
+
+Such a mistake shows up nowhere in `-m`. Noticing it is the job of the next
+test.
 
 ## Trust the machine code, not the diagnostics
 
@@ -172,9 +212,35 @@ flag tests and the fallback call disappear, the function shrinks from 1,143
 to 901 bytes. **Build with `GOAMD64=v3` or higher** for the numbers that
 matter. The benchmarks in the README are run with `GOAMD64=v4`.
 
-## Registers and bounds checks
+## Loops, registers and bounds checks
 
-Two more effects are visible only in the machine code.
+Three more effects are visible only in the machine code.
+
+**Loops written out.** The Go compiler does not unroll loops. A
+`BitSet256` has exactly four words, so its methods are written out by
+hand, word by word:
+
+```go
+func (b *BitSet256) Overlaps(c *BitSet256) bool {
+	return (b[0]&c[0] | b[1]&c[1] | b[2]&c[2] | b[3]&c[3]) != 0
+}
+```
+
+No loop counter, no branch per word: four ANDs, three ORs, one compare,
+and the four words are independent, so the CPU can work on them in
+parallel. `FirstSet` computes all four trailing-zero counts first and
+decides afterwards, for the same reason. `AndTop` checks the top word
+first, outside its loop. Written out costs inline budget, though. Measured
+with `-m=2` on a loop version of the same methods:
+
+| method | as loop | written out |
+|---|---:|---:|
+| `Overlaps` | 21 | 42 |
+| `AndTop` | 42 | 67, top word outside the loop |
+| `FirstSet` | 23 | 79 |
+
+`FirstSet` sits one point below the limit of 80. **Unrolling by hand buys
+speed with inline budget,** and the budget is the limit.
 
 **Registers.** A loop that runs 16 times per lookup should keep everything
 it needs in registers. Every variable that is live over the whole loop
@@ -187,17 +253,30 @@ edge converts the address on each jump instead of caching it in a variable:
 jumps are rare, a cache would cost a register on every level.
 
 **Bounds checks.** Go checks every index against the length of the slice or
-array. In `Lookup`, `d &= 15` before `stack[d] = n` proves to the compiler
-that `d` fits into the stack of 16 nodes, and the check disappears. For
-`octets[d]` it stays: the slice has 4 or 16 bytes, the compiler cannot know
-which. That check is a compare of two registers and is always predicted
-correctly. `-gcflags=-d=ssa/check_bce` lists all remaining checks.
+array, unless the compiler can prove that the index fits. This *bounds
+check elimination* (BCE) works best with fixed-size arrays and indices of
+a known range:
+
+- `BitSet256` is a `[4]uint64`, and a bit index is a `uint8`. The word
+  index `bit >> 6` is at most 3, so it always fits: **package `bitset` has
+  no bounds check at all.**
+- In `sparse.Array256.Get`, the bitset word and the rank cache, a
+  `[4]uint8`, are read with that same word index, without checks. Only the
+  index into the items slice is checked, its length is known only at run
+  time.
+- In `Lookup`, `d &= 15` before `stack[d] = n` proves that `d` fits into the
+  stack of 16 nodes, and the check disappears. For `octets[d]` it stays:
+  the slice has 4 or 16 bytes, the compiler cannot know which. That check
+  is a compare of two registers and is always predicted correctly.
+
+`-gcflags=-d=ssa/check_bce` lists all checks that remain.
 
 ## Benchmarks that measure what users run
 
 A benchmark can lie in several ways. The most subtle one in Go 1.24:
 **inside the body of a `b.Loop` loop, the compiler does not inline
-calls.** That is intended, it keeps the compiler from optimizing the
+calls** (see [`isTestingBLoop`](https://github.com/golang/go/blob/go1.24.7/src/cmd/compile/internal/inline/interleaved/interleaved.go#L254)).
+That is intended, it keeps the compiler from optimizing the
 benchmarked code away. But for a wrapper like `Lite.Contains`, which is
 inlined in user code, a benchmark written the obvious way measures a call
 that users never pay.
@@ -281,6 +360,10 @@ and a look at the machine code, are the only arguments that count.
 For anyone who writes a hot path in Go:
 
 - Keep the helpers on the hot path below cost 80, check with `-gcflags=-m=2`.
+- Import the packages whose functions you want inlined, a blank import is
+  enough.
+- Write short fixed-size loops out by hand, as long as the cost stays
+  below 80, and let the compiler prove your indices (fixed arrays, masks).
 - Write the hot loop in the function the user calls, not one call further.
 - Check the inlining in the machine code (`-gcflags=-S`) of the package
   where the generic code is instantiated, and do it in a test.
