@@ -117,7 +117,7 @@ of nodes with a single entry each.
 
 BART creates exactly one node, directly at the depth where the two
 prefixes part, and jumps over the octets in between. Besides leaf and fringe compression,
-this is another kind of path compression: the classic idea of the Patricia trie from
+this is another kind of **path compression**: the classic idea of the Patricia trie from
 chapter 2, applied to whole octets instead of single bits, and the subject of the next chapter.
 
 ---
