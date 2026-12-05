@@ -43,8 +43,21 @@ content.
 
 The cost is one path: at most 4 nodes for IPv4, 16 for IPv6, with their
 items. In practice the copy of the root dominates, because in a full table
-the root has many occupied slots. Measured in the Tier-1 IPv4 table, one
-`InsertPersist` allocates about 9 KB in 9 allocations.
+the root has many occupied slots. Measured in the Tier-1 tables on an AMD
+EPYC 9275F, one core:
+
+| one persistent update | time | memory | allocations |
+|---|---:|---:|---:|
+| IPv4 `InsertPersist` | 3.9 µs | 8.9 KB | 9 |
+| IPv4 `DeletePersist` | 3.8 µs | 8.9 KB | 8 |
+| IPv6 `InsertPersist` | 2.3 µs | 4.7 KB | 13 |
+| IPv6 `DeletePersist` | 2.4 µs | 4.7 KB | 13 |
+
+IPv6 paths are longer, hence more allocations, but the IPv6 root is far
+less crowded than the IPv4 root, so less is copied. A persistent update
+costs as much as a few hundred lookups, and **one core still manages about
+250,000 of them per second**. For larger batches there is a cheaper way,
+see [Transactions](#transactions) below.
 
 ## Lock-free readers
 
