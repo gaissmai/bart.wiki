@@ -69,16 +69,19 @@ node as index 1; when the node goes away again, it becomes a fringe again.
 ## What it costs
 
 A slot holds a pointer, wrapped in an `any`, 16 bytes in the items of the
-node. Behind it:
+node (chapter 5). Behind it is an object with the content. As in the prefix
+table, the value is of type `T`, the value type of the table: usually a
+small type or a pointer to a larger route structure, 8 bytes.
 
-| content | size of the object behind the slot |
-|---|---|
-| fringe | the value only, 8 bytes for an `int` or a pointer |
-| leaf | the prefix (32 bytes) and the value |
-| node | 128 bytes plus its items |
+| content | object behind the slot | with an 8-byte `T` |
+|---|---|---|
+| fringe | the value `T` only | 8 bytes |
+| leaf | the prefix (32 bytes) and the value `T` | 40 bytes |
+| node | the node and its items | 128 bytes plus items |
 
-For `bart.Lite`, which stores no values, a fringe is a pointer to an
-object of size zero, and Go doesn't allocate anything for it.
+For `bart.Lite`, `T` is the empty struct `struct{}` of size zero. A fringe
+is then a pointer to an object of size zero, and Go doesn't allocate
+anything for it.
 
 ## The effect
 
