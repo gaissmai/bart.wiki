@@ -1,1 +1,69 @@
-Welcome to the bart wiki!
+# How BART works
+
+**BART** (Balanced Routing Tables) is a Go package for IP routing tables:
+store millions of CIDR prefixes, and for any IP address find the most
+specific prefix that contains it, in about 10 nanoseconds.
+
+This wiki explains what makes BART fast and small, and how it works inside.
+It is written for two kinds of readers:
+
+- **Network engineers** who know CIDR, routing tables and ACLs by heart, but
+  have never needed to build the data structure behind them. No prior
+  knowledge of tries is assumed, every idea comes with a picture.
+- **Go developers** who want to know how the package works, or who are
+  interested in what it takes to make Go code this fast. Chapter 10 is for
+  you in particular.
+
+The chapters build on each other, but each one starts with a short summary,
+so you can jump in anywhere.
+
+## Contents
+
+**Part I: The data structure**
+
+1. [Longest-Prefix Match](Longest-Prefix-Match): the problem, and why the
+   obvious solutions don't work
+2. [From Tries to Multibit Tries](From-Tries-to-Multibit-Tries): the classic
+   data structure and its trade-off
+3. [ART: Prefixes as a Complete Binary Tree](ART-Base-Index): Knuth's idea
+   for the prefixes inside one node
+4. [The Bitset Trick](The-Bitset-Trick): a longest-prefix match inside a node
+   with one AND
+5. [Popcount Compression](Popcount-Compression): 256 slots for the memory of
+   the few that are used
+6. [Leaves and Fringes](Leaves-and-Fringes): no node for a single prefix
+7. [Path Compression](Path-Compression): no chains of nodes for long common
+   paths
+8. [A Lookup, Step by Step](A-Lookup-Step-by-Step): everything together, on
+   one example
+
+**Part II: Beyond the lookup**
+
+9. [Persistence and Transactions](Persistence-and-Transactions): lock-free
+   readers, copy-on-write updates
+10. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
+    benchmarks, and an experiment that failed
+11. [Testing a Trie](Testing-a-Trie): how to know that it is right
+12. [Using BART](Using-BART): `Table` or `Lite`, examples
+
+## BART in numbers
+
+Measured with the full Internet routing table of a Tier-1 provider, on an
+AMD EPYC 9275F:
+
+| | IPv4 | IPv6 |
+|---|---|---|
+| prefixes | 901,899 | 160,147 |
+| `Contains`, address matched | 9.3 ns | 15.0 ns |
+| `Contains`, address not matched | 10.2 ns | 13.7 ns |
+| `Lookup`, address matched | 14.0 ns | 23.0 ns |
+| memory per prefix | about 20 bytes | about 42 bytes |
+| heap allocations per lookup | 0 | 0 |
+
+## Credits
+
+BART stands on the shoulders of giants: Donald E. Knuth, who invented the
+Allotment Routing Table (ART); Yoichi Hariguchi, who
+[deciphered it](https://github.com/hariguchi/art/blob/master/docs/art.pdf);
+the engineering team at Tailscale, whose ART implementation in Go was the
+starting point; and Daniel Lemire for his blog about fast bit manipulation.

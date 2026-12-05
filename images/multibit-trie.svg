@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="A multibit trie with stride 8">
+<title>A multibit trie with stride 8</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<rect x="60" y="30" width="300" height="40" rx="4" class="bx"/>
+<text x="85.0" y="55" class="tm" text-anchor="middle">0</text>
+<line x1="110.0" y1="30" x2="110.0" y2="70" class="ln"/>
+<text x="135.0" y="55" class="tm" text-anchor="middle">1</text>
+<line x1="160.0" y1="30" x2="160.0" y2="70" class="ln"/>
+<text x="185.0" y="55" class="tm" text-anchor="middle">…</text>
+<line x1="210.0" y1="30" x2="210.0" y2="70" class="ln"/>
+<rect x="212.0" y="32" width="46.0" height="36" rx="3" class="bxa"/>
+<text x="235.0" y="55" class="tac" text-anchor="middle">10</text>
+<line x1="260.0" y1="30" x2="260.0" y2="70" class="ln"/>
+<text x="285.0" y="55" class="tm" text-anchor="middle">…</text>
+<line x1="310.0" y1="30" x2="310.0" y2="70" class="ln"/>
+<text x="335.0" y="55" class="tm" text-anchor="middle">255</text>
+<text x="374" y="48" class="t" text-anchor="start">root, depth 0</text>
+<text x="374" y="66" class="ts" text-anchor="start">decides octet 0</text>
+<rect x="140" y="102" width="300" height="40" rx="4" class="bx"/>
+<text x="165.0" y="127" class="tm" text-anchor="middle">0</text>
+<line x1="190.0" y1="102" x2="190.0" y2="142" class="ln"/>
+<text x="215.0" y="127" class="tm" text-anchor="middle">1</text>
+<line x1="240.0" y1="102" x2="240.0" y2="142" class="ln"/>
+<text x="265.0" y="127" class="tm" text-anchor="middle">…</text>
+<line x1="290.0" y1="102" x2="290.0" y2="142" class="ln"/>
+<rect x="292.0" y="104" width="46.0" height="36" rx="3" class="bxa"/>
+<text x="315.0" y="127" class="tac" text-anchor="middle">1</text>
+<line x1="340.0" y1="102" x2="340.0" y2="142" class="ln"/>
+<text x="365.0" y="127" class="tm" text-anchor="middle">…</text>
+<line x1="390.0" y1="102" x2="390.0" y2="142" class="ln"/>
+<text x="415.0" y="127" class="tm" text-anchor="middle">255</text>
+<text x="454" y="120" class="t" text-anchor="start">node, depth 1</text>
+<text x="454" y="138" class="ts" text-anchor="start">base 10.0.0.0/8</text>
+<line x1="235.0" y1="70" x2="290" y2="102" class="ac" marker-end="url(#arr)"/>
+<rect x="220" y="174" width="300" height="40" rx="4" class="bx"/>
+<text x="245.0" y="199" class="tm" text-anchor="middle">0</text>
+<line x1="270.0" y1="174" x2="270.0" y2="214" class="ln"/>
+<text x="295.0" y="199" class="tm" text-anchor="middle">1</text>
+<line x1="320.0" y1="174" x2="320.0" y2="214" class="ln"/>
+<text x="345.0" y="199" class="tm" text-anchor="middle">…</text>
+<line x1="370.0" y1="174" x2="370.0" y2="214" class="ln"/>
+<rect x="372.0" y="176" width="46.0" height="36" rx="3" class="bxa"/>
+<text x="395.0" y="199" class="tac" text-anchor="middle">2</text>
+<line x1="420.0" y1="174" x2="420.0" y2="214" class="ln"/>
+<text x="445.0" y="199" class="tm" text-anchor="middle">…</text>
+<line x1="470.0" y1="174" x2="470.0" y2="214" class="ln"/>
+<text x="495.0" y="199" class="tm" text-anchor="middle">255</text>
+<text x="534" y="192" class="t" text-anchor="start">node, depth 2</text>
+<text x="534" y="210" class="ts" text-anchor="start">base 10.1.0.0/16</text>
+<line x1="315.0" y1="142" x2="370" y2="174" class="ac" marker-end="url(#arr)"/>
+<rect x="300" y="246" width="300" height="40" rx="4" class="bx"/>
+<text x="325.0" y="271" class="tm" text-anchor="middle">0</text>
+<line x1="350.0" y1="246" x2="350.0" y2="286" class="ln"/>
+<text x="375.0" y="271" class="tm" text-anchor="middle">1</text>
+<line x1="400.0" y1="246" x2="400.0" y2="286" class="ln"/>
+<text x="425.0" y="271" class="tm" text-anchor="middle">…</text>
+<line x1="450.0" y1="246" x2="450.0" y2="286" class="ln"/>
+<rect x="452.0" y="248" width="46.0" height="36" rx="3" class="bxa"/>
+<text x="475.0" y="271" class="tac" text-anchor="middle">3</text>
+<line x1="500.0" y1="246" x2="500.0" y2="286" class="ln"/>
+<text x="525.0" y="271" class="tm" text-anchor="middle">…</text>
+<line x1="550.0" y1="246" x2="550.0" y2="286" class="ln"/>
+<text x="575.0" y="271" class="tm" text-anchor="middle">255</text>
+<text x="614" y="264" class="t" text-anchor="start">node, depth 3</text>
+<text x="614" y="282" class="ts" text-anchor="start">base 10.1.2.0/24</text>
+<line x1="395.0" y1="214" x2="450" y2="246" class="ac" marker-end="url(#arr)"/>
+<text x="20" y="322" class="ts" text-anchor="start">Address 10.1.2.3: one node per octet, the octet is the index of the child. Four steps for IPv4, sixteen for IPv6.</text>
+</svg>
