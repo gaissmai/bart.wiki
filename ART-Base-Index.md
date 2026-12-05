@@ -29,7 +29,9 @@ octet has between 0 and 7 bits in it:
 A prefix with all 8 bits of the octet is no longer "inside" the node: it is
 one of the 256 slots, which lead to the next level. So the node holds
 **prefixes of the relative lengths /0 to /7**, which we write as
-`octet/length` within the stride, e.g. `2/7` for `10.1.2.0/23`.
+`octet/length` within the stride, e.g. `2/7` for `10.1.2.0/23`. In binary
+we write only the prefix bits and the length: `2/7` is `0000001/7`, the 7
+bits that matter.
 
 How many such prefixes are there? One of length 0, two of length 1, four of
 length 2, and so on: 1 + 2 + 4 + … + 128 = **255**.
@@ -47,8 +49,9 @@ the node *i* are *2i* and *2i+1*.
 The number of a prefix is its **base index**. Reading the picture:
 
 - `0/0`, the whole octet, is index 1, the root.
-- The two halves `0/1` and `128/1` are 2 and 3.
-- `160/3`, the bits `101`, is the path right, left, right: 1 → 3 → 6 → 13.
+- The two halves `0/1` and `128/1`, in binary `0/1` and `1/1`, are 2 and 3.
+- `160/3` is `101/3` in binary. **Each bit is a step: 1 goes right, 0 goes
+  left.** So `101` is right, left, right: 1 → 3 → 6 → 13.
 - The /7 prefixes, the longest ones in a node, have the indices 128 to 255.
 - Below them would be the octets themselves, 256 to 511, but those are not
   prefixes of the node, they are its slots.
@@ -69,8 +72,9 @@ the prefix.** In BART this is `art.PfxToIdx`, and `art.IdxToPfx` is the
 inverse: the length is the position of the highest set bit, the prefix
 bits are the rest.
 
-The example from above: `10.1.2.0/23` is `2/7` in the node at depth 2, so
-its index is `1<<7 | 2>>1` = 128 + 1 = **129**.
+The example from above: `10.1.2.0/23` is `2/7` in the node at depth 2, in
+binary `0000001/7`, so its index is `1<<7 | 2>>1` = 128 + 1 = **129**,
+in binary `10000001`: the marker bit, then the 7 prefix bits.
 
 ### What the numbering gives us for free
 
