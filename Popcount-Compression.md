@@ -1,0 +1,118 @@
+# 5. Popcount Compression
+
+> **In short:** a node has room for 255 prefixes and 256 slots, but uses
+> only a few of them. BART stores each part as a **sparse array**: a bitset
+> of 256 bits that says which positions are occupied, and a packed slice
+> with only the occupied items. The position of an item in the slice is the
+> number of set bits below its index, its **rank**, computed with the CPU's
+> popcount instruction. A node needs 128 bytes plus its items, instead of
+> several kilobytes.
+
+## Most of a node is empty
+
+From chapter 3 we know the two parts of a node: the prefix table with room
+for 255 prefixes, and 256 slots. Stored as plain arrays, the slots alone
+would need 256 × 8 bytes = 2 KiB per node, and the prefix table as much
+again for 8-byte values.
+
+Real nodes are almost empty. In the Tier-1 IPv6 table, more than a third
+of all nodes have exactly two entries, and about two thirds have at most
+four.
+Plain arrays would waste almost all of their memory on empty positions.
+
+## Sparse arrays
+
+Instead, BART stores each part of a node as a **sparse array** of 256
+positions:
+
+- a **bitset** of 256 bits, bit *i* set if position *i* is occupied;
+- a **slice** with the items of the occupied positions only, packed, in
+  ascending order of their index.
+
+![A popcount-compressed sparse array](images/sparse-array.svg)
+
+The bitset is exactly the set that chapter 4 needed: for the prefix table,
+the bits are the stored prefixes, ready for the AND with `LookupTbl`. The
+slice holds the values that belong to them.
+
+### Finding an item: the rank
+
+Where in the slice is the item of index *i*? Because the items are packed in
+index order, **its position is the number of occupied positions below *i***,
+the number of set bits below bit *i*. This number is called the **rank** of
+*i*.
+
+In the example above, only bit 3 is set below 10, so the rank of 10 is 1,
+and its value is `items[1]`.
+
+Counting set bits is what the CPU instruction **POPCNT** (population count)
+does: it counts the ones in a 64-bit word in a single instruction. The rank
+of *i* is the popcount of all bits below *i*: the full words below the word
+of *i*, plus the lower part of its own word.
+
+### The rank cache
+
+For an index in the last word that would be up to four popcounts. BART
+keeps a tiny **rank cache** next to the bitset: `cum[w]` is the number of
+set bits in all words below word *w*. Then every rank needs only one
+popcount:
+
+![The rank of an index with the rank cache](images/rank-cache.svg)
+
+The code, from the package `sparse`:
+
+```go
+func (a *Array256[T]) rank0(i uint8) int {
+	wi := i >> 6                     // the word of i
+	mask := uint64(1)<<(i&63) - 1    // the bits below i in that word
+	return int(a.cum[wi]) + bits.OnesCount64(a.BitSet256[wi]&mask)
+}
+```
+
+The cache needs 4 bytes, one counter per word; no counter can exceed 192,
+three full words. Insert and delete update it: setting bit *i* adds one to
+the counters of all words above the word of *i*.
+
+### Inserting and deleting
+
+Inserting an item at index *i* sets bit *i* and inserts the item into the
+slice at position rank(*i*), shifting the items behind it by one. Deleting
+does the opposite. The shift costs time proportional to the number of
+items, but a node has at most 256 of them, usually far fewer, and copying a
+few dozen bytes is fast.
+
+## The node
+
+A BART node is just two sparse arrays:
+
+```go
+type Node[T any] struct {
+	Prefixes sparse.Array256[T]   // the prefix table, indexed by ART index
+	Children sparse.Array256[any] // the slots, indexed by octet
+}
+```
+
+![Memory layout of a BART node](images/node-layout.svg)
+
+Each sparse array is 64 bytes: 32 bytes for the bitset, 24 for the slice
+header, 4 for the rank cache, 4 bytes padding. **A node is 128 bytes, the
+size of two cache lines**, whatever its content. The items live in their
+own slices on the heap, and only as many as there are.
+
+For the slots the items are of type `any`, because a slot can hold
+different kinds of content: a child node, or one of the space savers of the
+next two chapters.
+
+## What popcount compression gives
+
+A node now costs 128 bytes plus its items, not several kilobytes. A lookup
+in a node is still a handful of instructions: one bit test whether the slot
+is occupied, one popcount for its position, one load.
+
+But some nodes would still be wasteful: a node with a single entry, just to
+carry one prefix further down. The next chapter removes them.
+
+---
+
+Previous: [4. The Bitset Trick](The-Bitset-Trick) ·
+Next: [6. Leaves and Fringes](Leaves-and-Fringes)

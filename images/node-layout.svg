@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 344" width="760" height="344" role="img" aria-label="Memory layout of a BART node">
+<title>Memory layout of a BART node</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<text x="20" y="24" class="tb" text-anchor="start">A BART node: two sparse arrays, 128 bytes, the size of two cache lines.</text>
+<text x="20" y="76" class="tb" text-anchor="start">Prefixes</text>
+<rect x="120" y="50" width="236.8" height="40" rx="2" class="bxa"/>
+<text x="238.4" y="68" class="t" text-anchor="middle">bitset</text>
+<text x="238.4" y="84" class="ts" text-anchor="middle">32 B</text>
+<rect x="356.8" y="50" width="177.60000000000002" height="40" rx="2" class="bx"/>
+<text x="445.6" y="68" class="t" text-anchor="middle">items slice</text>
+<text x="445.6" y="84" class="ts" text-anchor="middle">24 B</text>
+<rect x="534.4000000000001" y="50" width="58" height="40" rx="2" class="bxw"/>
+<text x="563.4000000000001" y="68" class="t" text-anchor="middle">cache</text>
+<text x="563.4000000000001" y="84" class="ts" text-anchor="middle">4 B</text>
+<rect x="592.4000000000001" y="50" width="58" height="40" rx="2" class="bx"/>
+<text x="621.4000000000001" y="68" class="t" text-anchor="middle">pad</text>
+<text x="621.4000000000001" y="84" class="ts" text-anchor="middle">4 B</text>
+<text x="662.4000000000001" y="76" class="ts" text-anchor="start">64 bytes</text>
+<line x1="445.6" y1="90" x2="445.6" y2="120" class="lnd"/>
+<rect x="336.8" y="120" width="260" height="28" rx="4" class="bx"/>
+<text x="346.8" y="139" class="ts" text-anchor="start">items on the heap: only the values of type T</text>
+<text x="20" y="206" class="tb" text-anchor="start">Children</text>
+<rect x="120" y="180" width="236.8" height="40" rx="2" class="bxa"/>
+<text x="238.4" y="198" class="t" text-anchor="middle">bitset</text>
+<text x="238.4" y="214" class="ts" text-anchor="middle">32 B</text>
+<rect x="356.8" y="180" width="177.60000000000002" height="40" rx="2" class="bx"/>
+<text x="445.6" y="198" class="t" text-anchor="middle">items slice</text>
+<text x="445.6" y="214" class="ts" text-anchor="middle">24 B</text>
+<rect x="534.4000000000001" y="180" width="58" height="40" rx="2" class="bxw"/>
+<text x="563.4000000000001" y="198" class="t" text-anchor="middle">cache</text>
+<text x="563.4000000000001" y="214" class="ts" text-anchor="middle">4 B</text>
+<rect x="592.4000000000001" y="180" width="58" height="40" rx="2" class="bx"/>
+<text x="621.4000000000001" y="198" class="t" text-anchor="middle">pad</text>
+<text x="621.4000000000001" y="214" class="ts" text-anchor="middle">4 B</text>
+<text x="662.4000000000001" y="206" class="ts" text-anchor="start">64 bytes</text>
+<line x1="445.6" y1="220" x2="445.6" y2="250" class="lnd"/>
+<rect x="336.8" y="250" width="260" height="28" rx="4" class="bx"/>
+<text x="346.8" y="269" class="ts" text-anchor="start">items on the heap: only the slot contents (any)</text>
+<text x="20" y="310" class="t" text-anchor="start">cache: the rank cache of chapter 5. A full node of 2 × 256 pointers would need 4 KiB,</text>
+<text x="20" y="330" class="t" text-anchor="start">a node with three entries needs 128 bytes plus its 3 items.</text>
+</svg>
