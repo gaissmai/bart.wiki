@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 344" width="760" height="344" role="img" aria-label="Memory layout of a BART node">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 368" width="760" height="368" role="img" aria-label="Memory layout of a BART node">
 <title>Memory layout of a BART node</title>
 <style>
   .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
@@ -60,8 +60,8 @@
 <text x="621.4000000000001" y="84" class="ts" text-anchor="middle">4 B</text>
 <text x="662.4000000000001" y="76" class="ts" text-anchor="start">64 bytes</text>
 <line x1="445.6" y1="90" x2="445.6" y2="120" class="lnd"/>
-<rect x="336.8" y="120" width="260" height="28" rx="4" class="bx"/>
-<text x="346.8" y="139" class="ts" text-anchor="start">items on the heap: only the values of type T</text>
+<rect x="336.8" y="120" width="360" height="28" rx="4" class="bx"/>
+<text x="346.8" y="139" class="ts" text-anchor="start">items on the heap: payloads of type T, e.g. pointers, 8 B each</text>
 <text x="20" y="206" class="tb" text-anchor="start">Children</text>
 <rect x="120" y="180" width="236.8" height="40" rx="2" class="bxa"/>
 <text x="238.4" y="198" class="t" text-anchor="middle">bitset</text>
@@ -77,8 +77,9 @@
 <text x="621.4000000000001" y="214" class="ts" text-anchor="middle">4 B</text>
 <text x="662.4000000000001" y="206" class="ts" text-anchor="start">64 bytes</text>
 <line x1="445.6" y1="220" x2="445.6" y2="250" class="lnd"/>
-<rect x="336.8" y="250" width="260" height="28" rx="4" class="bx"/>
-<text x="346.8" y="269" class="ts" text-anchor="start">items on the heap: only the slot contents (any)</text>
-<text x="20" y="310" class="t" text-anchor="start">cache: the rank cache of chapter 5. A full node of 2 × 256 pointers would need 4 KiB,</text>
-<text x="20" y="330" class="t" text-anchor="start">a node with three entries needs 128 bytes plus its 3 items.</text>
+<rect x="336.8" y="250" width="360" height="28" rx="4" class="bx"/>
+<text x="346.8" y="269" class="ts" text-anchor="start">items on the heap: payloads of type any, 16 B each</text>
+<text x="20" y="310" class="t" text-anchor="start">An uncompressed ART node, two arrays of 256 pointers, always needs 4 KiB, however few entries it has.</text>
+<text x="20" y="332" class="t" text-anchor="start">The popcount-compressed BART node needs 128 bytes plus 8 bytes per prefix and 16 bytes per occupied slot,</text>
+<text x="20" y="354" class="th" text-anchor="start">e.g. with 3 prefixes and 2 slots: 128 + 3 × 8 + 2 × 16 = 184 bytes.</text>
 </svg>

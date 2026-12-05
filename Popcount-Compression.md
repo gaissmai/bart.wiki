@@ -11,9 +11,9 @@
 ## Most of a node is empty
 
 From chapter 3 we know the two parts of a node: the prefix table with room
-for 255 prefixes, and 256 slots. Stored as plain arrays, the slots alone
-would need 256 × 8 bytes = 2 KiB per node, and the prefix table as much
-again for 8-byte values.
+for 255 prefixes, and 256 slots. Stored uncompressed, as plain arrays like
+in the classic ART, the slots alone would need 256 × 8 bytes = 2 KiB per
+node, and the prefix table as much again for 8-byte values: 4 KiB per node.
 
 Real nodes are almost empty. In the Tier-1 IPv6 table, more than a third
 of all nodes have exactly two entries, and about two thirds have at most
@@ -101,15 +101,25 @@ header, 4 for the rank cache, 4 bytes padding. **A node is 128 bytes, the
 size of two cache lines**, whatever its content. The items live in their
 own slices on the heap, and only as many as there are.
 
-For the slots the items are of type `any`, because a slot can hold
-different kinds of content: a child node, or one of the space savers of the
-next two chapters.
+The size of the items is known:
+
+- **prefix items** are of type `T`, the value type of the table. In a
+  routing table that is typically a pointer to a larger route structure,
+  **8 bytes**.
+- **slot items** are of type `any`, because a slot can hold different kinds
+  of content: a child node, or one of the space savers of the next two
+  chapters. An `any` is an interface, a type word and a pointer,
+  **16 bytes**.
 
 ## What popcount compression gives
 
-A node now costs 128 bytes plus its items, not several kilobytes. A lookup
-in a node is still a handful of instructions: one bit test whether the slot
-is occupied, one popcount for its position, one load.
+An uncompressed ART node needs 4 KiB, however few entries it has. A
+popcount-compressed BART node needs 128 bytes plus 8 bytes per prefix and 16
+bytes per occupied slot: with 3 prefixes and 2 slots that is
+128 + 3 × 8 + 2 × 16 = **184 bytes**, about a twentieth.
+
+A lookup in a node is still a handful of instructions: one bit test whether
+the slot is occupied, one popcount for its position, one load.
 
 But some nodes would still be wasteful: a node with a single entry, just to
 carry one prefix further down. The next chapter removes them.
