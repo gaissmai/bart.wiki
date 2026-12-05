@@ -104,7 +104,7 @@ slots would waste almost all of their memory.
 
 ### Problem 3: nodes for single prefixes
 
-A prefix like `10.1.2.0/24` in an otherwise empty region of the address
+A prefix like `10.1.2.0/32` in an otherwise empty region of the address
 space needs a whole chain of nodes just to reach the slot where it ends,
 each node with a single entry. In IPv6 this gets worse: a /48 is 6 octets
 deep, a host route /128 is 16 octets deep.
