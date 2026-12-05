@@ -184,7 +184,7 @@ hierarchy, across nodes, and the hierarchy of chapter 8 shows that it often
 differs from the structure of the trie. So the sorted functions cost more:
 `AllSorted` over the full Tier-1 table takes about 18 ms, `All` about 11 ms.
 
-## The balance
+## All operations at a glance
 
 | operation | what the node structure gives |
 |---|---|
