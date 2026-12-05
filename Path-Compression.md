@@ -167,10 +167,21 @@ like. Count the entries of all nodes together: every prefix is an entry
 somewhere, in a prefix table or as a leaf or fringe in a slot, and every
 node except the root is an entry in exactly one slot of its parent. So
 there are N + (nodes − 1) entries for N prefixes. Every node except the
-root has at least two of them, so 2 × (nodes − 1) ≤ N + (nodes − 1), and
-**there are never more than N + 1 nodes for N prefixes.** In practice
-there are far fewer: 24,604 nodes for the 901,899 prefixes of the Tier-1
-IPv4 table.
+root has at least two of them, and the root of a non-empty table at least
+one:
+
+```text
+2 × (nodes − 1) + 1  ≤  N + (nodes − 1)
+              nodes  ≤  N
+```
+
+**There are never more nodes than prefixes.** In practice there are far
+fewer: 24,604 nodes for the 901,899 prefixes of the Tier-1 IPv4 table,
+22,495 for the 160,147 prefixes of the IPv6 table.
+
+A bound of 2N, as often given for trees, counts every stored element as a
+node. In BART, leaves and fringes are entries in a slot, not nodes, which
+halves the bound.
 
 The fourth invariant has a pleasant consequence: two tables with the same
 prefixes have the same shape. Comparing them for equality is a structural
