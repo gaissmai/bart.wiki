@@ -4,8 +4,10 @@
 > stores that prefix directly in the slot: as a **leaf**, the prefix with its
 > value, or as a **fringe** when the prefix ends exactly with the slot's
 > octet, then only the value, because the prefix follows from the position.
-> In the Tier-1 tables six of ten prefixes are fringes. A node is created
-> only where a slot really needs more than one prefix below it.
+> This **leaf and fringe compression** is a first kind of path compression:
+> the path ends early, in the slot. In the Tier-1 tables six of ten prefixes
+> are fringes. A node is created only where a slot really needs more than
+> one prefix below it.
 
 ## Nodes that only carry a prefix
 
@@ -17,7 +19,9 @@ a host route `/128` sixteen, these chains are everywhere.
 The observation behind BART's fix: **if a slot has only one prefix below
 it, there is nothing to decide below that slot.** A lookup that reaches the
 slot only has to check that one prefix. So the slot can hold the prefix
-itself instead of a node.
+itself instead of a node, and the path ends right there. We call this
+**leaf and fringe compression**: the chain of single-entry nodes below the
+slot is compressed into the slot itself.
 
 ## Leaves
 
@@ -116,9 +120,10 @@ entry, the way down to the next node, and so would the next one: a chain
 of nodes with a single entry each.
 
 BART creates exactly one node, directly at the depth where the two
-prefixes part, and jumps over the octets in between. Besides leaf and fringe compression,
-this is another kind of **path compression**: the classic idea of the Patricia trie from
-chapter 2, applied to whole octets instead of single bits, and the subject of the next chapter.
+prefixes part, and jumps over the octets in between. Besides leaf and
+fringe compression, this is another kind of **path compression**: the
+classic idea of the Patricia trie from chapter 2, applied to whole octets
+instead of single bits, and the subject of the next chapter.
 
 ---
 
