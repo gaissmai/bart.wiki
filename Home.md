@@ -11,7 +11,7 @@ It is written for two kinds of readers:
   have never needed to build the data structure behind them. No prior
   knowledge of tries is assumed, every idea comes with a picture.
 - **Go developers** who want to know how the package works, or who are
-  interested in what it takes to make Go code this fast. Chapter 10 is for
+  interested in what it takes to make Go code this fast. Chapter 11 is for
   you in particular.
 
 The chapters build on each other, but each one starts with a short summary,
@@ -36,15 +36,17 @@ so you can jump in anywhere.
    paths
 8. [A Lookup, Step by Step](A-Lookup-Step-by-Step): everything together, on
    one example
+9. [Beyond Lookups: What the Bitsets Give](Beyond-Lookups): prefix queries,
+   comparing tables, aggregation, and the price for sorted output
 
-**Part II: Beyond the lookup**
+**Part II: Beyond the data structure**
 
-9. [Persistence and Transactions](Persistence-and-Transactions): lock-free
-   readers, copy-on-write updates
-10. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
+10. [Persistence and Transactions](Persistence-and-Transactions): lock-free
+    readers, copy-on-write updates
+11. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
     benchmarks, and an experiment that failed
-11. [Testing a Trie](Testing-a-Trie): how to know that it is right
-12. [Using BART](Using-BART): `Table` or `Lite`, examples
+12. [Testing a Trie](Testing-a-Trie): how to know that it is right
+13. [Using BART](Using-BART): `Table` or `Lite`, examples
 
 ## BART in numbers
 

@@ -10,10 +10,11 @@
 6. [Leaves and Fringes](Leaves-and-Fringes)
 7. [Path Compression](Path-Compression)
 8. [A Lookup, Step by Step](A-Lookup-Step-by-Step)
+9. [Beyond Lookups](Beyond-Lookups)
 
-**Part II: Beyond the lookup**
+**Part II: Beyond the data structure**
 
-9. [Persistence and Transactions](Persistence-and-Transactions)
-10. [Performance Engineering in Go](Performance-Engineering-in-Go)
-11. [Testing a Trie](Testing-a-Trie)
-12. [Using BART](Using-BART)
+10. [Persistence and Transactions](Persistence-and-Transactions)
+11. [Performance Engineering in Go](Performance-Engineering-in-Go)
+12. [Testing a Trie](Testing-a-Trie)
+13. [Using BART](Using-BART)
