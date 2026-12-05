@@ -352,8 +352,10 @@ The `chase` variant needs a loaded value. A `bool` from `Contains` is the
 result of branches, and the CPU predicts it and runs ahead speculatively;
 the dependency would exist only on paper.
 
-Measured on the EPYC 9275F and on a laptop with an AMD Ryzen 7 PRO 4750U
-(512 KB L2 per core, 4 MB L3 per core complex), ns per lookup:
+Measured on the EPYC 9275F, a virtual machine whose cache sizes `lscpu`
+doesn't report reliably, and on a laptop with an AMD Ryzen 7 PRO 4750U,
+no virtual machine (512 KB L2 per core, 4 MB L3 per core complex), ns per
+lookup:
 
 | probes | EPYC contains | EPYC chase | Ryzen contains | Ryzen chase |
 |---:|---:|---:|---:|---:|

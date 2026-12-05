@@ -57,7 +57,7 @@ so you can jump in anywhere.
 ## BART in numbers
 
 Measured with the full Internet routing table of a Tier-1 provider, on an
-AMD EPYC 9275F:
+AMD EPYC 9275F (a virtual machine with 4 cores of it):
 
 | | IPv4 | IPv6 |
 |---|---|---|
