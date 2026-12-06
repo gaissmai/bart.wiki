@@ -78,6 +78,25 @@ Versions of a table made by persistent updates or transactions (chapter
 looking inside, so comparing two versions only costs the paths where they
 differ.
 
+`BenchmarkEqual` shows the difference on the EPYC, for the full Tier-1
+tables, IPv4 and IPv6 together:
+
+| | `Table[int]` | `Lite` |
+|---|---:|---:|
+| two tables built independently | 19.8 ms | 12.3 ms |
+| two versions, one route replaced by another prefix | 0.78 µs | 0.80 µs |
+
+Built independently, the tables share no node, so `Equal` walks all of
+them; `Table[int]` also compares the values, and its larger nodes move
+more bytes through the caches. The two versions share everything except
+the paths of the two updates: a few nodes compared, on each level
+mostly pointers. That is about 25,000 times faster, and it doesn't
+depend on the size of the table. The values hardly appear, so `Table`
+and `Lite` are equally fast.
+
+The sizes must be equal for this measurement. With a different number of
+prefixes `Equal` returns at once, without comparing a node.
+
 ### Overlaps
 
 `Overlaps(a, b)` asks whether any prefix of table `a` overlaps any prefix
