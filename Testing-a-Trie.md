@@ -6,7 +6,8 @@
 > of the ART indices for the precomputed tables. Beyond the answers, the
 > tests check what no lookup reveals: that the structure is canonical,
 > that persistent updates leave old versions alone, that lookups don't
-> allocate and that the hot path stays inlined.
+> allocate and that the hot path stays inlined. A fuzzer writes the
+> sequences of operations that nobody thought of.
 
 ## What can go wrong
 
@@ -175,6 +176,66 @@ it was. The tests check that in several ways.
   prove something under the race detector, so the CI runs the whole suite
   a second time with `go test -race`.
 
+## Fuzzing
+
+The model tests run fixed random sequences: 150 seeds per pool, always the
+same. Go's fuzzer goes further. It mutates its inputs, watches which
+branches of the code they reach, and keeps every input that reaches a new
+one. Over time it finds the sequences of operations that lead into the
+rare corners: the split that creates a skip edge right after a merge, the
+delete in a transaction that empties a node another version still uses.
+
+For that, the fuzz input must mean something. The targets read it as a
+stream of small instructions: an operation byte, then a prefix as flags,
+length and address bytes, then whatever the operation needs.
+
+![The fuzz input is a stream of instructions](images/fuzz-decoder.svg)
+
+Two details make this work:
+
+- **Every byte sequence is a valid program.** Lengths are taken modulo
+  their range, the value one above the maximum stands for an invalid
+  prefix, and the input simply ends where the bytes end. The fuzzer never
+  wastes time on inputs that are rejected.
+- **The address bytes go through a small pool,** as in
+  [the generator](#test-data-that-collides). Whatever the fuzzer writes,
+  the prefixes collide. One header bit switches to raw bytes, for the
+  other extreme.
+
+There are four targets, all against the golden table:
+
+| target | what it does |
+|---|---|
+| `FuzzTableOps` | up to 64 updates: in place, persistent, `Modify`, transactions, `Clone` |
+| `FuzzTableQueries` | a table, then queries: `Lookup`, `Contains`, `LookupPrefix`, `LookupPrefixLPM`, `Supernets`, `Subnets`, `OverlapsPrefix` |
+| `FuzzTableUnion` | two tables, independent or sharing nodes: `Overlaps`, `Equal`, `Union`, `UnionPersist` |
+| `FuzzLiteAggregate` | `AggregatePersist` against the golden aggregation |
+
+`FuzzTableOps` keeps every persistent version and the base of every
+transaction, together with a copy of its golden table. At the end, the
+current table gets the full check: content, sizes, invariants, canonical
+structure. And every kept version must still have its structure and its
+values. That is the copy-on-write test from
+[above](#versions-must-not-change), but over sequences that nobody wrote.
+
+**Do the targets find real bugs?** To check, two bugs were planted by hand:
+a transaction that updates the value of a shared leaf in place, and an
+aggregation that forgets to copy a node before changing it. The fuzzer
+reported both within two seconds, starting from nothing but its four seed
+inputs. Neither bug changes a single lookup result at the moment it
+happens; both show up only in an older version or in the source table.
+
+A plain `go test` runs only the seed inputs and the regressions in
+`testdata/fuzz`. The fuzzing itself is started by hand, one target at a
+time:
+
+```text
+go test -run='^$' -fuzz='^FuzzTableOps$' -fuzztime=30m .
+```
+
+If it finds something, Go stores the input in `testdata/fuzz`, and from
+then on every `go test` runs it as a regression test.
+
 ## Allocations and machine code
 
 Two promises of BART are about cost, not correctness, and they are tested
@@ -205,6 +266,7 @@ silently break.
 |---|---:|
 | test functions | 232 |
 | examples, all with checked output | 9 |
+| fuzz targets | 4 |
 | coverage, package `bart` | 97.8 % |
 | coverage, `internal/nodes` | 96.2 % |
 | coverage, `bitset`, `sparse`, `art`, `value` | 100 % |
@@ -228,6 +290,8 @@ detector.
   what they mean.
 - **Make the data collide.** The bugs are where prefixes meet, at stride
   borders and in nested sets, not in a million random addresses.
+- **Let a fuzzer write the sequences.** Make every input a valid program,
+  and check against the same simple reference.
 - **Test what the answers don't show:** the structure, old versions,
   allocations, inlining.
 
