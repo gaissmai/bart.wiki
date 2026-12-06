@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" width="760" height="336" role="img" aria-label="Test layers and their references">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" width="760" height="346" role="img" aria-label="Test layers and their references">
 <title>Test layers and their references</title>
 <style>
   .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
@@ -45,31 +45,33 @@
   </marker>
 </defs>
 <text x="20" y="22" class="t" text-anchor="start">Each layer is checked against a reference that is obviously right, at the size it needs:</text>
-<rect x="20" y="44" width="720" height="62" rx="4" class="bxa"/>
-<text x="34" y="68" class="tb" text-anchor="start">Table</text>
-<text x="220" y="68" class="t" text-anchor="start">the full Tier-1 tables, 1M prefixes,</text>
-<text x="520" y="68" class="t" text-anchor="start">oracle: candidates in a map</text>
-<text x="34" y="90" class="tb" text-anchor="start"></text>
-<text x="220" y="90" class="t" text-anchor="start">50k+ probes, before and after deletes</text>
-<text x="520" y="90" class="t" text-anchor="start"></text>
-<rect x="20" y="116" width="720" height="62" rx="4" class="bxa"/>
-<text x="34" y="140" class="tb" text-anchor="start">Table</text>
-<text x="220" y="140" class="t" text-anchor="start">small random tables that collide,</text>
-<text x="520" y="140" class="t" text-anchor="start">golden: a map, scans all</text>
-<text x="34" y="162" class="tb" text-anchor="start"></text>
-<text x="220" y="162" class="t" text-anchor="start">after every operation, also the structure</text>
-<text x="520" y="162" class="t" text-anchor="start">+ a freshly built table</text>
-<rect x="20" y="188" width="720" height="40" rx="4" class="bxw"/>
-<text x="34" y="212" class="tb" text-anchor="start">nodes</text>
-<text x="220" y="212" class="t" text-anchor="start">every node of every test table</text>
-<text x="520" y="212" class="t" text-anchor="start">checkInvariants</text>
-<rect x="20" y="238" width="720" height="62" rx="4" class="bxh"/>
-<text x="34" y="262" class="tb" text-anchor="start">bitset, sparse, art,</text>
-<text x="220" y="262" class="t" text-anchor="start">all 256 indices</text>
-<text x="520" y="262" class="t" text-anchor="start">the meaning: which prefix</text>
-<text x="34" y="284" class="tb" text-anchor="start">lpm, allot</text>
-<text x="220" y="284" class="t" text-anchor="start"></text>
-<text x="520" y="284" class="t" text-anchor="start">covers which</text>
-<text x="220" y="324" class="ts" text-anchor="start">what is tested</text>
-<text x="520" y="324" class="ts" text-anchor="start">against</text>
+<text x="34" y="56" class="tb" text-anchor="start">layer</text>
+<text x="220" y="56" class="tb" text-anchor="start">what is tested</text>
+<text x="520" y="56" class="tb" text-anchor="start">tested against</text>
+<line x1="20" y1="66" x2="740" y2="66" class="ln"/>
+<rect x="20" y="76" width="720" height="62" rx="4" class="bxa"/>
+<text x="34" y="100" class="tb" text-anchor="start">Table</text>
+<text x="220" y="100" class="t" text-anchor="start">the full Tier-1 tables, 1M prefixes,</text>
+<text x="520" y="100" class="t" text-anchor="start">oracle: candidates in a map</text>
+<text x="34" y="122" class="tb" text-anchor="start"></text>
+<text x="220" y="122" class="t" text-anchor="start">50k+ probes, before and after deletes</text>
+<text x="520" y="122" class="t" text-anchor="start"></text>
+<rect x="20" y="148" width="720" height="62" rx="4" class="bxa"/>
+<text x="34" y="172" class="tb" text-anchor="start">Table</text>
+<text x="220" y="172" class="t" text-anchor="start">small random tables that collide,</text>
+<text x="520" y="172" class="t" text-anchor="start">golden: a map, scans all</text>
+<text x="34" y="194" class="tb" text-anchor="start"></text>
+<text x="220" y="194" class="t" text-anchor="start">after every operation, also the structure</text>
+<text x="520" y="194" class="t" text-anchor="start">+ a freshly built table</text>
+<rect x="20" y="220" width="720" height="40" rx="4" class="bxw"/>
+<text x="34" y="244" class="tb" text-anchor="start">nodes</text>
+<text x="220" y="244" class="t" text-anchor="start">every node of every test table</text>
+<text x="520" y="244" class="t" text-anchor="start">Node.CheckInvariants</text>
+<rect x="20" y="270" width="720" height="62" rx="4" class="bxh"/>
+<text x="34" y="294" class="tb" text-anchor="start">bitset, sparse, art,</text>
+<text x="220" y="294" class="t" text-anchor="start">all 256 indices</text>
+<text x="520" y="294" class="t" text-anchor="start">the meaning: which prefix</text>
+<text x="34" y="316" class="tb" text-anchor="start">lpm, allot</text>
+<text x="220" y="316" class="t" text-anchor="start"></text>
+<text x="520" y="316" class="t" text-anchor="start">covers which</text>
 </svg>
