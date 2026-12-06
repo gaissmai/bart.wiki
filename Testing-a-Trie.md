@@ -225,6 +225,26 @@ reported both within two seconds, starting from nothing but its four seed
 inputs. Neither bug changes a single lookup result at the moment it
 happens; both show up only in an older version or in the source table.
 
+**And it found a real one.** After about three minutes and four million
+inputs on the EPYC, `FuzzTableUnion` reported that `Overlaps` said `true`
+for two tables without a common address. Reduced to IPv4:
+
+```text
+a: 10.1.0.0/16, 10.1.2.0/24     a jump from the root to depth 2, 10.1
+b: 10.2.3.4/32, 10.2.3.5/32     a jump from the root to depth 3, 10.2.3
+```
+
+Both jumps hang in the root slot 10, but they part at the second octet,
+before the shallower one ends. The comparison descended from the node of
+`a` along the base of `b` without checking that the two bases agree that
+far, and took `10.1.0.0/16` as covering `10.2.3.x`. One missing comparison
+of two bases; the fix is three lines. The random overlap tests, 3,000
+pairs of tables with long common paths, had never produced two jumps that
+part early *and* a table prefix in the shallower target. The fuzzer needed
+no idea of what to look for, only the coverage of the code. The failing
+input now lies in `testdata/fuzz` and runs with every `go test`, the
+reduced case is in the edge case test of `Overlaps`.
+
 A plain `go test` runs only the seed inputs and the regressions in
 `testdata/fuzz`. The fuzzing itself is started by hand, one target at a
 time:
