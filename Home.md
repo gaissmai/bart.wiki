@@ -65,8 +65,11 @@ AMD EPYC 9275F (a virtual machine with 4 cores of it):
 | `Contains`, address matched | 9.3 ns | 15.0 ns |
 | `Contains`, address not matched | 10.2 ns | 13.7 ns |
 | `Lookup`, address matched | 14.0 ns | 23.0 ns |
-| memory per prefix | about 20 bytes | about 42 bytes |
+| memory per prefix, `Table[bool]` | about 20 bytes | about 42 bytes |
 | heap allocations per lookup | 0 | 0 |
+
+Other payloads need more or less memory, see
+[Choosing the payload](Using-BART#choosing-the-payload).
 
 The lookup times are the warm case: 1,024 probe addresses that repeat, the
 touched part of the table stays in the CPU caches. With random addresses
