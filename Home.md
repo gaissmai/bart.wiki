@@ -52,7 +52,8 @@ so you can jump in anywhere.
 11. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
     benchmarks, and experiments that did not pay
 12. [Testing a Trie](Testing-a-Trie): how to know that it is right
-13. [Using BART](Using-BART): `Table` or `Lite`, examples
+13. [Using BART](Using-BART): `Table` or `Lite`, the payload, updates
+    with concurrent readers, the rules
 
 ## BART in numbers
 

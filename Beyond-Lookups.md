@@ -196,7 +196,7 @@ differs from the structure of the trie. So the sorted functions cost more:
 | Equal | compare bitsets first, then items pairwise; shared nodes are equal at once |
 | AggregatePersist | covered prefixes and sibling pairs per node in bitset operations |
 | Union | nothing, it inserts one by one |
-| AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.7 times the cost of `All` |
+| AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.6 times the cost of `All` |
 
 ---
 

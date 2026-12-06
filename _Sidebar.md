@@ -4,7 +4,7 @@
 
 1. [Longest-Prefix Match](Longest-Prefix-Match)
 2. [From Tries to Multibit Tries](From-Tries-to-Multibit-Tries)
-3. [ART: Prefixes as a Binary Tree](ART-Base-Index)
+3. [ART: Prefixes as a Complete Binary Tree](ART-Base-Index)
 4. [The Bitset Trick](The-Bitset-Trick)
 5. [Popcount Compression](Popcount-Compression)
 6. [Leaves and Fringes](Leaves-and-Fringes)

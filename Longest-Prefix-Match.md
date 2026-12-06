@@ -64,7 +64,8 @@ up each candidate in the map. The first hit is the longest match:
 This works, and BART's tests use exactly this trick for their fast
 reference. But it costs up to 33 map lookups per IPv4 address and up to 129
 per IPv6 address. Each one hashes a 16- or 32-byte key and touches a random
-place in memory. That is hundreds of nanoseconds per address, and the map
+place in memory. That is hundreds of nanoseconds up to a microsecond per
+address, and the map
 itself needs much more memory than the prefixes.
 
 **Sorting** helps for many range problems: sort the ranges, then binary
