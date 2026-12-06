@@ -11,7 +11,7 @@ It aims for very good speed with very little memory, about 20 bytes per
 IPv4 prefix.
 
 This wiki explains what makes BART fast and small, and how it works inside.
-It is written for two kinds of readers:
+It is written for three kinds of readers:
 
 - **Network engineers** who know CIDR, routing tables and ACLs by heart, but
   have never needed to build the data structure behind them. No prior
@@ -19,6 +19,15 @@ It is written for two kinds of readers:
 - **Go developers** who want to know how the package works, or who are
   interested in what it takes to make Go code this fast. Chapter 11 is for
   you in particular.
+- **Developers in other languages,** Rust, C, C++, Zig or any other, who
+  would like to port BART. Nothing in the data structure is tied to Go:
+  Part I describes it in detail, the layout of a node, the invariants and
+  the algorithms, and Part II adds persistence and transactions. Chapter
+  11 is about Go, but most of it transfers: what the compiler must inline,
+  bounds checks, popcount instructions, caches. Chapter 12 shows how to
+  check that a port is right, with a brute-force model as reference,
+  invariant checks and fuzzing. BART is MIT licensed, and a port is very
+  welcome: open an issue and tell us about it.
 
 The chapters build on each other, but each one starts with a short summary,
 so you can jump in anywhere.
