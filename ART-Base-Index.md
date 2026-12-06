@@ -104,6 +104,68 @@ the tree, the octet `o` would be the index `256 + o` on the level below the
 contains the octet. **So the prefixes covering an octet are the /7 prefix
 `128 + o>>1` and its ancestors.** In BART this is `art.OctetToIdx`.
 
+### What the CPU executes
+
+Both functions are a few bit operations, and the machine code shows it.
+Compiled for amd64 with `GOAMD64=v3`, the Go assembler syntax puts the
+destination last; the arguments arrive in registers, `octet` in `AL`,
+`pfxLen` in `BL`:
+
+<table>
+<tr><th>Go</th><th>machine code</th></tr>
+<tr><td>
+
+```go
+func OctetToIdx(octet uint8) uint8 {
+	return octet>>1 | 128
+}
+```
+
+</td><td>
+
+```text
+SHRB  $1, AL      // octet >> 1
+ORL   $-128, AX   // | 128 (0x80)
+RET
+```
+
+</td></tr>
+<tr><td>
+
+```go
+func PfxToIdx(octet, pfxLen uint8) uint8 {
+	return octet>>(8-pfxLen) | 1<<pfxLen
+}
+```
+
+</td><td>
+
+```text
+LEAL   -8(BX), CX   // pfxLen - 8
+NEGL   CX           // 8 - pfxLen
+SHRB   CL, AL       // octet >> (8-pfxLen)
+MOVL   $1, DX
+SHLXL  BX, DX, DX   // 1 << pfxLen
+CMPB   CL, $8       // Go: a shift by the width
+SBBL   SI, SI       // or more gives 0, here
+ANDL   SI, AX       // without a branch
+CMPB   BL, $32      // the same for
+SBBL   BX, BX       // 1 << pfxLen
+ANDL   BX, DX
+ORL    DX, AX       // |
+RET
+```
+
+</td></tr>
+</table>
+
+`OctetToIdx` is two instructions, 6 bytes of code. `PfxToIdx` is twelve,
+half of them only because Go defines a shift by the full width or more as
+0, and the compiler checks that with compare, subtract-with-borrow and
+mask instead of a branch. **No branch, no memory access, no table:** a
+few cycles. Both functions are inlined at every call, the `RET` disappears
+there too.
+
 ## One place per prefix
 
 With the base index every prefix of a node has exactly one place: a number
