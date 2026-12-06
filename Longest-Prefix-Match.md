@@ -54,7 +54,7 @@ is correct and simple, BART's tests use it as their reference (chapter 12).
 But a full Internet routing table has about 900,000 IPv4 and 160,000 IPv6
 prefixes. A million comparisons per packet is out of the question.
 
-**A hash map** finds an exact key in constant time. But the key we are
+**A hash map** finds an exact key in constant time. But the key you are
 looking for is not the address, it is a prefix of unknown length. One way
 out: try every length. Mask the address to /32, /31, /30 and so on, and look
 up each candidate in the map. The first hit is the longest match:
@@ -74,7 +74,7 @@ the innermost range containing this point?" in one search. A sorted list
 answers "which ranges start before this address?", not "which of them is
 the most specific one that still contains it?".
 
-## What we want
+## What is needed
 
 A data structure for routing tables and ACLs should
 

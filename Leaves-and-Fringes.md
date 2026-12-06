@@ -19,7 +19,7 @@ a host route `/128` sixteen, these chains are everywhere.
 The observation behind BART's fix: **if a slot has only one prefix below
 it, there is nothing to decide below that slot.** A lookup that reaches the
 slot only has to check that one prefix. So the slot can hold the prefix
-itself instead of a node, and the path ends right there. We call this
+itself instead of a node, and the path ends right there. I call this
 **leaf and fringe compression**: the chain of single-entry nodes below the
 slot is compressed into the slot itself.
 
@@ -38,7 +38,7 @@ leaf.
 
 A special case is very common: a prefix that ends exactly with the octet of
 its slot. In a node at depth *d* that is a prefix of length 8(*d*+1): a `/8`
-in the root, a `/16` in a node at depth 1, a `/24` in a node at depth 2. We
+in the root, a `/16` in a node at depth 1, a `/24` in a node at depth 2. I
 call it a **fringe**: it lies on the fringe of the node, where the prefix
 table ends and the slots begin.
 

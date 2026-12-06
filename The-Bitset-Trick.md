@@ -13,7 +13,7 @@
 A lookup walks down the trie octet by octet. In every node on the way it
 has to answer one question: **which stored prefixes of this node cover the
 octet of the address?** For `Contains` it is enough to know whether there
-is any; for `Lookup` we want the longest one.
+is any; for `Lookup` it must be the longest one.
 
 Take a node with four stored prefixes, the indices 2, 6, 18 and 26, and the
 octet 170 of the address. In binary:
@@ -25,7 +25,7 @@ octet 170 of the address. In binary:
 | 18 | `32₁₀/4` | `0010₂/4` | no |
 | 26 | `160₁₀/4` | `1010₂/4` | yes |
 
-From chapter 3 we know:
+From chapter 3 you know:
 
 - the octet 170 sits below the /7 prefix `1010101₂/7` with the index
   `128 + 170>>1 = 213`;
@@ -124,7 +124,7 @@ for that, in the package `allot`:
 They are the same idea turned upside down. In fact the first one is
 `LookupTbl` transposed, which BART's tests check.
 
-## What we have so far
+## So far
 
 A node can now hold any prefix that ends in its octet, each in one place,
 and it answers the central question of a routing table, the longest match

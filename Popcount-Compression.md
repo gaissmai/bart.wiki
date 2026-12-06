@@ -10,7 +10,7 @@
 
 ## Most of a node is empty
 
-From chapter 3 we know the two parts of a node: the prefix table with room
+From chapter 3 you know the two parts of a node: the prefix table with room
 for 255 prefixes, and 256 slots. Stored uncompressed, as plain arrays like
 in the classic ART, the slots alone would need 256 × 8 bytes = 2 KiB per
 node, and the prefix table as much again for 8-byte values: 4 KiB per node.

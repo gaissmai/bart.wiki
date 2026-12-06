@@ -12,7 +12,7 @@
 
 In the last chapter, `10.1.2.0/23` didn't fit into the slots of a node: its
 first 16 bits lead to the node at depth 2, and the remaining 7 bits cover
-two slots there. Let's look at it from the node's point of view.
+two slots there. Look at it from the node's point of view.
 
 The node at depth 2 has the base `10.1.0.0/16`: all addresses below it
 start with `10.1`. It decides on the third octet. A prefix that ends in this
@@ -28,9 +28,9 @@ octet has between 0 and 7 bits in it:
 
 A prefix with all 8 bits of the octet is no longer "inside" the node: it is
 one of the 256 slots, which lead to the next level. So the node holds
-**prefixes of the relative lengths /0 to /7**, which we write as
+**prefixes of the relative lengths /0 to /7**, which I write as
 `octet/length` within the stride, e.g. `2/7` for `10.1.2.0/23`. In binary
-we write only the prefix bits and the length, and where both appear the
+I write only the prefix bits and the length, and where both appear the
 base as subscript: `2₁₀/7 = 0000001₂/7`, the 7 bits that matter.
 
 How many such prefixes are there? One of length 0, two of length 1, four of
@@ -80,7 +80,7 @@ The example from above: `10.1.2.0/23` is `2₁₀/7 = 0000001₂/7` in the node
 at depth 2, so its index is `1<<7 | 2>>1` = 128 + 1 =
 **129₁₀ = 10000001₂**: the marker bit, then the 7 prefix bits.
 
-### What the numbering gives us for free
+### What the numbering gives for free
 
 Because the numbers encode the tree, the relations between prefixes are
 bit operations:

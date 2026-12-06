@@ -27,7 +27,7 @@ It is written for three kinds of readers:
   bounds checks, popcount instructions, caches. Chapter 12 shows how to
   check that a port is right, with a brute-force model as reference,
   invariant checks and fuzzing. BART is MIT licensed, and a port is very
-  welcome: open an issue and tell us about it.
+  welcome: open an issue and tell me about it.
 
 The chapters build on each other, but each one starts with a short summary,
 so you can jump in anywhere.

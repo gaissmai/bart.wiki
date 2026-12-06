@@ -71,13 +71,13 @@ so a step costs one array access:
 
 An IPv4 lookup now takes at most 4 steps, an IPv6 lookup at most 16. The
 address `10.1.2.3` reads the slots 10, 1, 2 and 3 of four nodes. A nice
-side effect: an octet is exactly what we see in the dotted notation of IPv4
+side effect: an octet is exactly what you see in the dotted notation of IPv4
 and in every pair of hex digits of IPv6, so the structure of the trie is
 easy to read for humans.
 
-The depth of a node in octets also tells us which part of the address it
+The depth of a node in octets also tells which part of the address it
 belongs to: a node at depth 2 handles the third octet, all addresses below
-it share the first two octets, for example `10.1.0.0/16`. We call that
+it share the first two octets, for example `10.1.0.0/16`. I call that
 prefix the **base** of the node.
 
 ### Problem 1: prefixes that don't end on an octet boundary
