@@ -205,8 +205,8 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | prefixes | 901,899 | 160,147 |
 | memory, `Lite` / `Table[int]` | 16 / 24 MiB | 6 / 7 MiB |
 | `Contains`, warm | 9 ns | 15 ns |
-| `Contains`, random addresses over the whole table | about 20 ns | |
 | `Lookup`, warm | 14 ns | 23 ns |
+| `Lookup`, random addresses over the whole table | about 35 ns | |
 | one persistent update | 3.9 µs | 2.3 µs |
 | 1,000 neighboring updates in one transaction | 47 µs | 100 µs |
 
@@ -214,7 +214,7 @@ The times are from an AMD EPYC 9275F, see [Home](Home) and
 [11. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)
 for what "warm" means. The whole IPv4 table fits into the L3 cache of a
 server CPU. On a laptop with a small L3, lookups over the whole table take
-about three times as long.
+about four times as long.
 
 Build with `GOAMD64=v3` or higher on amd64: the rank computation then uses
 the `POPCNT` instruction directly.

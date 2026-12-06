@@ -339,46 +339,51 @@ full Tier-1 IPv4 table with its 18 MB. Only the number of probe addresses
 grows, from 256 to 4 million, all of them random addresses in random
 stored prefixes. With few probes, the touched nodes fit into L1 and L2.
 With more, they need the L3. From a few hundred thousand probes on, the
-whole table is in play. Two variants:
+whole table is in play. Two variants, both with `Table[int].Lookup`:
 
-- **contains:** `Lite.Contains`, independent lookups. The CPU works on
-  several lookups at once and overlaps their cache misses. This is the
-  **throughput** a router sees.
-- **chase:** `Table[int].Lookup`, every lookup depends on the previous
-  one: the next probe index is computed from the looked up value. Nothing
-  overlaps, this is the **latency** of a single lookup.
+- **lookup:** independent lookups. The CPU works on several lookups at
+  once and overlaps their cache misses. This is the **throughput** a
+  router sees.
+- **chase:** every lookup depends on the previous one: the next probe
+  index is computed from the looked up value. Nothing overlaps, this is
+  the **latency** of a single lookup.
 
 The `chase` variant needs a loaded value. A `bool` from `Contains` is the
 result of branches, and the CPU predicts it and runs ahead speculatively;
-the dependency would exist only on paper.
+the dependency would exist only on paper. And both variants must do the
+same work per lookup, so `lookup` uses `Lookup` too: `Contains` stops at
+the first covering prefix, and the difference between the columns would
+mix that with the dependency.
 
 Measured on the EPYC 9275F, a virtual machine whose cache sizes `lscpu`
 doesn't report reliably, and on a laptop with an AMD Ryzen 7 PRO 4750U,
 no virtual machine (512 KB L2 per core, 4 MB L3 per core complex), ns per
 lookup:
 
-| probes | EPYC contains | EPYC chase | Ryzen contains | Ryzen chase |
+| probes | EPYC lookup | EPYC chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|
-| 256 | 9.1 | 30 | 16 | 33 |
-| 1,024 | 9.3 | 33 | 19 | 43 |
-| 4,096 | 10.8 | 60 | 25 | 59 |
-| 16,384 | 17.5 | 67 | 36 | 202 |
-| 65,536 | 19.1 | 66 | 60 | 230 |
-| 1,048,576 | 20.1 | 88 | 56 | 230 |
-| 4,194,304 | 19.6 | 86 | 56 | 230 |
+| 256 | 13.5 | 29 | 21 | 32 |
+| 1,024 | 14.7 | 31 | 29 | 43 |
+| 4,096 | 25.2 | 57 | 35 | 56 |
+| 16,384 | 27.9 | 60 | 123 | 202 |
+| 65,536 | 29.1 | 63 | 132 | 218 |
+| 262,144 | 32.9 | 70 | 132 | 219 |
+| 1,048,576 | 33.9 | 69 | 133 | 221 |
+| 4,194,304 | 35.6 | 72 | 135 | 223 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
 The steps are the caches:
 
-- **Between 1k and 4k probes the L2 runs full.** The latency nearly
-  doubles on both machines. The throughput barely moves: the overlapped
-  misses hide it.
+- **Between 1k and 4k probes the L2 runs full.** On the EPYC both
+  columns nearly double, on the Ryzen they rise by a fifth to a third.
 - **On the Ryzen, the L3 runs full at 16k probes.** The latency jumps from
-  59 to over 200 ns, the lookups go to main memory. 4 MB of L3 hold only
-  a small part of the 18 MB table.
+  56 to over 200 ns, the lookups go to main memory. 4 MB of L3 hold only
+  a small part of the 18 MB table. The throughput jumps as well, from 35
+  to over 120 ns: overlapping the misses saves about 40 percent, but it
+  doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  88 ns, a lookup that misses DRAM on several levels would take far
+  72 ns, a lookup that misses DRAM on several levels would take far
   longer. The L3 of one core complex, 32 MB, holds the whole table:
   **the full IPv4 Internet table, in BART, fits into the L3 cache of a
   server CPU.** That is the payoff of 20 bytes per prefix. The next
@@ -416,8 +421,8 @@ only the L3 of its own complex
 The real Tier-1 IPv4 table with its 18 MB sits below that limit, the IPv6
 table with about 7 MB far below.
 
-So the honest summary for IPv4 on the EPYC: **9 ns warm, about 20 ns per
-lookup over the whole table**, and 30 to 90 ns for a single isolated
+So the honest summary for IPv4 on the EPYC: `Lookup` takes **14 ns warm,
+about 35 ns over the whole table**, and 30 to 70 ns for a single isolated
 lookup, depending on where its nodes are.
 
 ## Experiments that did not pay
