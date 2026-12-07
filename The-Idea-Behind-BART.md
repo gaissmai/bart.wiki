@@ -53,7 +53,7 @@ one of the octet, and has the longest match at once.
 ![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
 
 The drawing shows a node with stride 3 instead of 8, so that it fits:
-A = `1*` has the index 2¹ + 1 = 3, B = `10*` the index 2² + 2 = 6, and
+A = `1*` has the index 2¹ + 1₂ = 3, B = `10*` the index 2² + 10₂ = 6, and
 the octet 5 = `101₂` the index 2³ + 5 = 13. On the left, ART: the node is an array of 2³⁺¹ − 1 = 15 entries, prefix A
 (`1*`) is copied into 7, 14 and 15, prefix B (`10*`) into 12 and 13. The
 lookup of octet 5 reads entry 13 and finds B. Fast, but the node is
