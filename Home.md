@@ -75,15 +75,16 @@ AMD EPYC 9275F (a virtual machine with 4 cores of it):
 | `Contains`, address matched | 9.3 ns | 15.0 ns |
 | `Contains`, address not matched | 10.2 ns | 13.7 ns |
 | `Lookup`, address matched | 14.0 ns | 23.0 ns |
-| memory per prefix, `Table[bool]` | about 20 bytes | about 42 bytes |
+| memory per prefix, `Table[*T]` | about 28 bytes | about 48 bytes |
 | heap allocations per lookup | 0 | 0 |
 
-Other payloads need more or less memory, see
+`Table[*T]` is the usual case: a pointer to a route or an ACL entry,
+shared by many prefixes. Other payloads need more or less memory, see
 [Choosing the payload](Using-BART#choosing-the-payload).
 
 The lookup times are the warm case: 1,024 probe addresses that repeat, the
 touched part of the table stays in the CPU caches. With random addresses
-over the whole IPv4 table, `Contains` takes about 20 ns; the table fits
+over the whole IPv4 table, `Lookup` takes about 35 ns; the table fits
 into the L3 cache of the EPYC. See
 [What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
 

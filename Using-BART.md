@@ -203,7 +203,7 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | | IPv4 | IPv6 |
 |---|---:|---:|
 | prefixes | 901,899 | 160,147 |
-| memory, `Lite` / `Table[int]` | 16 / 24 MiB | 6 / 7 MiB |
+| memory, `Lite` / `Table[*T]` | 16 / 24 MiB | 6 / 7 MiB |
 | `Contains`, warm | 9 ns | 15 ns |
 | `Lookup`, warm | 14 ns | 23 ns |
 | `Lookup`, random addresses over the whole table | about 35 ns | |
