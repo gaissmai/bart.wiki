@@ -1,6 +1,6 @@
 # 11. Performance Engineering in Go
 
-> **In short:** a lookup in a full Internet table takes 9 to 23 ns. That
+> **In short:** a lookup in a full Internet table takes 9 to 24 ns. That
 > leaves no room for a single unnecessary function call or heap
 > allocation. In Go this mostly means one thing: **inlining**. This chapter
 > shows how the Go compiler decides what to inline, why generics and one
@@ -10,8 +10,8 @@
 
 ## The budget
 
-On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.0 ns for IPv6, `Lookup`
-14.0 and 23.0 ns (see [Home](Home)). That is a few dozen clock cycles for
+On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.1 ns for IPv6, `Lookup`
+14.9 and 24.4 ns (see [Home](Home)). That is a few dozen clock cycles for
 the whole walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
 follow a pointer.
 
@@ -421,7 +421,7 @@ only the L3 of its own complex
 The real Tier-1 IPv4 table with its 18 MB sits below that limit, the IPv6
 table with about 7 MB far below.
 
-So the honest summary for IPv4 on the EPYC: `Lookup` takes **14 ns warm,
+So the honest summary for IPv4 on the EPYC: `Lookup` takes **15 ns warm,
 about 35 ns over the whole table**, and 30 to 70 ns for a single isolated
 lookup, depending on where its nodes are.
 

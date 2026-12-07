@@ -218,8 +218,8 @@ leading-zero count. The stack is an array of 16 pointers on the Go stack,
 **a lookup allocates no memory at all**.
 
 On the full Tier-1 tables that adds up to the numbers on the
-[home page](Home): about 10 ns for `Contains` and 14 ns for `Lookup` on
-IPv4, 15 ns and 23 ns on IPv6, in the warm case where the touched nodes
+[home page](Home): about 10 ns for `Contains` and 15 ns for `Lookup` on
+IPv4, 15 ns and 24 ns on IPv6, in the warm case where the touched nodes
 stay in the CPU caches.
 
 ---

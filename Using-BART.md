@@ -205,7 +205,7 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | prefixes | 901,899 | 160,147 |
 | memory, `Lite` / `Table[*T]` | 16 / 24 MiB | 6 / 7 MiB |
 | `Contains`, warm | 9 ns | 15 ns |
-| `Lookup`, warm | 14 ns | 23 ns |
+| `Lookup`, warm | 15 ns | 24 ns |
 | `Lookup`, random addresses over the whole table | about 35 ns | |
 | one persistent update | 3.9 µs | 2.3 µs |
 | 1,000 neighboring updates in one transaction | 47 µs | 100 µs |
