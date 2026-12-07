@@ -169,8 +169,8 @@
 <rect x="20" y="396" width="720" height="34" rx="4" class="bx"/>
 <text x="380" y="418" class="t" text-anchor="middle">/5 … /7: the path goes on through 53, 106, 213, none of them stored</text>
 <rect x="20" y="448" width="720" height="34" rx="4" class="bxw"/>
-<text x="380" y="470" class="t" text-anchor="middle">octet 170₁₀ = 10101010₂, its /7 is 1010101₂/7 with the index 213</text>
+<text x="380" y="470" class="t" text-anchor="middle">octet 170 = 10101010₂, its /7 is 1010101₂/7 with the index 213</text>
 <text x="20" y="22" class="t" text-anchor="start">Stored in the node (blue circles), index = prefix: 2 = 0₂/1, 6 = 10₂/2, 18 = 0010₂/4, 26 = 1010₂/4.</text>
-<text x="20" y="42" class="t" text-anchor="start">The octet 170₁₀ = 10101010₂ goes 1, 0, 1, 0, …, its ancestors are the array indices 1, 3, 6, 13, 26, 53, 106, 213.</text>
+<text x="20" y="42" class="t" text-anchor="start">The octet 170 = 10101010₂ goes 1, 0, 1, 0, …, its ancestors are the array indices 1, 3, 6, 13, 26, 53, 106, 213.</text>
 <text x="20" y="62" class="th" text-anchor="start">In both sets (green): 6 = 10₂/2 and 26 = 1010₂/4, both start like 170. The longer one, 26, is the match.</text>
 </svg>

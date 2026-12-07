@@ -38,7 +38,7 @@ for that index the precomputed tables give both directions at once:
 
 An example on the table of chapter 8, the prefix `10.1.0.0/21`. It ends in
 the node at depth 2 with the base `10.1.0.0/16`. There it is
-`0₁₀/5 = 00000₂/5`, the index 32:
+`0/5 = 00000₂/5`, the index 32:
 
 ![Supernets and subnets of a prefix in one node](images/subnets-allot.svg)
 

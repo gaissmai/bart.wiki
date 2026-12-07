@@ -18,12 +18,12 @@ is any; for `Lookup` it must be the longest one.
 Take a node with four stored prefixes, the indices 2, 6, 18 and 26, and the
 octet 170 of the address. In binary:
 
-| index | prefix | binary | covers `170₁₀ = 10101010₂`? |
+| index | prefix | binary | covers `170 = 10101010₂`? |
 |---|---|---|---|
-| 2 | `0₁₀/1` | `0₂/1` | no, 170 starts with `1` |
-| 6 | `128₁₀/2` | `10₂/2` | yes |
-| 18 | `32₁₀/4` | `0010₂/4` | no |
-| 26 | `160₁₀/4` | `1010₂/4` | yes |
+| 2 | `0/1` | `0₂/1` | no, 170 starts with `1` |
+| 6 | `128/2` | `10₂/2` | yes |
+| 18 | `32/4` | `0010₂/4` | no |
+| 26 | `160/4` | `1010₂/4` | yes |
 
 From chapter 3 you know:
 
@@ -36,7 +36,7 @@ From chapter 3 you know:
 
 The covering prefixes are those in both sets: 6 and 26. Both are
 beginnings of `10101010₂`. The longest of them is the one with the largest
-index, **26**, that is `160₁₀/4 = 1010₂/4`.
+index, **26**, that is `160/4 = 1010₂/4`.
 
 ## The classic way: walk up and test
 
@@ -119,7 +119,7 @@ for that, in the package `allot`:
 - `PfxRoutesLookupTbl[idx]`: the index itself and all its descendants down
   to /7, the prefixes it covers;
 - `FringeRoutesLookupTbl[idx]`: the octets it covers, e.g. 160 to 191 for
-  `160₁₀/3`, all octets that start with `101₂`.
+  `160/3`, all octets that start with `101₂`.
 
 They are the same idea turned upside down. In fact the first one is
 `LookupTbl` transposed, which BART's tests check.

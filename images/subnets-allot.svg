@@ -45,7 +45,7 @@
   </marker>
 </defs>
 <text x="20" y="22" class="t" text-anchor="start">Supernets and subnets of 10.1.0.0/21 in the node at depth 2, base 10.1.0.0/16.</text>
-<text x="20" y="42" class="ts" text-anchor="start">In this node the query is 0₁₀/5 = 00000₂/5, the ART index 32. Stored here: 1 = 10.1.0.0/16, 129 = 10.1.2.0/23.</text>
+<text x="20" y="42" class="ts" text-anchor="start">In this node the query is 0/5 = 00000₂/5, the ART index 32. Stored here: 1 = 10.1.0.0/16, 129 = 10.1.2.0/23.</text>
 <line x1="70" y1="93" x2="116" y2="107" class="ac"/>
 <line x1="116" y1="133" x2="162" y2="147" class="ac"/>
 <line x1="162" y1="173" x2="208" y2="187" class="ac"/>

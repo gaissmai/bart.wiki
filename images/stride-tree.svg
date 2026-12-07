@@ -77,58 +77,58 @@
 <text x="400.0" y="66" class="ts" text-anchor="start">0/0</text>
 <circle cx="200.0" cy="136" r="15" class="bx"/>
 <text x="200.0" y="141" class="t" text-anchor="middle">2</text>
-<text x="220.0" y="132" class="ts" text-anchor="start">0₁₀/1 = 0₂/1</text>
+<text x="220.0" y="132" class="ts" text-anchor="start">0/1 = 0₂/1</text>
 <circle cx="560.0" cy="136" r="15" class="bx"/>
 <text x="560.0" y="141" class="tb" text-anchor="middle">3</text>
-<text x="580.0" y="132" class="ts" text-anchor="start">128₁₀/1 = 1₂/1</text>
+<text x="580.0" y="132" class="ts" text-anchor="start">128/1 = 1₂/1</text>
 <circle cx="110.0" cy="202" r="15" class="bx"/>
 <text x="110.0" y="207" class="t" text-anchor="middle">4</text>
-<text x="130.0" y="198" class="ts" text-anchor="start">0₁₀/2 = 00₂/2</text>
+<text x="130.0" y="198" class="ts" text-anchor="start">0/2 = 00₂/2</text>
 <circle cx="290.0" cy="202" r="15" class="bx"/>
 <text x="290.0" y="207" class="t" text-anchor="middle">5</text>
-<text x="310.0" y="198" class="ts" text-anchor="start">64₁₀/2 = 01₂/2</text>
+<text x="310.0" y="198" class="ts" text-anchor="start">64/2 = 01₂/2</text>
 <circle cx="470.0" cy="202" r="15" class="bx"/>
 <text x="470.0" y="207" class="tb" text-anchor="middle">6</text>
-<text x="490.0" y="198" class="ts" text-anchor="start">128₁₀/2 = 10₂/2</text>
+<text x="490.0" y="198" class="ts" text-anchor="start">128/2 = 10₂/2</text>
 <circle cx="650.0" cy="202" r="15" class="bx"/>
 <text x="650.0" y="207" class="t" text-anchor="middle">7</text>
-<text x="670.0" y="198" class="ts" text-anchor="start">192₁₀/2 = 11₂/2</text>
+<text x="670.0" y="198" class="ts" text-anchor="start">192/2 = 11₂/2</text>
 <circle cx="65.0" cy="268" r="15" class="bx"/>
 <text x="65.0" y="273" class="t" text-anchor="middle">8</text>
-<text x="65.0" y="297" class="ts" text-anchor="middle">0₁₀/3</text>
+<text x="65.0" y="297" class="ts" text-anchor="middle">0/3</text>
 <text x="65.0" y="312" class="ts" text-anchor="middle">000₂/3</text>
 <circle cx="155.0" cy="268" r="15" class="bx"/>
 <text x="155.0" y="273" class="t" text-anchor="middle">9</text>
-<text x="155.0" y="297" class="ts" text-anchor="middle">32₁₀/3</text>
+<text x="155.0" y="297" class="ts" text-anchor="middle">32/3</text>
 <text x="155.0" y="312" class="ts" text-anchor="middle">001₂/3</text>
 <circle cx="245.0" cy="268" r="15" class="bx"/>
 <text x="245.0" y="273" class="t" text-anchor="middle">10</text>
-<text x="245.0" y="297" class="ts" text-anchor="middle">64₁₀/3</text>
+<text x="245.0" y="297" class="ts" text-anchor="middle">64/3</text>
 <text x="245.0" y="312" class="ts" text-anchor="middle">010₂/3</text>
 <circle cx="335.0" cy="268" r="15" class="bx"/>
 <text x="335.0" y="273" class="t" text-anchor="middle">11</text>
-<text x="335.0" y="297" class="ts" text-anchor="middle">96₁₀/3</text>
+<text x="335.0" y="297" class="ts" text-anchor="middle">96/3</text>
 <text x="335.0" y="312" class="ts" text-anchor="middle">011₂/3</text>
 <circle cx="425.0" cy="268" r="15" class="bx"/>
 <text x="425.0" y="273" class="t" text-anchor="middle">12</text>
-<text x="425.0" y="297" class="ts" text-anchor="middle">128₁₀/3</text>
+<text x="425.0" y="297" class="ts" text-anchor="middle">128/3</text>
 <text x="425.0" y="312" class="ts" text-anchor="middle">100₂/3</text>
 <circle cx="515.0" cy="268" r="15" class="bxh"/>
 <text x="515.0" y="273" class="tb" text-anchor="middle">13</text>
-<text x="515.0" y="297" class="ts" text-anchor="middle">160₁₀/3</text>
+<text x="515.0" y="297" class="ts" text-anchor="middle">160/3</text>
 <text x="515.0" y="312" class="ts" text-anchor="middle">101₂/3</text>
 <circle cx="605.0" cy="268" r="15" class="bx"/>
 <text x="605.0" y="273" class="t" text-anchor="middle">14</text>
-<text x="605.0" y="297" class="ts" text-anchor="middle">192₁₀/3</text>
+<text x="605.0" y="297" class="ts" text-anchor="middle">192/3</text>
 <text x="605.0" y="312" class="ts" text-anchor="middle">110₂/3</text>
 <circle cx="695.0" cy="268" r="15" class="bx"/>
 <text x="695.0" y="273" class="t" text-anchor="middle">15</text>
-<text x="695.0" y="297" class="ts" text-anchor="middle">224₁₀/3</text>
+<text x="695.0" y="297" class="ts" text-anchor="middle">224/3</text>
 <text x="695.0" y="312" class="ts" text-anchor="middle">111₂/3</text>
 <rect x="20" y="334" width="720" height="34" rx="4" class="bx"/>
 <text x="380" y="356" class="t" text-anchor="middle">/4 … /7: the indices 16 … 255, the longer prefixes, each node has two children</text>
 <rect x="20" y="388" width="720" height="34" rx="4" class="bxw"/>
 <text x="380" y="410" class="t" text-anchor="middle">/8: the 256 octets, indices 256 … 511, not stored as prefixes: the slots of the node</text>
 <text x="20" y="20" class="t" text-anchor="start">The 255 prefixes of one stride as a binary heap: left child of index i is 2i, right child 2i+1.</text>
-<text x="20" y="40" class="tac" text-anchor="start">160₁₀/3 = 101₂/3: 1 → right, 0 → left, 1 → right visits the array indices 1 → 3 → 6 → 13.</text>
+<text x="20" y="40" class="tac" text-anchor="start">160/3 = 101₂/3: 1 → right, 0 → left, 1 → right visits the array indices 1 → 3 → 6 → 13.</text>
 </svg>

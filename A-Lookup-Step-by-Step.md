@@ -164,7 +164,7 @@ Root, slot 10 → node at depth 1, slot 20: a leaf with `10.20.30.0/24`.
 ### 10.1.3.5: an empty slot
 
 Root → depth 1 → depth 2, slot 3: empty. Phase 2 starts at depth 2. The
-octet is `3₁₀ = 00000011₂`, its /7 is `0000001₂/7`, index 129. Its ancestors
+octet is `3 = 00000011₂`, its /7 is `0000001₂/7`, index 129. Its ancestors
 are 129, 64, 32, 16, 8, 4, 2 and 1. The node stores 1 and 129, the AND gives
 both, the highest bit is **129**, that is `10.1.2.0/23`: **office**. The
 `/16` with index 1 covers the address too, but the `/23` is longer.
@@ -178,7 +178,7 @@ address starts with `10.5.6`, so the lookup jumps to the node at depth 3.
 `stack[2]` stays empty, that depth was skipped. Slot 200 of the node at
 depth 3 is empty, phase 1 ends.
 
-Phase 2, depth 3: the octet is `200₁₀ = 11001000₂`, its /7 has the index 228,
+Phase 2, depth 3: the octet is `200 = 11001000₂`, its /7 has the index 228,
 with the ancestors 228, 114, 57, 28, 14, 7, 3, 1. The node stores 5 and 6,
 `01₂/2` and `10₂/2`, neither is an ancestor: no hit. 200 starts with `11₂`,
 the two `/26` prefixes cover only `01₂` and `10₂`.
@@ -189,7 +189,7 @@ contain 1: **core**.
 ### 10.5.6.100: inside the jump target
 
 Like the previous lookup down to the node at depth 3. The octet is
-`100₁₀ = 01100100₂`, its /7 has the index 178, with the ancestors
+`100 = 01100100₂`, its /7 has the index 178, with the ancestors
 178, 89, 44, 22, 11, 5, 2, 1. The node stores 5 and 6: the AND gives 5,
 `01₂/2`, that is `10.5.6.64/26`: **dmz 1**.
 
