@@ -30,10 +30,20 @@ during the development, as I will show below.
 
 ## What ART does
 
-ART numbers the prefixes inside a node of stride 8 like a binary heap:
-`/0` is 1, the two `/1` prefixes are 2 and 3, and so on down to the `/7`
-prefixes, 128 to 255. Below them, 256 to 511, sit the octets themselves.
-Chapter 3 explains this [base index](ART-Base-Index).
+ART numbers the prefixes inside a node like a binary heap: `/0` is 1, the
+two `/1` prefixes are 2 and 3, the four `/2` prefixes 4 to 7, and so on.
+The number of a prefix, its **base index**, is a marker bit for the length
+with the prefix bits below it:
+
+```text
+index = 2^len + bits        (bits: the len prefix bits as a number)
+```
+
+With stride 8 the `/7` prefixes get 128 to 255, and below them, 256 to
+511, sit the octets themselves: octet *o* has the index 2⁸ + *o*. In the
+numbering the parent of index *i* is *i*/2, so the prefixes that cover a
+prefix or an octet are its ancestors *i*/2, *i*/4, …, 1. Chapter 3
+explains this [base index](ART-Base-Index) in detail.
 
 Classic ART stores the node as an array over all 511 positions and
 **allots** every prefix: its value is copied into every position below it
@@ -42,11 +52,13 @@ one of the octet, and has the longest match at once.
 
 ![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
 
-The drawing shows a node with stride 3 instead of 8, so that it fits. On
-the left, ART: prefix A (`1*`) is copied into 7, 14 and 15, prefix B
-(`10*`) into 12 and 13. The lookup of octet 5 reads slot 13 and finds B.
-Fast, but the node is always the full array, and inserting or deleting a
-short prefix rewrites everything below it.
+The drawing shows a node with stride 3 instead of 8, so that it fits:
+A = `1*` has the index 2¹ + 1 = 3, B = `10*` the index 2² + 2 = 6, and
+the octet 5 = `101₂` the index 2³ + 5 = 13. On the left, ART: the node is an array of 2³⁺¹ − 1 = 15 entries, prefix A
+(`1*`) is copied into 7, 14 and 15, prefix B (`10*`) into 12 and 13. The
+lookup of octet 5 reads entry 13 and finds B. Fast, but the node is
+always the full array, and inserting or deleting a short prefix rewrites
+everything below it. With stride 8 the array has 2⁹ − 1 = 511 entries.
 
 ## The idea: the tree as a set
 
@@ -70,7 +82,9 @@ dense array, only as many entries as there are prefixes. The position of
 prefix *i* in that array is **the number of set bits below *i***, one
 popcount. Chapter 5 shows this [popcount compression](Popcount-Compression).
 A single structure, 256 bits, answers both questions: which prefix is the
-longest match, and where its value is.
+longest match, and where its value is. In the drawing it holds 2³ − 1 = 7
+prefixes, bit 0 stays unused, and the values take two entries instead of
+fifteen.
 
 An update is local again: set or clear one bit, insert or remove one value.
 
@@ -102,7 +116,9 @@ The obvious answer would be a child node that holds the prefix as its
 slot**: the path to the node and the octet of the slot are its address
 bits, and its length is the depth of the slot. So the slot can hold just
 the value, without a node and without storing the prefix. That is a
-**fringe**, see [6. Leaves and Fringes](Leaves-and-Fringes).
+**fringe**, see [6. Leaves and Fringes](Leaves-and-Fringes). In the
+drawing above it is the dashed bottom row on the BART side: the row that
+ART keeps in every node is gone from the prefix bitset.
 
 The effect is large, because routing tables are full of such prefixes: in
 the Tier-1 tables, **six of ten prefixes are fringes**, most of them the
