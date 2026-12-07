@@ -76,10 +76,14 @@ AMD EPYC 9275F (a virtual machine with 4 cores of it):
 | `Contains`, address not matched | 10.3 ns | 13.1 ns |
 | `Lookup`, address matched | 14.9 ns | 24.4 ns |
 | memory per prefix, `Table[*T]` | about 28 bytes | about 48 bytes |
+| memory per prefix, `Lite` | about 18 bytes | about 39 bytes |
 | heap allocations per lookup | 0 | 0 |
 
 `Table[*T]` is the usual case: a pointer to a route or an ACL entry,
-shared by many prefixes. Other payloads need more or less memory, see
+shared by many prefixes. `Lite` stores no payload, only the prefixes: for
+an ACL or a blocklist that only asks "is this address covered?". The
+full IPv4 table then takes 16 MiB instead of 24 MiB. Other payloads need
+more or less memory, see
 [Choosing the payload](Using-BART#choosing-the-payload).
 
 The lookup times are the warm case: 1,024 probe addresses that repeat, the
