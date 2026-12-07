@@ -217,6 +217,14 @@ load to find the slot. Per node on the way back: four ANDs and a
 leading-zero count. The stack is an array of 16 pointers on the Go stack,
 **a lookup allocates no memory at all**.
 
+In real tables the paths are short. In the Tier-1 IPv4 table, 887,728 of
+the 901,899 prefixes are held by a node two edges below the root, the
+/17 to /24 routes; on average a prefix is 1.99 edges away. In the IPv6
+table it is 4.27 edges, although the nodes that hold the prefixes are
+4.41 octets deep on average: the skip edges save the difference. (The
+numbers come from the internal statistics of the trie, `Stats` in
+`internal/nodes`.)
+
 On the full Tier-1 tables that adds up to the numbers on the
 [home page](Home): about 10 ns for `Contains` and 15 ns for `Lookup` on
 IPv4, 15 ns and 24 ns on IPv6, in the warm case where the touched nodes

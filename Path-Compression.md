@@ -194,7 +194,8 @@ prefixes.
 In the Tier-1 IPv4 table there is almost nothing to compress: the dense
 upper part of the address space leaves few common paths, the table has a
 single skip. The IPv6 table has 1,595 skips, which jump over 1,734 octets
-in total.
+in total: 1,734 nodes that a trie without path compression would need,
+about 7 % more than the 22,495 nodes it has.
 
 The effect shows most where long paths are shared. A good example are
 IPv4-mapped IPv6 addresses, `::ffff:a.b.c.d`, as they appear in dual-stack
@@ -204,8 +205,9 @@ software:
 
 All of them share their first 12 octets. With path compression they hang
 behind a single skip edge, and below it the trie looks exactly like the
-IPv4 trie. The Tier-1 IPv4 table, mapped into IPv6, needs the same 19.7
-bytes per prefix as the IPv4 table itself.
+IPv4 trie. The Tier-1 IPv4 table, mapped into IPv6, needs the same 28
+bytes per prefix as the IPv4 table itself, with `Table[*T]` (18 with
+`Lite`).
 
 ---
 

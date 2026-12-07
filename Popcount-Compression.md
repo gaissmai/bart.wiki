@@ -118,6 +118,22 @@ popcount-compressed BART node needs 128 bytes plus 8 bytes per prefix and 16
 bytes per occupied slot: with 3 prefixes and 2 slots that is
 128 + 3 × 8 + 2 × 16 = **184 bytes**, about a twentieth.
 
+Real nodes are mostly far from full. The nodes of the Tier-1 tables,
+counted by their entries, prefixes plus occupied slots:
+
+| entries | IPv4 nodes | IPv6 nodes |
+|---|---:|---:|
+| 2 | 2,434 | 8,071 |
+| 3 to 8 | 6,440 | 10,633 |
+| 9 to 64 | 10,697 | 3,428 |
+| 65 to 256 | 4,987 | 349 |
+| more than 256 | 45 | 13 |
+
+The fullest node has 341 entries in IPv4 and 414 in IPv6, of 512
+possible. Uncompressed, the 24,604 nodes of the IPv4 table alone would
+take 96 MiB; BART needs 24 MiB for the whole table, with a pointer as
+payload for every prefix.
+
 A lookup in a node is still a handful of instructions: one bit test whether
 the slot is occupied, one popcount for its position, one load.
 
