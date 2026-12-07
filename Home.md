@@ -30,7 +30,9 @@ It is written for three kinds of readers:
   welcome: open an issue and tell me about it.
 
 The chapters build on each other, but each one starts with a short summary,
-so you can jump in anywhere.
+so you can jump in anywhere. For the idea in one page, where BART comes
+from, what is new in it and what it shares with older designs, read
+[The Idea Behind BART](The-Idea-Behind-BART).
 
 ## Contents
 

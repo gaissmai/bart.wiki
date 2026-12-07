@@ -1,0 +1,192 @@
+# The Idea Behind BART
+
+> **In short:** BART is not a pile of tricks, it is one idea and its
+> consequences. I read Knuth's complete binary tree of prefixes, the heart
+> of ART, as a **set of bits**. The longest-prefix match inside a node then
+> becomes an AND with a precomputed set, and the same bits give the
+> positions in a compressed array. Cutting the tree at the stride border,
+> to keep the code small enough to inline, produced the second idea:
+> **fringes**, prefixes that need no node at all.
+
+This chapter tells where BART comes from, what is new in it, and what it
+shares with older designs. It assumes the ideas of
+[3. ART](ART-Base-Index) to [6. Leaves and Fringes](Leaves-and-Fringes),
+but it can also be read first, as a map of them.
+
+## How it started
+
+I am a network engineer, and I need fast longest-prefix matches. Years ago
+I wrote my own IPAM in Perl, with the CPAN modules `Net::IPAM::IP`,
+`Net::IPAM::Block` and `Net::IPAM::Tree`. When I moved to Go, I looked for
+a fast LPM library. The ART implementation of Tailscale appealed to me
+immediately: Knuth's numbering of the prefixes in a node is beautiful, and
+a lookup is a few array accesses. But I also saw its problems: every node
+is a full array, and every prefix is copied into all entries below it.
+That costs a lot of memory, and an update has to rewrite whole subtrees.
+
+The idea that started BART was a chain of four steps: **ART → bitset →
+lookup tables and AND → the same bitset for popcount.** The rest came
+during the development, as I will show below.
+
+## What ART does
+
+ART numbers the prefixes inside a node of stride 8 like a binary heap:
+`/0` is 1, the two `/1` prefixes are 2 and 3, and so on down to the `/7`
+prefixes, 128 to 255. Below them, 256 to 511, sit the octets themselves.
+Chapter 3 explains this [base index](ART-Base-Index).
+
+Classic ART stores the node as an array over all 511 positions and
+**allots** every prefix: its value is copied into every position below it
+that has no longer prefix of its own. A lookup then reads one entry, the
+one of the octet, and has the longest match at once.
+
+![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
+
+The drawing shows a node with stride 3 instead of 8, so that it fits. On
+the left, ART: prefix A (`1*`) is copied into 7, 14 and 15, prefix B
+(`10*`) into 12 and 13. The lookup of octet 5 reads slot 13 and finds B.
+Fast, but the node is always the full array, and inserting or deleting a
+short prefix rewrites everything below it.
+
+## The idea: the tree as a set
+
+On the right, BART: **the same tree, but read as a set of bits.** Bit *i*
+says whether prefix *i* is stored. Nothing is copied, every prefix exists
+exactly once.
+
+The longest match is still easy to find, because the numbering encodes the
+tree: the prefixes that cover an octet are the parent of the octet's index
+and all its ancestors, `i>>1, i>>2, …, 1`. That set depends only on the
+octet, so it can be **precomputed** for all 256 octets: the lookup table
+`lpm.LookupTbl`. The covering prefixes that are stored are then the
+intersection of two bitsets, **one AND**. And because a longer prefix
+always has a larger index, the highest set bit of the result is the
+longest match, **one leading-zero count**. No loop over the prefix lengths,
+no branch per prefix. Chapter 4 shows this
+[bitset trick](The-Bitset-Trick) in detail.
+
+The same bitset gives the second half for free. The values are kept in a
+dense array, only as many entries as there are prefixes. The position of
+prefix *i* in that array is **the number of set bits below *i***, one
+popcount. Chapter 5 shows this [popcount compression](Popcount-Compression).
+A single structure, 256 bits, answers both questions: which prefix is the
+longest match, and where its value is.
+
+An update is local again: set or clear one bit, insert or remove one value.
+
+## The cut at the stride border
+
+My first version kept ART's full tree of 511 positions. It worked, but the
+bitset had 512 bits, eight machine words and a bit more, and I could not
+get the lookup inlined by the Go compiler; chapter 11 explains why
+[inlining](Performance-Engineering-in-Go) decides about the speed of a Go
+lookup.
+
+So I cut the tree between `/7` and `/8`. The prefixes `/0` to `/7`, 255
+positions, form the prefix bitset. The 256 positions of length `/8`
+coincide with the octets, so they are no prefixes of this node but its
+**slots**, the second bitset. Both fit into exactly 256 bits, four 64-bit
+words. With a fixed size of four words the loops over a bitset can be
+**unrolled**: four independent instructions without a loop counter, which
+the CPU runs side by side, and functions small enough for the compiler to
+**inline** the whole walk down the trie.
+
+## Fringes fell out of the cut
+
+The cut raised a question: where does a prefix of length `/8`, `/16`, `/24`
+go, a prefix that ends exactly at the border of a node? In the node, it
+has no place any more. It belongs to the slot of its last octet.
+
+The obvious answer would be a child node that holds the prefix as its
+`/0`. But a prefix at that position is **completely determined by the
+slot**: the path to the node and the octet of the slot are its address
+bits, and its length is the depth of the slot. So the slot can hold just
+the value, without a node and without storing the prefix. That is a
+**fringe**, see [6. Leaves and Fringes](Leaves-and-Fringes).
+
+The effect is large, because routing tables are full of such prefixes: in
+the Tier-1 tables, **six of ten prefixes are fringes**, most of them the
+`/24` routes of IPv4. Fringes save memory, no node and no stored prefix,
+and they make lookups faster: one node less on the way down, and no prefix
+comparison as for a leaf. Without fringes BART would not get to 18 to 28
+bytes per prefix.
+
+## How it hangs together
+
+None of the pieces stands alone:
+
+1. The tree as a **set** makes the longest match one AND, with precomputed
+   ancestor sets.
+2. The same set gives the **positions** in a dense array by popcount.
+3. The **cut at `/7`** makes both sets 256 bits, so the code can be
+   **unrolled** and **inlined**.
+4. The cut leaves the stride-border prefixes without a place, and they
+   turn into **fringes**, which need no node at all.
+
+The result: every prefix stored once, an update changes one entry, about
+28 bytes per prefix with a pointer as payload, and lookups of 9 to 24 ns
+in a full Internet table.
+
+## What BART shares with older designs
+
+BART builds on known ground, and some of it was found before:
+
+- **Multibit tries with a fixed stride** are classic, see
+  [2. From Tries to Multibit Tries](From-Tries-to-Multibit-Tries). Path
+  compression goes back to PATRICIA, and leaves, a single prefix in place
+  of a node, are the same idea.
+- **Bitmaps whose set bits are counted** to find an entry in a compressed
+  array were used by the Luleå algorithm (Degermark et al., 1997), and
+  with the popcount instruction by Poptrie (Asai and Ohara, 2015).
+- **Tree Bitmap** (Eatherton, Varghese and Dittia, 2004) comes closest.
+  Its internal bitmap holds the prefixes of a node shorter than the
+  stride, ordered by length and value, which is the same order as Knuth's
+  numbering. Its external bitmap marks the children, and both are indexed
+  by counting ones. Prefixes of stride length are pushed into the child
+  node. I didn't know it when I designed BART: two different roads lead
+  to the same layout of a node.
+
+What is new in BART, to my knowledge, and my own work:
+
+- **Reading the bitmap as Knuth's complete binary tree.** Tree Bitmap uses
+  the same order but no tree: it finds the longest match by dropping one
+  bit after the other, in hardware with a priority encoder. With the tree,
+  the ancestors of every octet can be precomputed, and the longest match
+  inside a node is one AND and one leading-zero count.
+- **Fringes.** Tree Bitmap and others create a child node for a prefix of
+  stride length. BART stores only the value in the slot, without a node
+  and without the prefix.
+- **The design for today's CPUs:** a stride of 8, two bitsets of exactly
+  256 bits, unrolled and inlined, see
+  [11. Performance Engineering in Go](Performance-Engineering-in-Go).
+
+| | ART | Tree Bitmap | BART |
+|---|---|---|---|
+| a prefix is stored | in all entries below it | once | once |
+| order in a node | Knuth's tree | by length and value, the same order | Knuth's tree |
+| compression | none | popcount | popcount |
+| longest match in a node | one array access | bit by bit, or a priority encoder | one AND, one leading-zero count |
+| prefix of stride length | an entry in the array | the zero-length prefix of a child node | a fringe: a value in the slot |
+| an update changes | the subtree below the prefix | one node | one entry |
+
+## References
+
+- Yoichi Hariguchi: *ART: A Fast Free Multibit Trie Based Routing Table*,
+  the description of Knuth's ART,
+  [artlookup.pdf](https://cseweb.ucsd.edu/~varghese/TEACH/cs228/artlookup.pdf)
+- Tailscale: the Go implementation of ART,
+  [tailscale.com/net/art](https://pkg.go.dev/tailscale.com/net/art)
+- M. Degermark, A. Brodnik, S. Carlsson, S. Pink: *Small Forwarding
+  Tables for Fast Routing Lookups*, ACM SIGCOMM 1997,
+  [doi:10.1145/263109.263133](https://doi.org/10.1145/263109.263133)
+- W. Eatherton, G. Varghese, Z. Dittia: *Tree Bitmap: Hardware/Software IP
+  Lookups with Incremental Updates*, ACM SIGCOMM Computer Communication
+  Review 34(2), 2004,
+  [doi:10.1145/997150.997160](https://doi.org/10.1145/997150.997160)
+- H. Asai, Y. Ohara: *Poptrie: A Compressed Trie with Population Count
+  for Fast and Scalable Software IP Routing Table Lookup*, ACM SIGCOMM
+  2015, [doi:10.1145/2829988.2787474](https://doi.org/10.1145/2829988.2787474)
+
+---
+
+Back to [Home](Home)

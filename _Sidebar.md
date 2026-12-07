@@ -1,5 +1,7 @@
 **[How BART works](Home)**
 
+[The Idea Behind BART](The-Idea-Behind-BART)
+
 **Part I: The data structure**
 
 1. [Longest-Prefix Match](Longest-Prefix-Match)

@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" width="940" height="470" role="img" aria-label="ART with allotment and BART with bitsets, for one node">
+<title>ART with allotment and BART with bitsets, for one node</title>
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+  .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
+  .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+  .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .dot { fill: #59636e; }
+  .doth { fill: #1a7f37; }
+  .dota { fill: #0969da; }
+  .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
+  .th { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tm { fill: #e6edf3; }
+    .ts, .tmd { fill: #9198a1; }
+    .tmh, .th { fill: #3fb950; }
+    .tac { fill: #4493f8; }
+    .ln { stroke: #9198a1; }
+    .lnd { stroke: #6e7681; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .dot { fill: #9198a1; }
+    .doth { fill: #3fb950; }
+    .dota { fill: #4493f8; }
+  }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+  </marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
+  </marker>
+</defs>
+<text x="20" y="24" class="tb" text-anchor="start">ART: the prefixes are copied down (allotment)</text>
+<line x1="230.0" y1="73" x2="125.0" y2="99" class="ln"/>
+<line x1="230.0" y1="73" x2="335.0" y2="99" class="ln"/>
+<line x1="125.0" y1="125" x2="72.5" y2="151" class="ln"/>
+<line x1="125.0" y1="125" x2="177.5" y2="151" class="ln"/>
+<line x1="335.0" y1="125" x2="282.5" y2="151" class="ln"/>
+<line x1="335.0" y1="125" x2="387.5" y2="151" class="ln"/>
+<line x1="72.5" y1="177" x2="46.25" y2="203" class="ln"/>
+<line x1="72.5" y1="177" x2="98.75" y2="203" class="ln"/>
+<line x1="177.5" y1="177" x2="151.25" y2="203" class="ln"/>
+<line x1="177.5" y1="177" x2="203.75" y2="203" class="ln"/>
+<line x1="282.5" y1="177" x2="256.25" y2="203" class="ln"/>
+<line x1="282.5" y1="177" x2="308.75" y2="203" class="ln"/>
+<line x1="387.5" y1="177" x2="361.25" y2="203" class="ln"/>
+<line x1="387.5" y1="177" x2="413.75" y2="203" class="ln"/>
+<circle cx="230.0" cy="60" r="13" class="bx"/>
+<text x="230.0" y="64" class="ts" text-anchor="middle">1</text>
+<circle cx="125.0" cy="112" r="13" class="bx"/>
+<text x="125.0" y="116" class="ts" text-anchor="middle">2</text>
+<circle cx="335.0" cy="112" r="13" class="bxa"/>
+<text x="335.0" y="116" class="tb" text-anchor="middle">3</text>
+<circle cx="72.5" cy="164" r="13" class="bx"/>
+<text x="72.5" y="168" class="ts" text-anchor="middle">4</text>
+<circle cx="177.5" cy="164" r="13" class="bx"/>
+<text x="177.5" y="168" class="ts" text-anchor="middle">5</text>
+<circle cx="282.5" cy="164" r="13" class="bxh"/>
+<text x="282.5" y="168" class="tb" text-anchor="middle">6</text>
+<circle cx="387.5" cy="164" r="13" class="bxa"/>
+<text x="387.5" y="168" class="ts" text-anchor="middle">7</text>
+<circle cx="46.25" cy="216" r="13" class="bx"/>
+<text x="46.25" y="220" class="ts" text-anchor="middle">8</text>
+<circle cx="98.75" cy="216" r="13" class="bx"/>
+<text x="98.75" y="220" class="ts" text-anchor="middle">9</text>
+<circle cx="151.25" cy="216" r="13" class="bx"/>
+<text x="151.25" y="220" class="ts" text-anchor="middle">10</text>
+<circle cx="203.75" cy="216" r="13" class="bx"/>
+<text x="203.75" y="220" class="ts" text-anchor="middle">11</text>
+<circle cx="256.25" cy="216" r="13" class="bxh"/>
+<text x="256.25" y="220" class="ts" text-anchor="middle">12</text>
+<circle cx="308.75" cy="216" r="13" class="bxh"/>
+<text x="308.75" y="220" class="ts" text-anchor="middle">13</text>
+<circle cx="361.25" cy="216" r="13" class="bxa"/>
+<text x="361.25" y="220" class="ts" text-anchor="middle">14</text>
+<circle cx="413.75" cy="216" r="13" class="bxa"/>
+<text x="413.75" y="220" class="ts" text-anchor="middle">15</text>
+<text x="353.0" y="102" class="tac" text-anchor="start">A = 1*</text>
+<text x="264.5" y="148" class="th" text-anchor="end">B = 10*</text>
+<text x="20" y="256" class="ts" text-anchor="start">slots 8..15, one per octet:</text>
+<rect x="24.25" y="266" width="44" height="28" rx="4" class="bx"/>
+<text x="46.25" y="285" class="tm" text-anchor="middle"></text>
+<rect x="76.75" y="266" width="44" height="28" rx="4" class="bx"/>
+<text x="98.75" y="285" class="tm" text-anchor="middle"></text>
+<rect x="129.25" y="266" width="44" height="28" rx="4" class="bx"/>
+<text x="151.25" y="285" class="tm" text-anchor="middle"></text>
+<rect x="181.75" y="266" width="44" height="28" rx="4" class="bx"/>
+<text x="203.75" y="285" class="tm" text-anchor="middle"></text>
+<rect x="234.25" y="266" width="44" height="28" rx="4" class="bxh"/>
+<text x="256.25" y="285" class="tm" text-anchor="middle">B</text>
+<rect x="286.75" y="266" width="44" height="28" rx="4" class="bxh"/>
+<text x="308.75" y="285" class="tm" text-anchor="middle">B</text>
+<rect x="339.25" y="266" width="44" height="28" rx="4" class="bxa"/>
+<text x="361.25" y="285" class="tm" text-anchor="middle">A</text>
+<rect x="391.75" y="266" width="44" height="28" rx="4" class="bxa"/>
+<text x="413.75" y="285" class="tm" text-anchor="middle">A</text>
+<text x="20" y="320" class="t" text-anchor="start">lookup of octet 5: one array access, slot 13 → B</text>
+<text x="20" y="340" class="ts" text-anchor="start">price: every node is the full array, a prefix is copied into</text>
+<text x="20" y="358" class="ts" text-anchor="start">all entries below it, an update rewrites that whole subtree</text>
+<text x="500" y="24" class="tb" text-anchor="start">BART: the same tree, read as a set of bits</text>
+<line x1="710.0" y1="73" x2="605.0" y2="99" class="ln"/>
+<line x1="710.0" y1="73" x2="815.0" y2="99" class="ln"/>
+<line x1="605.0" y1="125" x2="552.5" y2="151" class="ln"/>
+<line x1="605.0" y1="125" x2="657.5" y2="151" class="ln"/>
+<line x1="815.0" y1="125" x2="762.5" y2="151" class="ln"/>
+<line x1="815.0" y1="125" x2="867.5" y2="151" class="ln"/>
+<circle cx="710.0" cy="60" r="13" class="bxw"/>
+<text x="710.0" y="64" class="ts" text-anchor="middle">1</text>
+<circle cx="605.0" cy="112" r="13" class="bx"/>
+<text x="605.0" y="116" class="ts" text-anchor="middle">2</text>
+<circle cx="815.0" cy="112" r="13" class="bxa"/>
+<text x="815.0" y="116" class="tb" text-anchor="middle">3</text>
+<circle cx="552.5" cy="164" r="13" class="bx"/>
+<text x="552.5" y="168" class="ts" text-anchor="middle">4</text>
+<circle cx="657.5" cy="164" r="13" class="bx"/>
+<text x="657.5" y="168" class="ts" text-anchor="middle">5</text>
+<circle cx="762.5" cy="164" r="13" class="bxh"/>
+<text x="762.5" y="168" class="tb" text-anchor="middle">6</text>
+<circle cx="867.5" cy="164" r="13" class="bx"/>
+<text x="867.5" y="168" class="ts" text-anchor="middle">7</text>
+<text x="833.0" y="102" class="tac" text-anchor="start">A</text>
+<text x="744.5" y="148" class="th" text-anchor="end">B</text>
+<line x1="762.5" y1="151" x2="815.0" y2="125" class="ac"/>
+<line x1="815.0" y1="99" x2="710.0" y2="73" class="ac"/>
+<text x="500" y="56" class="tac" text-anchor="start">octet 5 = index 13,</text>
+<text x="500" y="74" class="tac" text-anchor="start">ancestors 6, 3, 1</text>
+<text x="500" y="198" class="ts" text-anchor="start">prefix bitset, each prefix once:</text>
+<rect x="511" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="522" y="223" class="tm" text-anchor="middle">0</text>
+<rect x="537" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="548" y="223" class="tm" text-anchor="middle">0</text>
+<rect x="563" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="574" y="223" class="tm" text-anchor="middle">0</text>
+<rect x="589" y="206" width="22" height="24" rx="4" class="bxa"/>
+<text x="600" y="223" class="tm" text-anchor="middle">1</text>
+<rect x="615" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="626" y="223" class="tm" text-anchor="middle">0</text>
+<rect x="641" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="652" y="223" class="tm" text-anchor="middle">0</text>
+<rect x="667" y="206" width="22" height="24" rx="4" class="bxa"/>
+<text x="678" y="223" class="tm" text-anchor="middle">1</text>
+<rect x="693" y="206" width="22" height="24" rx="4" class="bx"/>
+<text x="704" y="223" class="tm" text-anchor="middle">0</text>
+<text x="730" y="223" class="ts" text-anchor="start">bits 0..7</text>
+<text x="500" y="250" class="ts" text-anchor="start">ancestors of octet 5, precomputed:</text>
+<rect x="511" y="258" width="22" height="24" rx="4" class="bx"/>
+<text x="522" y="275" class="tm" text-anchor="middle">0</text>
+<rect x="537" y="258" width="22" height="24" rx="4" class="bxw"/>
+<text x="548" y="275" class="tm" text-anchor="middle">1</text>
+<rect x="563" y="258" width="22" height="24" rx="4" class="bx"/>
+<text x="574" y="275" class="tm" text-anchor="middle">0</text>
+<rect x="589" y="258" width="22" height="24" rx="4" class="bxw"/>
+<text x="600" y="275" class="tm" text-anchor="middle">1</text>
+<rect x="615" y="258" width="22" height="24" rx="4" class="bx"/>
+<text x="626" y="275" class="tm" text-anchor="middle">0</text>
+<rect x="641" y="258" width="22" height="24" rx="4" class="bx"/>
+<text x="652" y="275" class="tm" text-anchor="middle">0</text>
+<rect x="667" y="258" width="22" height="24" rx="4" class="bxw"/>
+<text x="678" y="275" class="tm" text-anchor="middle">1</text>
+<rect x="693" y="258" width="22" height="24" rx="4" class="bx"/>
+<text x="704" y="275" class="tm" text-anchor="middle">0</text>
+<text x="730" y="275" class="ts" text-anchor="start">{1, 3, 6}</text>
+<text x="500" y="302" class="ts" text-anchor="start">AND, the highest bit is the longest match:</text>
+<rect x="511" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="522" y="327" class="tm" text-anchor="middle">0</text>
+<rect x="537" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="548" y="327" class="tm" text-anchor="middle">0</text>
+<rect x="563" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="574" y="327" class="tm" text-anchor="middle">0</text>
+<rect x="589" y="310" width="22" height="24" rx="4" class="bxa"/>
+<text x="600" y="327" class="tm" text-anchor="middle">1</text>
+<rect x="615" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="626" y="327" class="tm" text-anchor="middle">0</text>
+<rect x="641" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="652" y="327" class="tm" text-anchor="middle">0</text>
+<rect x="667" y="310" width="22" height="24" rx="4" class="bxh"/>
+<text x="678" y="327" class="tm" text-anchor="middle">1</text>
+<rect x="693" y="310" width="22" height="24" rx="4" class="bx"/>
+<text x="704" y="327" class="tm" text-anchor="middle">0</text>
+<text x="730" y="327" class="th" text-anchor="start">6 → B</text>
+<text x="500" y="360" class="ts" text-anchor="start">values, dense: popcount of the bits below 6 → position 1</text>
+<rect x="502" y="368" width="40" height="26" rx="4" class="bxa"/>
+<text x="522" y="386" class="tm" text-anchor="middle">A</text>
+<rect x="552" y="368" width="40" height="26" rx="4" class="bxh"/>
+<text x="572" y="386" class="tm" text-anchor="middle">B</text>
+<text x="500" y="416" class="ts" text-anchor="start">the octets 0..7 are a second bitset, the slots</text>
+<text x="500" y="432" class="ts" text-anchor="start">(children, leaves, fringes): with stride 8, two × 256 bits</text>
+<line x1="470" y1="40" x2="470" y2="450" class="lnd"/>
+</svg>
