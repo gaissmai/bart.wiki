@@ -33,32 +33,45 @@ during the development, as I will show below.
 ART numbers the prefixes inside a node like a binary heap: `/0` is 1, the
 two `/1` prefixes are 2 and 3, the four `/2` prefixes 4 to 7, and so on.
 The number of a prefix, its **base index**, is a marker bit for the length
-with the prefix bits below it:
+with the prefix bits below it. The octets get the numbers after the
+prefixes, and the tree structure is a division by 2:
 
 ```text
-index = 2^len + bits        (bits: the len prefix bits as a number)
+index of a prefix    = 2^len + bits       bits: the len prefix bits
+index of an octet o  = 2^stride + o
+parent of index i    = i / 2
 ```
 
-With stride 8 the `/7` prefixes get 128 to 255, and below them, 256 to
-511, sit the octets themselves: octet *o* has the index 2⁸ + *o*. In the
-numbering the parent of index *i* is *i*/2, so the prefixes that cover a
-prefix or an octet are its ancestors *i*/2, *i*/4, …, 1. Chapter 3
-explains this [base index](ART-Base-Index) in detail.
+With stride 8 the `/7` prefixes get the indices 128 to 255, and the
+octets 256 to 511. The prefixes that cover a prefix or an octet are the
+ancestors of its index: *i*/2, *i*/4, …, 1. Chapter 3 explains the
+[base index](ART-Base-Index) in detail.
 
-Classic ART stores the node as an array over all 511 positions and
+Classic ART stores the node as an array over all these positions and
 **allots** every prefix: its value is copied into every position below it
 that has no longer prefix of its own. A lookup then reads one entry, the
 one of the octet, and has the longest match at once.
 
+The drawing shows a node with stride 3 instead of 8, so that it fits.
+Both sides hold the same two prefixes and look up the same octet:
+
+| | bits | length | index |
+|---|---|---:|---|
+| prefix A | `1₂` | 1 | 2¹ + 1₂ = 3 |
+| prefix B | `10₂` | 2 | 2² + 10₂ = 6 |
+| octet 5 | `101₂` | 3 | 2³ + 101₂ = 13 |
+
 ![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
 
-The drawing shows a node with stride 3 instead of 8, so that it fits:
-A = `1*` has the index 2¹ + 1₂ = 3, B = `10*` the index 2² + 10₂ = 6, and
-the octet 5 = `101₂` the index 2³ + 5 = 13. On the left, ART: the node is an array of 2³⁺¹ − 1 = 15 entries, prefix A
-(`1*`) is copied into 7, 14 and 15, prefix B (`10*`) into 12 and 13. The
-lookup of octet 5 reads entry 13 and finds B. Fast, but the node is
-always the full array, and inserting or deleting a short prefix rewrites
-everything below it. With stride 8 the array has 2⁹ − 1 = 511 entries.
+On the left, ART:
+
+- The node is an array of 2³⁺¹ − 1 = 15 entries, with stride 8 it has
+  2⁹ − 1 = 511.
+- A is copied into the entries below it, 7, 14 and 15; B into 12 and 13.
+- The lookup of octet 5 reads entry 13 and finds B: one array access.
+
+Fast, but the node is always the full array, and inserting or deleting a
+short prefix rewrites everything below it.
 
 ## The idea: the tree as a set
 
