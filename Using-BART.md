@@ -289,7 +289,7 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
 | `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 16 / 13 ns |
 | `Lookup`, warm, `Table` / `Frozen` | 14 / 9 ns | 25 / 19 ns |
-| `Lookup`, random addresses over the whole table | about 40 ns | |
+| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 40 / 25 ns | |
 | one persistent update | 5.1 µs | 2.9 µs |
 | 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
 | `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |

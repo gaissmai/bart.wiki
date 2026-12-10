@@ -71,33 +71,58 @@
 <text x="138.0" y="64" class="tac" text-anchor="start">L2, 1 MB per core</text>
 <line x1="392.0" y1="360" x2="392.0" y2="50" class="ac" stroke-dasharray="3 4" stroke-width="1.5"/>
 <text x="398.0" y="64" class="tac" text-anchor="start">L3, 32 MB per CCX</text>
-<polyline points="112.1,342.6 152.4,339.9 193.9,335.9 241.2,333.9 295.1,331.7 346.8,321.1 407.1,265.2 469.9,171.5 519.7,101.5 561.4,57.4" fill="none" stroke="#0969da" stroke-width="2.5"/>
-<circle cx="112.1" cy="342.6" r="3" fill="#0969da"/>
-<circle cx="152.4" cy="339.9" r="3" fill="#0969da"/>
-<circle cx="193.9" cy="335.9" r="3" fill="#0969da"/>
-<circle cx="241.2" cy="333.9" r="3" fill="#0969da"/>
-<circle cx="295.1" cy="331.7" r="3" fill="#0969da"/>
-<circle cx="346.8" cy="321.1" r="3" fill="#0969da"/>
-<circle cx="407.1" cy="265.2" r="3" fill="#0969da"/>
-<circle cx="469.9" cy="171.5" r="3" fill="#0969da"/>
-<circle cx="519.7" cy="101.5" r="3" fill="#0969da"/>
-<circle cx="561.4" cy="57.4" r="3" fill="#0969da"/>
-<text x="610" y="61.377999999999986" class="ts" text-anchor="start">chase</text>
-<polyline points="112.1,348.6 152.4,347.3 193.9,345.5 241.2,344.6 295.1,343.0 346.8,337.4 407.1,300.9 469.9,252.6 519.7,225.8 561.4,208.5" fill="none" stroke="#0969da" stroke-width="2.5" stroke-dasharray="6 4"/>
-<circle cx="112.1" cy="348.6" r="3" fill="#0969da"/>
-<circle cx="152.4" cy="347.3" r="3" fill="#0969da"/>
-<circle cx="193.9" cy="345.5" r="3" fill="#0969da"/>
+<polyline points="112.1,343.9 152.4,340.2 193.9,336.7 241.2,334.4 295.1,331.1 346.8,324.6 407.1,265.6 469.9,172.9 519.7,95.4 561.4,59.5" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="112.1" cy="343.9" r="3" fill="#0969da"/>
+<circle cx="152.4" cy="340.2" r="3" fill="#0969da"/>
+<circle cx="193.9" cy="336.7" r="3" fill="#0969da"/>
+<circle cx="241.2" cy="334.4" r="3" fill="#0969da"/>
+<circle cx="295.1" cy="331.1" r="3" fill="#0969da"/>
+<circle cx="346.8" cy="324.6" r="3" fill="#0969da"/>
+<circle cx="407.1" cy="265.6" r="3" fill="#0969da"/>
+<circle cx="469.9" cy="172.9" r="3" fill="#0969da"/>
+<circle cx="519.7" cy="95.4" r="3" fill="#0969da"/>
+<circle cx="561.4" cy="59.5" r="3" fill="#0969da"/>
+<text x="571.4331845758461" y="63.48600000000005" class="ts" text-anchor="start">Table chase</text>
+<polyline points="136.4,346.9 158.8,345.9 185.4,341.6 221.5,338.3 267.4,334.5 321.4,330.8 381.4,308.6 442.1,230.7 494.7,149.2 535.0,103.8" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+<circle cx="136.4" cy="346.9" r="3" fill="#1a7f37"/>
+<circle cx="158.8" cy="345.9" r="3" fill="#1a7f37"/>
+<circle cx="185.4" cy="341.6" r="3" fill="#1a7f37"/>
+<circle cx="221.5" cy="338.3" r="3" fill="#1a7f37"/>
+<circle cx="267.4" cy="334.5" r="3" fill="#1a7f37"/>
+<circle cx="321.4" cy="330.8" r="3" fill="#1a7f37"/>
+<circle cx="381.4" cy="308.6" r="3" fill="#1a7f37"/>
+<circle cx="442.1" cy="230.7" r="3" fill="#1a7f37"/>
+<circle cx="494.7" cy="149.2" r="3" fill="#1a7f37"/>
+<circle cx="535.0" cy="103.8" r="3" fill="#1a7f37"/>
+<text x="545.0106344825533" y="107.81599999999997" class="ts" text-anchor="start">Frozen chase</text>
+<polyline points="112.1,349.0 152.4,347.6 193.9,345.8 241.2,344.6 295.1,343.0 346.8,338.4 407.1,301.6 469.9,255.3 519.7,220.9 561.4,207.0" fill="none" stroke="#0969da" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="112.1" cy="349.0" r="3" fill="#0969da"/>
+<circle cx="152.4" cy="347.6" r="3" fill="#0969da"/>
+<circle cx="193.9" cy="345.8" r="3" fill="#0969da"/>
 <circle cx="241.2" cy="344.6" r="3" fill="#0969da"/>
 <circle cx="295.1" cy="343.0" r="3" fill="#0969da"/>
-<circle cx="346.8" cy="337.4" r="3" fill="#0969da"/>
-<circle cx="407.1" cy="300.9" r="3" fill="#0969da"/>
-<circle cx="469.9" cy="252.6" r="3" fill="#0969da"/>
-<circle cx="519.7" cy="225.8" r="3" fill="#0969da"/>
-<circle cx="561.4" cy="208.5" r="3" fill="#0969da"/>
-<text x="610" y="212.534" class="ts" text-anchor="start">lookup</text>
-<text x="342.8361000750003" y="260.8" class="ts" text-anchor="end">Tier-1 IPv4</text>
-<text x="342.8361000750003" y="275.8" class="ts" text-anchor="end">table, 18 MB</text>
-<line x1="348.8361000750003" y1="267.0" x2="348.8361000750003" y2="316.6" class="lnd"/>
+<circle cx="346.8" cy="338.4" r="3" fill="#0969da"/>
+<circle cx="407.1" cy="301.6" r="3" fill="#0969da"/>
+<circle cx="469.9" cy="255.3" r="3" fill="#0969da"/>
+<circle cx="519.7" cy="220.9" r="3" fill="#0969da"/>
+<circle cx="561.4" cy="207.0" r="3" fill="#0969da"/>
+<text x="571.4331845758461" y="210.98399999999998" class="ts" text-anchor="start">Table lookup</text>
+<polyline points="136.4,350.7 158.8,350.0 185.4,347.6 221.5,346.4 267.4,345.7 321.4,343.4 381.4,327.9 442.1,286.0 494.7,250.1 535.0,228.4" fill="none" stroke="#1a7f37" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="136.4" cy="350.7" r="3" fill="#1a7f37"/>
+<circle cx="158.8" cy="350.0" r="3" fill="#1a7f37"/>
+<circle cx="185.4" cy="347.6" r="3" fill="#1a7f37"/>
+<circle cx="221.5" cy="346.4" r="3" fill="#1a7f37"/>
+<circle cx="267.4" cy="345.7" r="3" fill="#1a7f37"/>
+<circle cx="321.4" cy="343.4" r="3" fill="#1a7f37"/>
+<circle cx="381.4" cy="327.9" r="3" fill="#1a7f37"/>
+<circle cx="442.1" cy="286.0" r="3" fill="#1a7f37"/>
+<circle cx="494.7" cy="250.1" r="3" fill="#1a7f37"/>
+<circle cx="535.0" cy="228.4" r="3" fill="#1a7f37"/>
+<text x="545.0106344825533" y="232.436" class="ts" text-anchor="start">Frozen lookup</text>
+<text x="377.5730485783334" y="248.4" class="ts" text-anchor="end">Tier-1 IPv4: Table 29 MiB,</text>
+<text x="377.5730485783334" y="263.4" class="ts" text-anchor="end">Frozen 14 MiB</text>
+<line x1="383.5730485783334" y1="254.6" x2="383.5730485783334" y2="316.6" class="lnd"/>
+<line x1="331.57304857833344" y1="260.8" x2="331.57304857833344" y2="322.8" class="lnd"/>
 <text x="477.4805218682857" y="279.4" class="ts" text-anchor="start">beyond the L3: DRAM</text>
-<text x="20" y="428" class="ts" text-anchor="start">solid: chase, dependent lookups (latency) · dashed: lookup, independent lookups (throughput)</text>
+<text x="20" y="428" class="ts" text-anchor="start">blue: Table, green: Frozen · solid: chase (latency) · dashed: lookup (throughput)</text>
 </svg>

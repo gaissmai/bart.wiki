@@ -335,11 +335,12 @@ locality, many packets to few destinations, but not for addresses spread
 over the whole table.
 
 `BenchmarkCacheSweep` makes this visible. The table stays the same, the
-full Tier-1 IPv4 table with its 18 MB. Only the number of probe addresses
+full Tier-1 IPv4 table with its 30 MB. Only the number of probe addresses
 grows, from 256 to 4 million, all of them random addresses in random
 stored prefixes. With few probes, the touched nodes fit into L1 and L2.
 With more, they need the L3. From a few hundred thousand probes on, the
-whole table is in play. Two variants, both with `Table[int].Lookup`:
+whole table is in play. Two variants, both with `Lookup`, on the table
+and on its [frozen copy](Frozen-Tables), 14 MB:
 
 - **lookup:** independent lookups. The CPU works on several lookups at
   once and overlaps their cache misses. This is the **throughput** a
@@ -356,20 +357,20 @@ the first covering prefix, and the difference between the columns would
 mix that with the dependency.
 
 Measured on the EPYC 9275F, a virtual machine whose cache sizes `lscpu`
-doesn't report reliably, and on a laptop with an AMD Ryzen 7 PRO 4750U,
-no virtual machine (512 KB L2 per core, 4 MB L3 per core complex), ns per
-lookup:
+doesn't report reliably, and for the table also on a laptop with an AMD
+Ryzen 7 PRO 4750U, no virtual machine (512 KB L2 per core, 4 MB L3 per
+core complex), ns per lookup:
 
-| probes | EPYC lookup | EPYC chase | Ryzen lookup | Ryzen chase |
-|---:|---:|---:|---:|---:|
-| 256 | 12.9 | 29 | 21 | 31 |
-| 1,024 | 14.1 | 31 | 29 | 43 |
-| 4,096 | 23.5 | 54 | 35 | 58 |
-| 16,384 | 25.4 | 60 | 127 | 213 |
-| 65,536 | 26.8 | 60 | 136 | 226 |
-| 262,144 | 34.1 | 78 | 139 | 240 |
-| 1,048,576 | 41.8 | 84 | 138 | 228 |
-| 4,194,304 | 40.1 | 85 | 138 | 228 |
+| probes | EPYC lookup | EPYC chase | EPYC frozen lookup | EPYC frozen chase | Ryzen lookup | Ryzen chase |
+|---:|---:|---:|---:|---:|---:|---:|
+| 256 | 12.6 | 28 | 8.6 | 23 | 21 | 31 |
+| 1,024 | 13.9 | 31 | 9.4 | 24 | 29 | 43 |
+| 4,096 | 22.5 | 53 | 13.9 | 39 | 35 | 58 |
+| 16,384 | 25.6 | 60 | 18.7 | 47 | 127 | 213 |
+| 65,536 | 27.0 | 62 | 23.2 | 51 | 136 | 226 |
+| 262,144 | 36.0 | 79 | 24.7 | 53 | 139 | 240 |
+| 1,048,576 | 43.0 | 93 | 24.5 | 53 | 138 | 228 |
+| 4,194,304 | 40.0 | 94 | 24.4 | 53 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
@@ -383,11 +384,18 @@ The steps are the caches:
   to over 125 ns: overlapping the misses saves about 40 percent, but it
   doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  85 ns, a lookup that misses DRAM on several levels would take far
+  94 ns, a lookup that misses DRAM on several levels would take far
   longer. The L3 of one core complex, 32 MB, still holds the whole table
   of 30 MB, just: **the full IPv4 Internet table, in BART, fits into the
   L3 cache of a server CPU.** That is the payoff of 28 bytes per prefix.
   The next section shows where that limit is.
+- **The frozen copy stays flat.** From 64k probes on it needs 24 ns per
+  lookup and 53 ns of latency, whatever the number of probes: with 14 MB
+  it fits into the L3 with room to spare, where the table, 30 MB, fills
+  it. Over the whole table it is 39% faster than the table and its
+  latency 44% lower. Two effects add up: direct pointing saves two of
+  the dependent loads, and half the memory saves cache misses on the
+  rest.
 
 ### Beyond the L3
 
@@ -398,17 +406,18 @@ from `/16` to `/56`. Random prefixes share few paths, so these tables need
 about 75 bytes per prefix, much more than real ones, and the largest one
 needs about 300 MiB. Both variants use `Lookup` here. `Contains` would stop
 at the first covering prefix, and in a synthetic table full of short
-prefixes that is almost always near the root.
+prefixes that is almost always near the root. Each table is also frozen
+and measured, the frozen copy needs about 70% of the memory.
 
-| prefixes | table size | lookup | chase |
-|---:|---:|---:|---:|
-| 8,192 | 0.8 MiB | 18 ns | 28 ns |
-| 65,536 | 4.3 MiB | 25 ns | 42 ns |
-| 131,072 | 8.8 MiB | 27 ns | 46 ns |
-| 262,144 | 17.5 MiB | 36 ns | 63 ns |
-| 524,288 | 39 MiB | 95 ns | 153 ns |
-| 1,048,576 | 90 MiB | 173 ns | 304 ns |
-| 4,194,304 | 306 MiB | 244 ns | 488 ns |
+| prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8,192 | 0.8 MiB | 18 ns | 26 ns | 1.1 MiB | 15 ns | 21 ns |
+| 65,536 | 4.3 MiB | 25 ns | 41 ns | 3.3 MiB | 22 ns | 35 ns |
+| 131,072 | 8.8 MiB | 27 ns | 47 ns | 6.1 MiB | 23 ns | 41 ns |
+| 262,144 | 17.5 MiB | 35 ns | 57 ns | 12.5 MiB | 27 ns | 47 ns |
+| 524,288 | 39 MiB | 94 ns | 152 ns | 28 MiB | 52 ns | 83 ns |
+| 1,048,576 | 90 MiB | 169 ns | 302 ns | 62 MiB | 119 ns | 209 ns |
+| 4,194,304 | 306 MiB | 247 ns | 485 ns | 215 MiB | 212 ns | 413 ns |
 
 ![Lookup time over the table size](images/cache-size.svg)
 
@@ -421,9 +430,19 @@ only the L3 of its own complex
 The real Tier-1 IPv4 table with its 30 MB sits just below that limit, the
 IPv6 table with 12 MB far below.
 
+Drawn over the size, the frozen copies lie almost on the curves of the
+tables: what counts beyond the L2 is the number of bytes. A frozen copy
+gains most where its smaller size keeps it in a cache the table no
+longer fits into: at 524k prefixes, 28 instead of 39 MiB, it is 45%
+faster. In main memory the gain shrinks to 15%: direct pointing saves the
+top levels, which stay in the cache anyway, the deep levels miss for both.
+The 8k table is the exception the other way round, its frozen copy is
+larger than the table, the two arrays of direct pointing need 512 KiB.
+
 So the honest summary for IPv4 on the EPYC: `Lookup` takes **14 ns warm,
-about 40 ns over the whole table**, and 30 to 85 ns for a single isolated
-lookup, depending on where its nodes are.
+about 40 ns over the whole table**, and 30 to 95 ns for a single isolated
+lookup, depending on where its nodes are. On the frozen copy: **9 ns warm,
+about 25 ns over the whole table**, and 23 to 53 ns isolated.
 
 ## Experiments that did not pay
 

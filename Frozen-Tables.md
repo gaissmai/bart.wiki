@@ -310,6 +310,7 @@ Measured on the Tier-1 table of the benchmarks, on an AMD EPYC 9275F,
 | | IPv4 | IPv6 |
 |---|---|---|
 | `Lookup`, `Table` → `Frozen` | −36 to −40% | −23 to −33% |
+| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −39% / −44% | |
 | `Contains`, `Lite` → `LiteFrozen` | −24% | −16% |
 | bytes per prefix, `Table` → `Frozen` | 27.8 → 13.9 | 45.9 → 30.7 |
 | bytes per prefix, `Lite` → `LiteFrozen` | 18.6 → 5.9 | 36.7 → 23.1 |
