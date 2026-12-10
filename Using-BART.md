@@ -71,7 +71,7 @@ the same speed, with an API without values.
 
 `Freeze` turns a `Table` into a `Frozen` and a `Lite` into a `LiteFrozen`:
 an immutable copy that answers only `Lookup` and `Contains` (`LiteFrozen`
-only `Contains`), 15 to 30% faster, with about half the memory, a third
+only `Contains`), 15 to 40% faster, with about half the memory, a third
 for a `Lite`. Think of the `Table` as the RIB of a router, complete and
 updatable, and of the frozen copy as its FIB, compiled for lookups and
 replaced as a whole. Freezing the full IPv4 table takes about 50 ms with
@@ -285,8 +285,8 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | prefixes | 1,079,475 | 263,049 |
 | memory, `Lite` / `Table[*T]` | 19 / 29 MiB | 9 / 12 MiB |
 | memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
-| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 16 / 14 ns |
-| `Lookup`, warm, `Table` / `Frozen` | 14 / 10 ns | 26 / 19 ns |
+| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 16 / 13 ns |
+| `Lookup`, warm, `Table` / `Frozen` | 14 / 9 ns | 25 / 19 ns |
 | `Lookup`, random addresses over the whole table | about 40 ns | |
 | one persistent update | 5.1 µs | 2.9 µs |
 | 1,000 neighboring updates in one transaction | 57 µs | 115 µs |

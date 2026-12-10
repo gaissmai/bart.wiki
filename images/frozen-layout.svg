@@ -81,7 +81,7 @@
 <text x="432.0" y="146" class="ts" text-anchor="middle">prefixes bitset</text>
 <rect x="507" y="124" width="96" height="34" rx="2" class="bxw"/>
 <text x="555.0" y="146" class="ts" text-anchor="middle">pfxIdx[4]</text>
-<text x="611" y="146" class="ts" text-anchor="start">48 B, read only when backtracking</text>
+<text x="611" y="146" class="ts" text-anchor="start">48 B, read only at the end</text>
 <text x="295" y="210" class="tm" text-anchor="start">entries</text>
 <rect x="357" y="192" width="48" height="30" rx="0" class="bx"/>
 <rect x="405" y="192" width="48" height="30" rx="0" class="bx"/>
