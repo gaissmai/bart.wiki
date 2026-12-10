@@ -172,6 +172,10 @@ BART builds on known ground, and some of it was found before:
   McKeown, 1998) uses 24 bits, DXR (Zec, Rizzo and Mikuc, 2012) 16 to 20,
   Poptrie 18. BART uses 16 bits, but only in frozen tables, see
   [11. Frozen Tables](Frozen-Tables).
+- **Hot/cold splitting** of a data structure for the cache (Chilimbi,
+  Davidson and Larus, 1999): the frozen tables keep the part of a node
+  that every level reads apart from the prefixes, which only the end of
+  a lookup needs.
 - **Tree Bitmap** (Eatherton, Varghese and Dittia, 2004) comes closest.
   Its internal bitmap holds the prefixes of a node shorter than the
   stride, ordered by length and value, which is the same order as Knuth's
@@ -216,6 +220,9 @@ What is new in BART, to my knowledge, and my own work:
 - P. Gupta, S. Lin, N. McKeown: *Routing Lookups in Hardware at Memory
   Access Speeds*, IEEE INFOCOM 1998, vol. 3, pp. 1240–1247, DIR-24-8,
   [doi:10.1109/INFCOM.1998.662938](https://doi.org/10.1109/INFCOM.1998.662938)
+- T. M. Chilimbi, B. Davidson, J. R. Larus: *Cache-Conscious Structure
+  Definition*, ACM SIGPLAN PLDI 1999, pp. 13–24, hot/cold splitting,
+  [doi:10.1145/301618.301635](https://doi.org/10.1145/301618.301635)
 - W. Eatherton, G. Varghese, Z. Dittia: *Tree Bitmap: Hardware/Software IP
   Lookups with Incremental Updates*, ACM SIGCOMM Computer Communication
   Review 34(2), 2004,

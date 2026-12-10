@@ -83,6 +83,13 @@ for the cache: the descent reads only `hot[n]`, exactly one cache line,
 and the prefix bitset, which is only needed when the descent ends, does
 not take space in that line.
 
+The names come from *hot/cold splitting* (Chilimbi, Davidson and Larus,
+1999), also called structure splitting: the fields read on every access
+are hot and packed into as few cache lines as possible, the rarely read
+fields are cold and kept apart, so that they take no space in the cache.
+With [the covered bit](#the-covered-bit) the cold part got colder still,
+a lookup reads it for at most two nodes.
+
 ## A slot in three steps
 
 In a `Table` node, a slot is found in a sparse array: the bitset says
