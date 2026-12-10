@@ -1,4 +1,4 @@
-# 11. Performance Engineering in Go
+# 12. Performance Engineering in Go
 
 > **In short:** a lookup in a full Internet table takes 9 to 24 ns. That
 > leaves no room for a single unnecessary function call or heap
@@ -476,5 +476,5 @@ For anyone who writes a hot path in Go:
 
 ---
 
-Previous: [10. Persistence and Transactions](Persistence-and-Transactions) ·
-Next: [12. Testing a Trie](Testing-a-Trie)
+Previous: [11. Frozen Tables](Frozen-Tables) ·
+Next: [13. Testing a Trie](Testing-a-Trie)

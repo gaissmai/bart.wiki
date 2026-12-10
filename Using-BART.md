@@ -1,4 +1,4 @@
-# 13. Using BART
+# 14. Using BART
 
 > **In short:** `bart.Table[T]` for routing tables with a payload,
 > `bart.Lite` for ACLs and prefix sets. The zero value is ready to use.
@@ -170,6 +170,14 @@ or none of it.
 The package examples `ExampleTable_concurrent` and `ExampleLite_concurrent`
 show the same pattern as complete programs.
 
+For a large table that is read much more often than it changes, the
+writer can publish a frozen copy instead: `d.current` becomes an
+`atomic.Pointer[bart.Frozen[*Route]]`, the writer keeps the `Table` for
+itself and stores `tbl.Freeze()` after each batch. Lookups get 15 to 30%
+faster and the frozen copy needs about half the memory; freezing the full
+Internet table takes about 15 ms. `Lite.Freeze` does the same for ACLs,
+see [11. Frozen Tables](Frozen-Tables).
+
 ## Rules
 
 Most of these follow from the design, and all of them are in the API
@@ -211,7 +219,7 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | 1,000 neighboring updates in one transaction | 47 µs | 100 µs |
 
 The times are from an AMD EPYC 9275F, see [Home](Home) and
-[11. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)
+[12. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)
 for what "warm" means. The whole IPv4 table fits into the L3 cache of a
 server CPU. On a laptop with a small L3, lookups over the whole table take
 about four times as long.
@@ -233,4 +241,4 @@ And if you want to know why a lookup takes 9 nanoseconds, start at
 
 ---
 
-Previous: [12. Testing a Trie](Testing-a-Trie) · Back to [Home](Home)
+Previous: [13. Testing a Trie](Testing-a-Trie) · Back to [Home](Home)

@@ -17,17 +17,17 @@ It is written for three kinds of readers:
   have never needed to build the data structure behind them. No prior
   knowledge of tries is assumed, every idea comes with a picture.
 - **Go developers** who want to know how the package works, or who are
-  interested in what it takes to make Go code this fast. Chapter 11 is for
+  interested in what it takes to make Go code this fast. Chapter 12 is for
   you in particular.
 - **Developers in other languages,** Rust, C, C++, Zig or any other, who
   would like to port BART. Nothing in the data structure is tied to Go:
   Part I describes it in detail, the layout of a node, the invariants and
-  the algorithms, and Part II adds persistence and transactions. Chapter
-  11 is about Go, but most of it transfers: what the compiler must inline,
-  bounds checks, popcount instructions, caches. Chapter 12 shows how to
-  check that a port is right, with a brute-force model as reference,
-  invariant checks and fuzzing. BART is MIT licensed, and a port is very
-  welcome: open an issue and tell me about it.
+  the algorithms, and Part II adds persistence, transactions and frozen
+  tables. Chapter 12 is about Go, but most of it transfers: what the
+  compiler must inline, bounds checks, popcount instructions, caches.
+  Chapter 13 shows how to check that a port is right, with a brute-force
+  model as reference, invariant checks and fuzzing. BART is MIT licensed,
+  and a port is very welcome: open an issue and tell me about it.
 
 The chapters build on each other, but each one starts with a short summary,
 so you can jump in anywhere. For the idea in one page, where BART comes
@@ -60,10 +60,12 @@ from, what is new in it and what it shares with older designs, read
 
 10. [Persistence and Transactions](Persistence-and-Transactions): lock-free
     readers, copy-on-write updates
-11. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
+11. [Frozen Tables](Frozen-Tables): an immutable copy, flat arrays and
+    direct pointing, for faster lookups
+12. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
     benchmarks, and experiments that did not pay
-12. [Testing a Trie](Testing-a-Trie): how to know that it is right
-13. [Using BART](Using-BART): `Table` or `Lite`, the payload, updates
+13. [Testing a Trie](Testing-a-Trie): how to know that it is right
+14. [Using BART](Using-BART): `Table` or `Lite`, the payload, updates
     with concurrent readers, the rules
 
 ## BART in numbers

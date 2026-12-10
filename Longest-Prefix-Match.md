@@ -50,7 +50,7 @@ of a prefix.
 ## Why the obvious solutions don't work
 
 **A linear scan** checks every prefix and remembers the longest match. That
-is correct and simple, BART's tests use it as their reference (chapter 12).
+is correct and simple, BART's tests use it as their reference (chapter 13).
 But a full Internet routing table has about 900,000 IPv4 and 160,000 IPv6
 prefixes. A million comparisons per packet is out of the question.
 

@@ -17,6 +17,7 @@
 **Part II: Beyond the data structure**
 
 10. [Persistence and Transactions](Persistence-and-Transactions)
-11. [Performance Engineering in Go](Performance-Engineering-in-Go)
-12. [Testing a Trie](Testing-a-Trie)
-13. [Using BART](Using-BART)
+11. [Frozen Tables](Frozen-Tables)
+12. [Performance Engineering in Go](Performance-Engineering-in-Go)
+13. [Testing a Trie](Testing-a-Trie)
+14. [Using BART](Using-BART)

@@ -179,4 +179,4 @@ changed in place again, `Clone` gives a deep copy that shares nothing.
 ---
 
 Previous: [9. Beyond Lookups: What the Bitsets Give](Beyond-Lookups) ·
-Next: [11. Performance Engineering in Go](Performance-Engineering-in-Go)
+Next: [11. Frozen Tables](Frozen-Tables)

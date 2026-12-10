@@ -105,7 +105,7 @@ An update is local again: set or clear one bit, insert or remove one value.
 
 My first version kept ART's full tree of 511 positions. It worked, but the
 bitset had 512 bits, eight machine words and a bit more, and I could not
-get the lookup inlined by the Go compiler; chapter 11 explains why
+get the lookup inlined by the Go compiler; chapter 12 explains why
 [inlining](Performance-Engineering-in-Go) decides about the speed of a Go
 lookup.
 
@@ -187,7 +187,7 @@ What is new in BART, to my knowledge, and my own work:
   and without the prefix.
 - **The design for today's CPUs:** a stride of 8, two bitsets of exactly
   256 bits, unrolled and inlined, see
-  [11. Performance Engineering in Go](Performance-Engineering-in-Go).
+  [12. Performance Engineering in Go](Performance-Engineering-in-Go).
 
 | | ART | Tree Bitmap | BART |
 |---|---|---|---|

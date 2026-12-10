@@ -1,4 +1,4 @@
-# 12. Testing a Trie
+# 13. Testing a Trie
 
 > **In short:** a routing table that answers wrong is worse than none. BART
 > is tested against references that are obviously right: a plain map for
@@ -270,7 +270,7 @@ like correctness:
   serially: `AllocsPerRun` counts the allocations of the whole process.
 - **Inlining.** `TestInlinedHotPath` reads the machine code and fails if
   a helper on the hot path becomes a real call, see
-  [chapter 11](Performance-Engineering-in-Go#trust-the-machine-code-not-the-diagnostics).
+  [chapter 12](Performance-Engineering-in-Go#trust-the-machine-code-not-the-diagnostics).
   Smaller tests in `internal/bitset` and `internal/sparse` watch the inline
   costs of the most important methods.
 
@@ -318,5 +318,5 @@ detector.
 
 ---
 
-Previous: [11. Performance Engineering in Go](Performance-Engineering-in-Go) ·
-Next: [13. Using BART](Using-BART)
+Previous: [12. Performance Engineering in Go](Performance-Engineering-in-Go) ·
+Next: [14. Using BART](Using-BART)
