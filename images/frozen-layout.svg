@@ -46,22 +46,25 @@
 </defs>
 <text x="20" y="24" class="tb" text-anchor="start">The same node, as a Table node with pointers and frozen into flat arrays.</text>
 <text x="20" y="58" class="t" text-anchor="start">Table: a node is a struct on the heap</text>
-<rect x="20" y="70" width="230" height="34" rx="4" class="bxa"/>
-<text x="135" y="92" class="t" text-anchor="middle">Children: bitset + items</text>
-<rect x="20" y="104" width="230" height="34" rx="4" class="bx"/>
-<text x="135" y="126" class="t" text-anchor="middle">Prefixes: bitset + items</text>
+<rect x="20" y="70" width="230" height="34" rx="4" class="bx"/>
+<text x="135" y="92" class="t" text-anchor="middle">Prefixes: bitset + items</text>
+<rect x="20" y="104" width="230" height="34" rx="4" class="bxa"/>
+<text x="135" y="126" class="t" text-anchor="middle">Children: bitset + items</text>
 <line x1="135" y1="138" x2="135" y2="166" class="ac" marker-end="url(#arr)"/>
 <rect x="40" y="166" width="190" height="30" rx="4" class="bx"/>
 <text x="135" y="186" class="ts" text-anchor="middle">items: []any, 16 B each</text>
-<line x1="80" y1="196" x2="63" y2="226" class="lnd" marker-end="url(#arrg)"/>
-<rect x="30" y="226" width="66" height="28" rx="4" class="bx"/>
-<text x="63" y="245" class="tm" text-anchor="middle">*Node</text>
-<line x1="135" y1="196" x2="139" y2="226" class="lnd" marker-end="url(#arrg)"/>
-<rect x="106" y="226" width="66" height="28" rx="4" class="bx"/>
-<text x="139" y="245" class="tm" text-anchor="middle">*Fringe</text>
-<line x1="190" y1="196" x2="215" y2="226" class="lnd" marker-end="url(#arrg)"/>
-<rect x="182" y="226" width="66" height="28" rx="4" class="bx"/>
-<text x="215" y="245" class="tm" text-anchor="middle">*Leaf</text>
+<line x1="72" y1="196" x2="47" y2="226" class="lnd" marker-end="url(#arrg)"/>
+<rect x="18" y="226" width="58" height="28" rx="4" class="bx"/>
+<text x="47" y="245" class="tm" text-anchor="middle">*Node</text>
+<line x1="114" y1="196" x2="109" y2="226" class="lnd" marker-end="url(#arrg)"/>
+<rect x="80" y="226" width="58" height="28" rx="4" class="bx"/>
+<text x="109" y="245" class="tm" text-anchor="middle">*Fringe</text>
+<line x1="156" y1="196" x2="171" y2="226" class="lnd" marker-end="url(#arrg)"/>
+<rect x="142" y="226" width="58" height="28" rx="4" class="bx"/>
+<text x="171" y="245" class="tm" text-anchor="middle">*Leaf</text>
+<line x1="198" y1="196" x2="233" y2="226" class="lnd" marker-end="url(#arrg)"/>
+<rect x="204" y="226" width="58" height="28" rx="4" class="bx"/>
+<text x="233" y="245" class="tm" text-anchor="middle">*Skip</text>
 <text x="20" y="280" class="ts" text-anchor="start">every slot: an interface value</text>
 <text x="20" y="298" class="ts" text-anchor="start">and its own object on the heap</text>
 <line x1="275" y1="50" x2="275" y2="470" class="lnd"/>
