@@ -95,17 +95,17 @@ How many prefixes end up where in the Tier-1 tables:
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| prefixes | 901,899 | 160,147 |
-| in prefix tables | 355,168 | 50,239 |
-| as fringes | 545,275 | 98,433 |
-| as leaves | 1,456 | 11,475 |
-| nodes | 24,604 | 22,495 |
+| prefixes | 1,079,475 | 263,049 |
+| in prefix tables | 382,358 | 94,775 |
+| as fringes | 695,861 | 153,367 |
+| as leaves | 1,256 | 14,907 |
+| nodes | 25,657 | 36,271 |
 
 **Six of ten prefixes are fringes**, most of them the `/24` routes of the
 IPv4 table: no node of their own, no stored prefix, just a value in a slot.
 Compared to a leaf, every fringe saves the 32 bytes of its prefix and the
-comparison in the lookup: for the 545,275 fringes of the IPv4 table that is
-more than 17 MB.
+comparison in the lookup: for the 695,861 fringes of the IPv4 table that is
+more than 22 MB.
 
 ## When a slot needs a node
 

@@ -48,15 +48,15 @@ EPYC 9275F, one core:
 
 | one persistent update | time | memory | allocations |
 |---|---:|---:|---:|
-| IPv4 `InsertPersist` | 3.9 µs | 8.9 KB | 9 |
-| IPv4 `DeletePersist` | 3.8 µs | 8.9 KB | 8 |
-| IPv6 `InsertPersist` | 2.3 µs | 4.7 KB | 13 |
-| IPv6 `DeletePersist` | 2.4 µs | 4.7 KB | 13 |
+| IPv4 `InsertPersist` | 5.1 µs | 9.4 KB | 9 |
+| IPv4 `DeletePersist` | 5.2 µs | 9.4 KB | 8 |
+| IPv6 `InsertPersist` | 2.9 µs | 5.4 KB | 14 |
+| IPv6 `DeletePersist` | 3.0 µs | 5.4 KB | 13 |
 
 IPv6 paths are longer, hence more allocations, but the IPv6 root is far
 less crowded than the IPv4 root, so less is copied. A persistent update
 costs as much as a few hundred lookups, and **one core still manages about
-250,000 of them per second**. For larger batches there is a cheaper way,
+200,000 of them per second**. For larger batches there is a cheaper way,
 see [Transactions](#transactions) below.
 
 ## Lock-free readers
@@ -137,18 +137,19 @@ tables on an AMD EPYC 9275F, one core, time and memory allocated per batch:
 
 | batch of 1,000 updates | as persistent updates | as one transaction | in place, for reference |
 |---|---:|---:|---:|
-| IPv4, random routes | 3.9 ms, 8.9 MB | 0.98 ms, 1.8 MB | 24 µs |
-| IPv4, neighboring routes | 3.4 ms, 8.6 MB | 47 µs, 27 KB | 17 µs |
-| IPv6, random routes | 2.4 ms, 4.7 MB | 0.71 ms, 1.1 MB | 50 µs |
-| IPv6, neighboring routes | 1.5 ms, 3.3 MB | 100 µs, 52 KB | 33 µs |
+| IPv4, random routes | 5.4 ms, 9.5 MB | 1.5 ms, 2.2 MB | 26 µs |
+| IPv4, neighboring routes | 4.4 ms, 8.9 MB | 57 µs, 33 KB | 18 µs |
+| IPv6, random routes | 3.0 ms, 5.3 MB | 0.95 ms, 1.3 MB | 54 µs |
+| IPv6, neighboring routes | 1.8 ms, 3.6 MB | 115 µs, 58 KB | 34 µs |
 
 Random routes still spread over many paths, the transaction saves a
-factor of four or five in memory and is three to four times faster.
+factor of about four in memory and is three to four times faster.
 Neighboring routes, as they come from one peer, share almost all of their
-path: the transaction needs about 60 times (IPv6) to 300 times (IPv4) less
-memory, is 15 to 70 times faster, and most updates cost only the change
+path: the transaction needs about 60 times (IPv6) to 270 times (IPv4) less
+memory, is 16 to 77 times faster, and most updates cost only the change
 itself. **For neighboring routes a transaction comes within a factor of
-three of updating in place**, and readers never see a half-done batch.
+three to four of updating in place**, and readers never see a half-done
+batch.
 
 What matters is that the routes are neighbors, not their order: the same
 1,000 neighboring routes in shuffled order allocate exactly the same, and

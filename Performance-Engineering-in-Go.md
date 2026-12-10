@@ -1,6 +1,6 @@
 # 12. Performance Engineering in Go
 
-> **In short:** a lookup in a full Internet table takes 9 to 24 ns. That
+> **In short:** a lookup in a full Internet table takes 9 to 26 ns. That
 > leaves no room for a single unnecessary function call or heap
 > allocation. In Go this mostly means one thing: **inlining**. This chapter
 > shows how the Go compiler decides what to inline, why generics and one
@@ -10,8 +10,8 @@
 
 ## The budget
 
-On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.1 ns for IPv6, `Lookup`
-14.9 and 24.4 ns (see [Home](Home)). That is a few dozen clock cycles for
+On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.9 ns for IPv6, `Lookup`
+14.0 and 25.5 ns (see [Home](Home)). That is a few dozen clock cycles for
 the whole walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
 follow a pointer.
 
@@ -362,14 +362,14 @@ lookup:
 
 | probes | EPYC lookup | EPYC chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|
-| 256 | 13.5 | 29 | 21 | 32 |
-| 1,024 | 14.7 | 31 | 29 | 43 |
-| 4,096 | 25.2 | 57 | 35 | 56 |
-| 16,384 | 27.9 | 60 | 123 | 202 |
-| 65,536 | 29.1 | 63 | 132 | 218 |
-| 262,144 | 32.9 | 70 | 132 | 219 |
-| 1,048,576 | 33.9 | 69 | 133 | 221 |
-| 4,194,304 | 35.6 | 72 | 135 | 223 |
+| 256 | 12.9 | 29 | 21 | 31 |
+| 1,024 | 14.1 | 31 | 29 | 43 |
+| 4,096 | 23.5 | 54 | 35 | 58 |
+| 16,384 | 25.4 | 60 | 127 | 213 |
+| 65,536 | 26.8 | 60 | 136 | 226 |
+| 262,144 | 34.1 | 78 | 139 | 240 |
+| 1,048,576 | 41.8 | 84 | 138 | 228 |
+| 4,194,304 | 40.1 | 85 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
@@ -378,16 +378,16 @@ The steps are the caches:
 - **Between 1k and 4k probes the L2 runs full.** On the EPYC both
   columns nearly double, on the Ryzen they rise by a fifth to a third.
 - **On the Ryzen, the L3 runs full at 16k probes.** The latency jumps from
-  56 to over 200 ns, the lookups go to main memory. 4 MB of L3 hold only
-  a small part of the 18 MB table. The throughput jumps as well, from 35
-  to over 120 ns: overlapping the misses saves about 40 percent, but it
+  58 to over 210 ns, the lookups go to main memory. 4 MB of L3 hold only
+  a small part of the 30 MB table. The throughput jumps as well, from 35
+  to over 125 ns: overlapping the misses saves about 40 percent, but it
   doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  72 ns, a lookup that misses DRAM on several levels would take far
-  longer. The L3 of one core complex, 32 MB, holds the whole table:
-  **the full IPv4 Internet table, in BART, fits into the L3 cache of a
-  server CPU.** That is the payoff of 20 bytes per prefix. The next
-  section shows where that limit is.
+  85 ns, a lookup that misses DRAM on several levels would take far
+  longer. The L3 of one core complex, 32 MB, still holds the whole table
+  of 30 MB, just: **the full IPv4 Internet table, in BART, fits into the
+  L3 cache of a server CPU.** That is the payoff of 28 bytes per prefix.
+  The next section shows where that limit is.
 
 ### Beyond the L3
 
@@ -418,11 +418,11 @@ where AMD puts the limit: the 256 MB of L3 of the EPYC 9275F are
 **eight separate caches of 32 MB**, one per core complex, and a core sees
 only the L3 of its own complex
 ([AMD EPYC 9005 architecture overview](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/user-guides/58462_amd-epyc-9005-tg-architecture-overview.pdf)).
-The real Tier-1 IPv4 table with its 18 MB sits below that limit, the IPv6
-table with about 7 MB far below.
+The real Tier-1 IPv4 table with its 30 MB sits just below that limit, the
+IPv6 table with 12 MB far below.
 
-So the honest summary for IPv4 on the EPYC: `Lookup` takes **15 ns warm,
-about 35 ns over the whole table**, and 30 to 70 ns for a single isolated
+So the honest summary for IPv4 on the EPYC: `Lookup` takes **14 ns warm,
+about 40 ns over the whole table**, and 30 to 85 ns for a single isolated
 lookup, depending on where its nodes are.
 
 ## Experiments that did not pay

@@ -137,7 +137,7 @@ The effect is large, because routing tables are full of such prefixes: in
 the Tier-1 tables, **six of ten prefixes are fringes**, most of them the
 `/24` routes of IPv4. Fringes save memory, no node and no stored prefix,
 and they make lookups faster: one node less on the way down, and no prefix
-comparison as for a leaf. Without fringes BART would not get to 18 to 28
+comparison as for a leaf. Without fringes BART would not get to 19 to 28
 bytes per prefix.
 
 ## How it hangs together
@@ -153,7 +153,7 @@ None of the pieces stands alone:
    turn into **fringes**, which need no node at all.
 
 The result: every prefix stored once, an update changes one entry, about
-28 bytes per prefix with a pointer as payload, and lookups of 9 to 24 ns
+28 bytes per prefix with a pointer as payload, and lookups of 9 to 26 ns
 in a full Internet table.
 
 ## What BART shares with older designs

@@ -74,7 +74,8 @@ an immutable copy that answers only `Lookup` and `Contains` (`LiteFrozen`
 only `Contains`), 15 to 30% faster, with about half the memory, a third
 for a `Lite`. Think of the `Table` as the RIB of a router, complete and
 updatable, and of the frozen copy as its FIB, compiled for lookups and
-replaced as a whole. Freezing the full Internet table takes about 15 ms.
+replaced as a whole. Freezing the full IPv4 table takes about 50 ms with
+pointer values, 14 ms for a `Lite`.
 How it works is in [11. Frozen Tables](Frozen-Tables).
 
 `AggregatePersist` returns a table with fewer prefixes and the same result
@@ -110,7 +111,7 @@ So:
 
 A frozen copy stores the values the same way, once per prefix and fringe,
 but without the overhead of the nodes: 14 instead of 28 bytes per IPv4
-prefix with `*Route`, 6 instead of 18 for a `Lite`.
+prefix with `*Route`, 6 instead of 19 for a `Lite`.
 
 ## Which method answers which question
 
@@ -239,7 +240,7 @@ func (d *daemon) apply(updates []update) {
 ```
 
 The price: readers see the changes only with the next frozen copy, and
-every `Freeze` builds the whole copy, about 15 ms for the full Internet
+every `Freeze` builds the whole copy, about 50 ms for the full Internet
 table. That is nothing after a batch, but too much after every single
 route change in a busy BGP session: collect the changes and freeze at most
 a few times per second. With `d.rib.AggregatePersist().Freeze()` the
@@ -281,15 +282,15 @@ From the measurements in this wiki, for the full Tier-1 tables:
 
 | | IPv4 | IPv6 |
 |---|---:|---:|
-| prefixes | 901,899 | 160,147 |
-| memory, `Lite` / `Table[*T]` | 16 / 24 MiB | 6 / 7 MiB |
-| memory, frozen: `LiteFrozen` / `Frozen[*T]` | 5 / 12 MiB | 4 / 5 MiB |
-| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 15 / 13 ns |
-| `Lookup`, warm, `Table` / `Frozen` | 14 / 10 ns | 24 / 18 ns |
-| `Lookup`, random addresses over the whole table | about 35 ns | |
-| one persistent update | 3.9 µs | 2.3 µs |
-| 1,000 neighboring updates in one transaction | 47 µs | 100 µs |
-| `Freeze` of the whole table | about 15 ms | |
+| prefixes | 1,079,475 | 263,049 |
+| memory, `Lite` / `Table[*T]` | 19 / 29 MiB | 9 / 12 MiB |
+| memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
+| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 16 / 14 ns |
+| `Lookup`, warm, `Table` / `Frozen` | 14 / 10 ns | 26 / 19 ns |
+| `Lookup`, random addresses over the whole table | about 40 ns | |
+| one persistent update | 5.1 µs | 2.9 µs |
+| 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
+| `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |
 
 The times are from an AMD EPYC 9275F, see [Home](Home) and
 [12. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)

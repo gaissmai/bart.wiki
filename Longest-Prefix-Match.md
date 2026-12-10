@@ -51,8 +51,8 @@ of a prefix.
 
 **A linear scan** checks every prefix and remembers the longest match. That
 is correct and simple, BART's tests use it as their reference (chapter 13).
-But a full Internet routing table has about 900,000 IPv4 and 160,000 IPv6
-prefixes. A million comparisons per packet is out of the question.
+But a full Internet routing table has about 1.08 million IPv4 and 263,000
+IPv6 prefixes. A million comparisons per packet is out of the question.
 
 **A hash map** finds an exact key in constant time. But the key you are
 looking for is not the address, it is a prefix of unknown length. One way

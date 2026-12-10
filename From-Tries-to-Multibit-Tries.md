@@ -122,8 +122,8 @@ solves these problems one by one:
 | a node for a single prefix | leaves and fringes | [6](Leaves-and-Fringes) |
 | chains of nodes along long paths | path compression | [7](Path-Compression) |
 
-The result: a node of the Tier-1 IPv4 table holds 37 prefixes on average,
-and the whole table of 901,899 prefixes needs only 24,604 nodes.
+The result: a node of the Tier-1 IPv4 table holds 42 prefixes on average,
+and the whole table of 1,079,475 prefixes needs only 25,657 nodes.
 
 ---
 

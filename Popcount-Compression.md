@@ -123,15 +123,15 @@ counted by their entries, prefixes plus occupied slots:
 
 | entries | IPv4 nodes | IPv6 nodes |
 |---|---:|---:|
-| 2 | 2,434 | 8,071 |
-| 3 to 8 | 6,440 | 10,633 |
-| 9 to 64 | 10,697 | 3,428 |
-| 65 to 256 | 4,987 | 349 |
-| more than 256 | 45 | 13 |
+| 2 | 2,310 | 12,152 |
+| 3 to 8 | 6,231 | 17,315 |
+| 9 to 64 | 10,837 | 6,208 |
+| 65 to 256 | 6,233 | 579 |
+| more than 256 | 45 | 16 |
 
-The fullest node has 341 entries in IPv4 and 414 in IPv6, of 512
-possible. Uncompressed, the 24,604 nodes of the IPv4 table alone would
-take 96 MiB; BART needs 24 MiB for the whole table, with a pointer as
+The fullest node has 416 entries in IPv4 and 400 in IPv6, of 512
+possible. Uncompressed, the 25,657 nodes of the IPv4 table alone would
+take 100 MiB; BART needs 29 MiB for the whole table, with a pointer as
 payload for every prefix.
 
 A lookup in a node is still a handful of instructions: one bit test whether

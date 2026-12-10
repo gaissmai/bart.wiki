@@ -258,12 +258,14 @@ Measured on the Tier-1 table of the benchmarks, on an AMD EPYC 9275F,
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| `Lookup`, `Table` → `Frozen` | −29% | −15 to −22% |
-| `Contains`, `Lite` → `LiteFrozen` | −26 to −30% | −12 to −15% |
-| bytes per prefix, `Table` → `Frozen` | 27.6 → 14.3 | 48.0 → 33.1 |
-| bytes per prefix, `Lite` → `LiteFrozen` | 18.3 → 6.3 | 38.8 → 25.6 |
+| `Lookup`, `Table` → `Frozen` | −31% | −14 to −24% |
+| `Contains`, `Lite` → `LiteFrozen` | −26% | −13 to −15% |
+| bytes per prefix, `Table` → `Frozen` | 27.8 → 13.9 | 45.9 → 30.7 |
+| bytes per prefix, `Lite` → `LiteFrozen` | 18.6 → 5.9 | 36.7 → 23.1 |
 
-Freezing the full table takes about 15 ms. IPv6 gains less: an IPv4
+Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
+for a `Lite`; with pointers every value stored costs a write barrier of
+the garbage collector. IPv6 gains less: an IPv4
 prefix is mostly at most /24 long, after the first 16 bits at most one
 level is left; IPv6 prefixes are mostly /32 to /48, two to four levels
 remain after direct pointing.

@@ -7,8 +7,8 @@ specific prefix that contains it, in about 10 nanoseconds.
 The *balanced* in the name is not about balancing a tree. It is the
 balance between speed and memory: BART does not chase the last nanosecond
 that plain arrays in every node would give, at many times the memory.
-It aims for very good speed with very little memory, about 20 bytes per
-IPv4 prefix.
+It aims for very good speed with very little memory, about 19 to 28 bytes
+per IPv4 prefix.
 
 This wiki explains what makes BART fast and small, and how it works inside.
 It is written for three kinds of readers:
@@ -70,29 +70,30 @@ from, what is new in it and what it shares with older designs, read
 
 ## BART in numbers
 
-Measured with the full Internet routing table of a Tier-1 provider, on an
+Measured with a full Internet routing table, a snapshot of
+[bgp.tools](https://bgp.tools) called the Tier-1 table in this wiki, on an
 AMD EPYC 9275F (a virtual machine with 4 cores of it):
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| prefixes | 901,899 | 160,147 |
-| `Contains`, address matched | 9.3 ns | 15.1 ns |
-| `Contains`, address not matched | 10.3 ns | 13.1 ns |
-| `Lookup`, address matched | 14.9 ns | 24.4 ns |
-| memory per prefix, `Table[*T]` | about 28 bytes | about 48 bytes |
-| memory per prefix, `Lite` | about 18 bytes | about 39 bytes |
+| prefixes | 1,079,475 | 263,049 |
+| `Contains`, address matched | 9.3 ns | 15.9 ns |
+| `Contains`, address not matched | 10.5 ns | 14.5 ns |
+| `Lookup`, address matched | 14.0 ns | 25.5 ns |
+| memory per prefix, `Table[*T]` | about 28 bytes | about 46 bytes |
+| memory per prefix, `Lite` | about 19 bytes | about 37 bytes |
 | heap allocations per lookup | 0 | 0 |
 
 `Table[*T]` is the usual case: a pointer to a route or an ACL entry,
 shared by many prefixes. `Lite` stores no payload, only the prefixes: for
 an ACL or a blocklist that only asks "is this address covered?". The
-full IPv4 table then takes 16 MiB instead of 24 MiB. Other payloads need
+full IPv4 table then takes 19 MiB instead of 29 MiB. Other payloads need
 more or less memory, see
 [Choosing the payload](Using-BART#choosing-the-payload).
 
 The lookup times are the warm case: 1,024 probe addresses that repeat, the
 touched part of the table stays in the CPU caches. With random addresses
-over the whole IPv4 table, `Lookup` takes about 35 ns; the table fits
+over the whole IPv4 table, `Lookup` takes about 40 ns; the table fits
 into the L3 cache of the EPYC. See
 [What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
 
@@ -103,3 +104,6 @@ BART stands on the shoulders of giants:
 * Yoichi Hariguchi, who [deciphered it](https://github.com/hariguchi/art/blob/master/docs/art.pdf)
 * the engineering team at Tailscale, whose ART implementation in Go was the starting point
 * Daniel Lemire for his blog about fast bit manipulation.
+
+The full Internet routing table of the measurements is a snapshot of
+[bgp.tools](https://bgp.tools), used with their permission.

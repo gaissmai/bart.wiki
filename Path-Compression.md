@@ -84,7 +84,7 @@ instead, for three reasons:
   allocates in its 160-byte size class: 25% more per node. Measured with
   the Tier-1 tables, that is 4% more memory per prefix for IPv4, where the
   fringes dominate, and 11% for IPv6. But the IPv4 table has one skip for
-  24,604 nodes, the IPv6 table 1,595 skips for 22,495 nodes. A skip object
+  25,657 nodes, the IPv6 table 2,189 skips for 36,271 nodes. A skip object
   costs 32 bytes, and only where a jump is.
 - **No extra test on the common path.** A lookup already looks at the type
   of each slot content: node, leaf or fringe. A skip is just one more case
@@ -176,8 +176,8 @@ one:
 ```
 
 **There are never more nodes than prefixes.** In practice there are far
-fewer: 24,604 nodes for the 901,899 prefixes of the Tier-1 IPv4 table,
-22,495 for the 160,147 prefixes of the IPv6 table.
+fewer: 25,657 nodes for the 1,079,475 prefixes of the Tier-1 IPv4 table,
+36,271 for the 263,049 prefixes of the IPv6 table.
 
 A bound of 2N, as often given for trees, counts every stored element as a
 node. In BART, leaves and fringes are entries in a slot, not nodes, which
@@ -193,9 +193,9 @@ prefixes.
 
 In the Tier-1 IPv4 table there is almost nothing to compress: the dense
 upper part of the address space leaves few common paths, the table has a
-single skip. The IPv6 table has 1,595 skips, which jump over 1,734 octets
-in total: 1,734 nodes that a trie without path compression would need,
-about 7 % more than the 22,495 nodes it has.
+single skip. The IPv6 table has 2,189 skips, which jump over 2,313 octets
+in total: 2,313 nodes that a trie without path compression would need,
+about 6 % more than the 36,271 nodes it has.
 
 The effect shows most where long paths are shared. A good example are
 IPv4-mapped IPv6 addresses, `::ffff:a.b.c.d`, as they appear in dual-stack
@@ -206,7 +206,7 @@ software:
 All of them share their first 12 octets. With path compression they hang
 behind a single skip edge, and below it the trie looks exactly like the
 IPv4 trie. The Tier-1 IPv4 table, mapped into IPv6, needs the same 28
-bytes per prefix as the IPv4 table itself, with `Table[*T]` (18 with
+bytes per prefix as the IPv4 table itself, with `Table[*T]` (19 with
 `Lite`).
 
 ---

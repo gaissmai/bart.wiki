@@ -83,14 +83,14 @@ tables, IPv4 and IPv6 together:
 
 | | `Table[int]` | `Lite` |
 |---|---:|---:|
-| two tables built independently | 19.8 ms | 12.3 ms |
-| two versions, one route replaced by another prefix | 0.78 µs | 0.80 µs |
+| two tables built independently | 37.4 ms | 17.9 ms |
+| two versions, one route replaced by another prefix | 0.69 µs | 0.72 µs |
 
 Built independently, the tables share no node, so `Equal` walks all of
 them; `Table[int]` also compares the values, and its larger nodes move
 more bytes through the caches. The two versions share everything except
 the paths of the two updates: a few nodes compared, on each level
-mostly pointers. That is about 25,000 times faster, and it doesn't
+mostly pointers. That is 25,000 to 54,000 times faster, and it doesn't
 depend on the size of the table. The values hardly appear, so `Table`
 and `Lite` are equally fast.
 
@@ -118,7 +118,7 @@ depth again.
 So the work depends on where the two tables overlap, not on their size.
 Measured with the full Tier-1 tables against random tables of 1 to 65,536
 real-world prefixes: an overlap is found in 5 to 12 ns for IPv4 and in 10
-to 17 ns for IPv6, whatever the size of the second table. Random prefixes
+to 27 ns for IPv6, whatever the size of the second table. Random prefixes
 overlap a full table already near the root, and the walk stops at the
 first overlap.
 
@@ -169,7 +169,7 @@ Inside the node at depth 2 all of this is bitset work:
 
 The aggregation works bottom-up, node by node, and copies only the nodes it
 changes. For the full Tier-1 table, more than a million prefixes, it
-takes about 26 ms.
+takes about 33 ms.
 
 ## Union
 
@@ -201,7 +201,8 @@ Two steps make that possible without sorting:
 `Fprint` additionally has to find the parent of each prefix in the output
 hierarchy, across nodes, and the hierarchy of chapter 8 shows that it often
 differs from the structure of the trie. So the sorted functions cost more:
-`AllSorted` over the full Tier-1 table takes about 18 ms, `All` about 11 ms.
+`AllSorted` over the full Tier-1 table takes about 24 ms for a `Lite` and
+35 ms for a `Table[*T]`, `All` about 16 and 25 ms.
 
 ## All operations at a glance
 
