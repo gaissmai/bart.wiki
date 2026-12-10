@@ -119,5 +119,5 @@
 <line x1="621" y1="222" x2="728" y2="300" class="lnd" marker-end="url(#arrg)"/>
 <text x="295" y="390" class="ts" text-anchor="start">values also holds the prefix values of all nodes, cold[n].pfxIdx points into it.</text>
 <text x="295" y="412" class="ts" text-anchor="start">No interface, no pointer: an index is an uint32, the kind sits in its top bits.</text>
-<text x="295" y="434" class="ts" text-anchor="start">The garbage collector has nothing to scan except the values themselves.</text>
+<text x="295" y="434" class="ts" text-anchor="start">The garbage collector scans only the values and the prefixes of the leaves, not the trie.</text>
 </svg>

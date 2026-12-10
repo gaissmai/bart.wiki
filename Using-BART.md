@@ -71,7 +71,7 @@ the same speed, with an API without values.
 
 `Freeze` turns a `Table` into a `Frozen` and a `Lite` into a `LiteFrozen`:
 an immutable copy that answers only `Lookup` and `Contains` (`LiteFrozen`
-only `Contains`), 15 to 40% faster, with about half the memory, a third
+only `Contains`), 16 to 40% faster, with about half the memory, a third
 for a `Lite`. Freezing is optional, a `Table` or `Lite` does everything
 on its own; a frozen copy pays off for large tables that are read far
 more often than they change. Then think of the `Table` as the RIB of a
@@ -95,10 +95,10 @@ prefix. Measured with the heap after building the Tier-1 tables:
 
 | `T` | IPv4, bytes per prefix | IPv6, bytes per prefix |
 |---|---:|---:|
-| `struct{}`, i.e. `Lite` | 18 | 39 |
-| `int` | 28 | 48 |
-| `*Route`, one shared route | 28 | 48 |
-| `Route`, a struct of 40 bytes | 70 | 88 |
+| `struct{}`, i.e. `Lite` | 19 | 37 |
+| `int` | 28 | 46 |
+| `*Route`, one shared route | 28 | 46 |
+| `Route`, a struct of 40 bytes | 70 | 86 |
 
 So:
 

@@ -232,12 +232,15 @@ prefixes (`frozenDirMin`); below, the lookup starts at the root like in a
 matching leaf. But it keeps no stack of the nodes it passed and does not
 backtrack through them. It keeps only one node, `best`: the deepest node
 passed whose slot entry has the covered bit. With direct pointing it
-starts at depth 2:
+starts at depth 2, or at the target of a jump:
 
 1. `key` from the first two octets, `e = dir[key]`.
-2. `dirMiss`: no match. `dirValue`: the value, done. `dirLeaf`: check the
-   leaf, else the fallback. `dirSkip`: check the jump, else the fallback,
-   else continue at its target. `dirNode`: continue at that node, depth 2.
+2. `dirMiss`: no match. `dirValue`: the value, done. `dirLeaf`: if the
+   leaf matches, its value, else the fallback. `dirSkip`: if the address
+   is below the jump, continue at its target, else the fallback.
+   `dirNode`: continue at that node, depth 2. For the last three,
+   `fallback[key]` is read now, before the descent, and used only at the
+   end.
 3. The descent: in node `n`, the slot of the octet of this depth, in three
    steps as above. If the entry has the covered bit, `n` becomes `best`.
    A node: one level deeper. A fringe: done. A leaf: check it, then stop.
@@ -251,8 +254,8 @@ starts at depth 2:
    always hits.
 6. No `best`: `fallback[key]`, the match of depth 0 and 1, or no match.
 
-So `cold` is read for at most two nodes, and never for a node without a
-match. `best` is node index and octet packed into one `uint64`: the loop
+So `cold` is read for at most two nodes: the end node, which may miss,
+and `best`, which always hits. `best` is node index and octet packed into one `uint64`: the loop
 is on the critical path of every level, and with one more live variable
 the Go compiler ran out of registers and sent the next node index through
 the stack, which cost 2.5 ns per level on a long path.
@@ -305,7 +308,7 @@ with more than 2²⁹ elements in one array, about 32 GiB of nodes, makes
 ## What it costs, what it gives
 
 Measured on the Tier-1 table of the benchmarks, on an AMD EPYC 9275F,
-`Table[*T]`:
+`Table[*T]` (the cache sweep with `Table[int]`):
 
 | | IPv4 | IPv6 |
 |---|---|---|

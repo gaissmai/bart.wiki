@@ -340,7 +340,7 @@ grows, from 256 to 4 million, all of them random addresses in random
 stored prefixes. With few probes, the touched nodes fit into L1 and L2.
 With more, they need the L3. From a few hundred thousand probes on, the
 whole table is in play. Two variants, both with `Lookup`, on the table
-and on its [frozen copy](Frozen-Tables), 14 MB:
+and on its [frozen copy](Frozen-Tables), 15 MB:
 
 - **lookup:** independent lookups. The CPU works on several lookups at
   once and overlaps their cache misses. This is the **throughput** a
@@ -389,8 +389,8 @@ The steps are the caches:
   of 30 MB, just: **the full IPv4 Internet table, in BART, fits into the
   L3 cache of a server CPU.** That is the payoff of 28 bytes per prefix.
   The next section shows where that limit is.
-- **The frozen copy stays flat.** From 64k probes on it needs 24 ns per
-  lookup and 53 ns of latency, whatever the number of probes: with 14 MB
+- **The frozen copy stays flat.** From 256k probes on it needs 24 ns per
+  lookup and 53 ns of latency, whatever the number of probes: with 15 MB
   it fits into the L3 with room to spare, where the table, 30 MB, fills
   it. Over the whole table it is 39% faster than the table and its
   latency 44% lower. Two effects add up: direct pointing saves two of
