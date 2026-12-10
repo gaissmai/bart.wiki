@@ -192,8 +192,9 @@ of" could merge {} and {y} into {}, then remove it below a cover {x}, and
 change a lookup from {y} to {x}.
 
 Unlike the `Lite` case, the result is not always the smallest table with
-the same lookups: the rules never change the value of a cover. A
-`10.0.0.0/24` with A and its four /26 with B, B, B and A become three
+the same lookups: the rules don't pick a new value for a cover just to
+save exceptions below it, a cover only changes when its two halves merge.
+A `10.0.0.0/24` with A and its four /26 with B, B, B and A become three
 prefixes, `10.0.0.0/24` with A, `10.0.0.0/25` and `10.0.0.128/26` with B.
 Two would do: `10.0.0.0/24` with B and `10.0.0.192/26` with A. An optimal
 algorithm for this exists, ORTC (Draves, King, Venkatachary and Zill,
