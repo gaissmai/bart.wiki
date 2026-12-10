@@ -177,9 +177,15 @@ is dropped only if its nearest cover has an equal value, two siblings are
 merged only if their values are equal, compared with an `Equal` method of
 `T` if it has one, otherwise with `==`. That needs a comparison per pair
 and per prefix, not one bitset operation for all of them, and takes about
-100 ms for the full table with `Table[*T]`. Every lookup gives the same
-value afterwards, up to `Equal`, which must therefore be an equivalence
-relation.
+100 ms for the full table with `Table[*T]`.
+
+Afterwards every lookup gives a value equal to the one before, by the
+`Equal` method of `T` if it has one: with routes compared only by their
+next hop, a lookup may return the route of the covering prefix instead of
+the removed one, with the same next hop but another metric. For this,
+`Equal` must be transitive: if a equals b and b equals c, a must equal c.
+An `Equal` with a tolerance, such as |a-b| <= 1, could chain 2, 1 and 0
+and change a lookup from 2 to 0.
 
 Unlike the `Lite` case, the result is not always the smallest table with
 the same lookups: the rules never change the value of a cover. A
