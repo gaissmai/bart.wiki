@@ -5,8 +5,11 @@
 > less memory. It is the same trie, compiled into a few flat arrays
 > without pointers; the first two octets of an address are resolved by
 > one array access, *direct pointing*, and a bit in each slot tells
-> whether the node holds a match, so a lookup never backtracks. This
-> chapter explains how a frozen table is built, as a guide to `frozen.go`.
+> whether the node holds a match, so a lookup never backtracks. Freezing
+> is optional: a `Table` or `Lite` does everything on its own, a frozen
+> copy pays off only for large tables that are read far more often than
+> they change. This chapter explains how a frozen table is built, as a
+> guide to `frozen.go`.
 
 ## Why a second structure
 
@@ -48,12 +51,15 @@ function that changes the trie, from `Insert` to `Union` and
 `AggregatePersist`, would have to keep the array in sync. Frozen, the
 array is built once and never changes.
 
-So the work is split, as in a router. The control plane keeps the routing
-table, the RIB: complete, updated whenever a route changes, with all the
-information. The data plane forwards with the forwarding table, the FIB:
-compiled from the RIB for fast lookups, read for every packet, and
-replaced as a whole when the RIB has changed. A `Table` is the RIB, a
-`Frozen` the FIB, and `Freeze` the compilation. Unlike a classic FIB, a
+For such a table the work can be split, as in a router. The control
+plane keeps the routing table, the RIB: complete, updated whenever a
+route changes, with all the information. The data plane forwards with
+the forwarding table, the FIB: compiled from the RIB for fast lookups,
+read for every packet, and replaced as a whole when the RIB has changed.
+In that role a `Table` is the RIB, a `Frozen` the FIB, and `Freeze` the
+compilation. But the split is a choice, not a requirement: most programs
+need no FIB, a `Table` alone is fast, can be updated at any time and has
+the full API. Unlike a classic FIB, a
 frozen table keeps every prefix and any value `T`; `AggregatePersist`
 before `Freeze` does what FIB compression does in a router, it removes
 the prefixes that change no lookup.
@@ -323,7 +329,13 @@ and it needs no separate routing table beside it for updates.
 
 ## Using it
 
-The intended pattern is the one of
+A frozen table has a much smaller API than a `Table`: `Frozen` has only
+`Lookup` and `Contains`, `LiteFrozen` only `Contains`. No updates, no
+`LookupPrefix`, no `Supernets` or `Subnets`, no `Overlaps`, no iteration,
+no `Equal`, no `Fprint`. Everything else stays with the `Table`, which
+the program keeps anyway.
+
+When freezing pays off, the pattern is the one of
 [chapter 10](Persistence-and-Transactions): the writer keeps the `Table`,
 applies the updates, freezes a snapshot and publishes it; the readers load
 the current frozen table without any lock.
