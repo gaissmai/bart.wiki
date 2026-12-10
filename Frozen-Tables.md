@@ -9,21 +9,27 @@
 
 ## Why a second structure
 
-A lookup in BART spends its time per trie level: test the bit of the slot,
-count the bits below it for the rank, load the slot, branch on its kind.
-An IPv4 lookup in the full Internet table passes about three levels.
+A lookup in BART descends the trie level by level, and an IPv4 lookup in
+the full Internet table passes about three levels. The time goes into the
+change from one level to the next: where the next node is in memory is
+only known after the current node has been read, the bit of the slot
+tested, the rank counted and the slot loaded. Only then can the CPU fetch
+the next node. These loads depend on each other, the CPU cannot overlap
+them, so every level costs at least one full memory access, and the work
+inside a node sits on that critical path.
 
-My first guess was that the pointers are the expensive part: every slot
-of a `Table` node is an interface value, and every fringe and leaf is an
-object of its own on the heap, so a lookup follows a chain of dependent
-loads. I tested that guess with a prototype that removes all of it, a flat
-layout with indices instead of pointers. The result on an AMD EPYC: 3%
-faster, but only a third of the memory. On a modern CPU with large caches
-the pointers were not the cost, the levels were.
+My first guess was that the pointers make it worse: every slot of a
+`Table` node is an interface value, and every fringe and leaf is an
+object of its own on the heap, so each level needs more than one
+dependent load. I tested that guess with a prototype that removes all of
+it, a flat layout with indices instead of pointers. The result on an AMD
+EPYC: 3% faster, but only a third of the memory. The extra loads inside a
+level were cheap, the change of level stayed, now through an index
+instead of a pointer.
 
-The second prototype removed levels: an array over the first 16 bits of
-the address, built once, resolves the root and the node at depth 1 with
-one access. That made the IPv4 lookup about 30% faster.
+The second prototype removed level changes: an array over the first 16
+bits of the address, built once, resolves the root and the node at depth
+1 with one access. That made the IPv4 lookup about 30% faster.
 
 Why not put that array into `Table` itself? A `Table` is mutable and
 persistent. A persistent update copies the path it changes; with a direct
