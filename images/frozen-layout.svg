@@ -69,22 +69,22 @@
 <text x="20" y="298" class="ts" text-anchor="start">and its own object on the heap</text>
 <line x1="275" y1="50" x2="275" y2="470" class="lnd"/>
 <text x="295" y="58" class="t" text-anchor="start">Frozen: a node is an index n into hot and cold</text>
-<text x="295" y="96" class="tm" text-anchor="start">hot[n]</text>
-<rect x="357" y="76" width="150" height="34" rx="2" class="bxa"/>
-<text x="432.0" y="98" class="ts" text-anchor="middle">slots bitset</text>
-<rect x="507" y="76" width="96" height="34" rx="2" class="bxw"/>
-<text x="555.0" y="98" class="ts" text-anchor="middle">slotIdx[4]</text>
-<rect x="603" y="76" width="50" height="34" rx="2" class="bx"/>
-<text x="628.0" y="98" class="ts" text-anchor="middle">npfx</text>
-<rect x="653" y="76" width="50" height="34" rx="2" class="bx"/>
-<text x="678.0" y="98" class="ts" text-anchor="middle">pad</text>
-<text x="711" y="98" class="ts" text-anchor="start">64 B</text>
-<text x="295" y="144" class="tm" text-anchor="start">cold[n]</text>
+<text x="295" y="144" class="tm" text-anchor="start">hot[n]</text>
 <rect x="357" y="124" width="150" height="34" rx="2" class="bxa"/>
-<text x="432.0" y="146" class="ts" text-anchor="middle">prefixes bitset</text>
+<text x="432.0" y="146" class="ts" text-anchor="middle">slots bitset</text>
 <rect x="507" y="124" width="96" height="34" rx="2" class="bxw"/>
-<text x="555.0" y="146" class="ts" text-anchor="middle">pfxIdx[4]</text>
-<text x="611" y="146" class="ts" text-anchor="start">48 B, read only at the end</text>
+<text x="555.0" y="146" class="ts" text-anchor="middle">slotIdx[4]</text>
+<rect x="603" y="124" width="50" height="34" rx="2" class="bx"/>
+<text x="628.0" y="146" class="ts" text-anchor="middle">npfx</text>
+<rect x="653" y="124" width="50" height="34" rx="2" class="bx"/>
+<text x="678.0" y="146" class="ts" text-anchor="middle">pad</text>
+<text x="711" y="146" class="ts" text-anchor="start">64 B</text>
+<text x="295" y="96" class="tm" text-anchor="start">cold[n]</text>
+<rect x="357" y="76" width="150" height="34" rx="2" class="bxa"/>
+<text x="432.0" y="98" class="ts" text-anchor="middle">prefixes bitset</text>
+<rect x="507" y="76" width="96" height="34" rx="2" class="bxw"/>
+<text x="555.0" y="98" class="ts" text-anchor="middle">pfxIdx[4]</text>
+<text x="611" y="98" class="ts" text-anchor="start">48 B, read only at the end</text>
 <text x="295" y="210" class="tm" text-anchor="start">entries</text>
 <rect x="357" y="192" width="48" height="30" rx="0" class="bx"/>
 <rect x="405" y="192" width="48" height="30" rx="0" class="bx"/>
@@ -100,7 +100,7 @@
 <rect x="693" y="192" width="48" height="30" rx="0" class="bx"/>
 <rect x="741" y="192" width="48" height="30" rx="0" class="bx"/>
 <text x="453" y="240" class="ts" text-anchor="start">the run of node n, in bitset order</text>
-<line x1="555" y1="110" x2="461" y2="190" class="ac" marker-end="url(#arr)"/>
+<line x1="555" y1="158" x2="461" y2="190" class="ac" marker-end="url(#arr)"/>
 <rect x="295" y="300" width="110" height="30" rx="4" class="bx"/>
 <text x="350" y="320" class="tm" text-anchor="middle">hot / cold</text>
 <text x="350" y="348" class="ts" text-anchor="middle">node: the next node</text>
