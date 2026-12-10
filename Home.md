@@ -65,8 +65,8 @@ from, what is new in it and what it shares with older designs, read
 12. [Performance Engineering in Go](Performance-Engineering-in-Go): inlining,
     benchmarks, and experiments that did not pay
 13. [Testing a Trie](Testing-a-Trie): how to know that it is right
-14. [Using BART](Using-BART): `Table` or `Lite`, the payload, updates
-    with concurrent readers, the rules
+14. [Using BART](Using-BART): `Table`, `Lite` or frozen, the payload,
+    updates with concurrent readers, the rules
 
 ## BART in numbers
 

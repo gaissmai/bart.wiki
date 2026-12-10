@@ -2,11 +2,13 @@
 
 > **In short:** `bart.Table[T]` for routing tables with a payload,
 > `bart.Lite` for ACLs and prefix sets. The zero value is ready to use.
-> Readers that run while the table changes get a lock-free design with
-> persistent updates and transactions. This chapter shows which method
-> answers which question, how to choose the payload, how to update a table
-> that is read concurrently, the rules that keep this safe, and what to
-> expect in memory and time.
+> For large tables that are read much more often than they change,
+> `Freeze` makes an immutable copy with faster lookups and less memory.
+> Readers that run while the table changes get a lock-free design, either
+> with persistent updates and transactions or with frozen copies. This
+> chapter shows which type and method answer which question, how to choose
+> the payload, how to update a table that is read concurrently, the rules
+> that keep this safe, and what to expect in memory and time.
 
 ## Getting started
 
@@ -55,18 +57,32 @@ One table holds IPv4 and IPv6. Prefixes with host bits set are masked on
 insert, invalid prefixes are ignored. A table is always used through its
 pointer: never copy a `Table` or a `Lite` by value.
 
-## Table or Lite
+## Table, Lite or frozen
 
 | you need | use |
 |---|---|
 | a value per prefix: next hop, route, policy | `Table[T]` |
 | only yes or no: ACLs, block lists, sets of networks | `Lite` |
-| to compact a set of prefixes | `Lite.AggregatePersist` |
+| fast lookups in a large table that rarely changes | `Table.Freeze`, `Lite.Freeze` |
+| the smallest set of prefixes with the same lookups | `AggregatePersist` |
 
 `Lite` is a thin wrapper around `Table[struct{}]`. It has the same trie and
-the same speed, with an API without values, and it is the only one with
-`AggregatePersist`: aggregation drops the values, so it only makes sense
-for sets.
+the same speed, with an API without values.
+
+`Freeze` turns a `Table` into a `Frozen` and a `Lite` into a `LiteFrozen`:
+an immutable copy that answers only `Lookup` and `Contains` (`LiteFrozen`
+only `Contains`), 15 to 30% faster, with about half the memory, a third
+for a `Lite`. Think of the `Table` as the RIB of a router, complete and
+updatable, and of the frozen copy as its FIB, compiled for lookups and
+replaced as a whole. Freezing the full Internet table takes about 15 ms.
+How it works is in [11. Frozen Tables](Frozen-Tables).
+
+`AggregatePersist` returns a table with fewer prefixes and the same result
+for every lookup: it removes prefixes covered by a prefix with the same
+value and merges neighbors with the same value. For a `Lite` that is the
+classic compaction of a prefix list; for a `Table` it compacts a
+forwarding table with few next hops. Before `Freeze`, it makes the frozen
+copy smaller again.
 
 ## Choosing the payload
 
@@ -88,9 +104,13 @@ So:
 - **Large values** cost in every leaf and fringe. If many prefixes share
   the same few routes, as in practice with next hops, **store a pointer**
   or an index: the table holds 8 bytes per prefix, the routes exist once.
-- **Values with pointers are shared** between versions of the table. Never
-  change a stored value in place; store a new one instead, see
-  [the rules](#rules).
+- **Values with pointers are shared** between versions of the table, and
+  between a table and its frozen copies. Never change a stored value in
+  place; store a new one instead, see [the rules](#rules).
+
+A frozen copy stores the values the same way, once per prefix and fringe,
+but without the overhead of the nodes: 14 instead of 28 bytes per IPv4
+prefix with `*Route`, 6 instead of 18 for a `Lite`.
 
 ## Which method answers which question
 
@@ -106,9 +126,14 @@ So:
 | All prefixes, e.g. to export them | `All` (fast), `AllSorted` (in CIDR order) |
 | A readable dump | `Fprint`, `String` |
 
+A frozen copy has only the first two rows, `Contains` and `Lookup`, and
+`LiteFrozen` only `Contains`. Everything else, iteration, subnets,
+supernets, overlaps, stays with the table it was frozen from.
+
 `Contains` is faster than `Lookup`: any covering prefix will do, the first
-one found ends the search, see [8. A Lookup, Step by Step](A-Lookup-Step-by-Step#contains-one-phase). If the
-value is not needed, use `Contains`.
+one found ends the search, see
+[8. A Lookup, Step by Step](A-Lookup-Step-by-Step#contains-one-phase). If
+the value is not needed, use `Contains`. That holds for frozen copies too.
 
 Addresses with an IPv6 zone are looked up without it. IPv4-mapped IPv6
 addresses like `::ffff:192.0.2.1` are IPv6 for the table and don't match
@@ -170,13 +195,55 @@ or none of it.
 The package examples `ExampleTable_concurrent` and `ExampleLite_concurrent`
 show the same pattern as complete programs.
 
+### Publishing frozen copies
+
 For a large table that is read much more often than it changes, the
-writer can publish a frozen copy instead: `d.current` becomes an
-`atomic.Pointer[bart.Frozen[*Route]]`, the writer keeps the `Table` for
-itself and stores `tbl.Freeze()` after each batch. Lookups get 15 to 30%
-faster and the frozen copy needs about half the memory; freezing the full
-Internet table takes about 15 ms. `Lite.Freeze` does the same for ACLs,
-see [11. Frozen Tables](Frozen-Tables).
+writer can publish a frozen copy instead, the RIB and FIB of a router.
+That is even simpler: the readers only see frozen copies, and `Freeze`
+shares no nodes with the table. So the table belongs to the writer alone,
+and the writer may change it **in place**, without persistent updates or
+transactions:
+
+```go
+type daemon struct {
+	mu  sync.Mutex          // serializes the writers
+	rib *bart.Table[*Route] // the writer's own table, never read concurrently
+	fib atomic.Pointer[bart.Frozen[*Route]]
+}
+
+func newDaemon() *daemon {
+	d := &daemon{rib: new(bart.Table[*Route])}
+	d.fib.Store(d.rib.Freeze())
+	return d
+}
+
+// lookup runs in any number of goroutines, without locks.
+func (d *daemon) lookup(ip netip.Addr) (*Route, bool) {
+	return d.fib.Load().Lookup(ip)
+}
+
+// apply changes the table in place and publishes a new frozen copy.
+func (d *daemon) apply(updates []update) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	for _, u := range updates {
+		if u.withdraw {
+			d.rib.Delete(u.pfx)
+		} else {
+			d.rib.Insert(u.pfx, u.route)
+		}
+	}
+	d.fib.Store(d.rib.Freeze())
+}
+```
+
+The price: readers see the changes only with the next frozen copy, and
+every `Freeze` builds the whole copy, about 15 ms for the full Internet
+table. That is nothing after a batch, but too much after every single
+route change in a busy BGP session: collect the changes and freeze at most
+a few times per second. With `d.rib.AggregatePersist().Freeze()` the
+frozen copy gets smaller again. `Lite.Freeze` does the same for ACLs.
 
 ## Rules
 
@@ -191,8 +258,8 @@ documentation. Collected in one place:
    with `Clone` first.
 3. **Never change a stored value in place** if `T` is or contains a
    pointer, slice or map: not one returned by `Get` or `Lookup`, not the
-   old value in a `Modify` callback. All versions share the value. Store a
-   new one instead.
+   old value in a `Modify` callback. All versions and frozen copies share
+   the value. Store a new one instead.
 4. **Don't change a table while iterating over it,** with `All`,
    `AllSorted`, `Subnets` or `Supernets`. Collect first, change afterwards,
    or iterate over a version and change the next one.
@@ -203,6 +270,10 @@ documentation. Collected in one place:
    concurrent writers: two writers that load the same version and publish
    their results lose one of the updates. A mutex around load, update and
    store is enough.
+7. **A frozen copy is independent of its table, except for the values.**
+   `Freeze` shares no nodes, so the table may be changed in place right
+   after it, and the frozen copy never changes. The values are copied by
+   assignment: rule 3 holds for frozen copies too.
 
 ## What to expect
 
@@ -212,11 +283,13 @@ From the measurements in this wiki, for the full Tier-1 tables:
 |---|---:|---:|
 | prefixes | 901,899 | 160,147 |
 | memory, `Lite` / `Table[*T]` | 16 / 24 MiB | 6 / 7 MiB |
-| `Contains`, warm | 9 ns | 15 ns |
-| `Lookup`, warm | 15 ns | 24 ns |
+| memory, frozen: `LiteFrozen` / `Frozen[*T]` | 5 / 12 MiB | 4 / 5 MiB |
+| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 15 / 13 ns |
+| `Lookup`, warm, `Table` / `Frozen` | 14 / 10 ns | 24 / 18 ns |
 | `Lookup`, random addresses over the whole table | about 35 ns | |
 | one persistent update | 3.9 µs | 2.3 µs |
 | 1,000 neighboring updates in one transaction | 47 µs | 100 µs |
+| `Freeze` of the whole table | about 15 ms | |
 
 The times are from an AMD EPYC 9275F, see [Home](Home) and
 [12. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)
