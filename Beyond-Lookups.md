@@ -183,9 +183,13 @@ Afterwards every lookup gives a value equal to the one before, by the
 `Equal` method of `T` if it has one: with routes compared only by their
 next hop, a lookup may return the route of the covering prefix instead of
 the removed one, with the same next hop but another metric. For this,
-`Equal` must be transitive: if a equals b and b equals c, a must equal c.
-An `Equal` with a tolerance, such as |a-b| <= 1, could chain 2, 1 and 0
-and change a lookup from 2 to 0.
+`Equal` must be symmetric and transitive: if a equals b, b equals a, and
+if also b equals c, a equals c. An `Equal` with a tolerance, such as
+|a-b| <= 1, could chain 2, 1 and 0 and change a lookup from 2 to 0. And
+the rules compare in both directions, a merge the first half with the
+second, a removal a prefix with its cover: an `Equal` like "is a subset
+of" could merge {} and {y} into {}, then remove it below a cover {x}, and
+change a lookup from {y} to {x}.
 
 Unlike the `Lite` case, the result is not always the smallest table with
 the same lookups: the rules never change the value of a cover. A
