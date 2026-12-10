@@ -85,5 +85,5 @@
 <text x="560" y="250" class="t" text-anchor="middle">3 node copies: each node is copied</text>
 <text x="560" y="270" class="ts" text-anchor="middle">at most once, then changed in place</text>
 <text x="20" y="304" class="t" text-anchor="start">1,000 updates of neighboring IPv4 routes in the Tier-1 table:</text>
-<text x="20" y="324" class="th" text-anchor="start">8.6 MB as persistent updates, 27 KB as one transaction.</text>
+<text x="20" y="324" class="th" text-anchor="start">8.9 MB as persistent updates, 33 KB as one transaction.</text>
 </svg>

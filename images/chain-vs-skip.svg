@@ -124,6 +124,6 @@
 <line x1="626.6666666666666" y1="250" x2="626.6666666666666" y2="286" class="ln"/>
 <text x="683.3333333333333" y="273" class="tm" text-anchor="middle">…</text>
 <text x="400" y="308" class="t" text-anchor="start">2 nodes, 1 skip; the slots hold two fringes</text>
-<text x="400" y="330" class="ts" text-anchor="start">The skip stores the 15 octets that are jumped over:</text>
-<text x="400" y="348" class="ts" text-anchor="start">every address below it must start with them.</text>
+<text x="400" y="330" class="ts" text-anchor="start">The skip stores the first 15 octets, it jumps over 14:</text>
+<text x="400" y="348" class="ts" text-anchor="start">every address below it must start with all 15.</text>
 </svg>

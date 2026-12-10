@@ -139,7 +139,7 @@ last entry**:
 | a skip edge | the same skip edge, moved up |
 | a leaf | the same leaf, moved up |
 | a plain edge to a node | a new skip edge to that node, now a real jump |
-| a fringe | a new leaf: it ends one octet deeper than the parent's slots |
+| a fringe | a new leaf: it ends at least one octet deeper than the parent's slots, more behind a jump |
 | a prefix of its table | a new leaf, or a fringe if it fits the parent slot |
 
 Because skips and leaves store absolute bases and prefixes, most merges

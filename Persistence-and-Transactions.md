@@ -68,6 +68,7 @@ version of the table lives behind an atomic pointer:
 
 ```go
 var current atomic.Pointer[bart.Table[*Route]]
+current.Store(new(bart.Table[*Route])) // start with an empty table
 
 // readers, any number of goroutines, no locks
 route, ok := current.Load().Lookup(ip)
@@ -159,12 +160,15 @@ A few rules:
 
 - The table the transaction started from stays unchanged, during and after
   the transaction. Readers keep using it.
-- `Get`, `Lookup`, `Contains` and the other read methods of the transaction
-  see its current state, including its own updates.
+- The reads of the transaction, `Get`, `Lookup`, `LookupPrefix`,
+  `LookupPrefixLPM`, `Contains` and `Size`, see its current state,
+  including its own updates. Iteration and the other queries are on the
+  committed table.
 - A transaction belongs to one goroutine. `Commit` ends it, any further
   use panics: its nodes now belong to the committed table. To throw a
   transaction away, just drop it.
-- `bart.Lite` has the same with `LiteTxn`.
+- `bart.Lite` has the same with `LiteTxn`, with `Insert`, `Delete`,
+  `Contains`, `Get`, `Size` and `Commit`, without `Modify` and `Union`.
 
 ## In-place updates and decoupling
 
