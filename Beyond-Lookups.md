@@ -18,9 +18,10 @@ in chapter 7. Nothing else in the table moves.
 
 ## Prefix queries
 
-The lookups of chapter 8 take an address. Four more methods take a prefix:
+The lookups of chapter 8 take an address. These methods take a prefix:
 
 - `LookupPrefix(pfx)`: the longest stored prefix that covers all of `pfx`;
+- `LookupPrefixLPM(pfx)`: the same, and also that stored prefix itself;
 - `Supernets(pfx)`: all stored prefixes that cover `pfx`, the longest first;
 - `Subnets(pfx)`: all stored prefixes inside `pfx`, in CIDR order;
 - `OverlapsPrefix(pfx)`: is any stored prefix inside `pfx`, or covers it?
@@ -111,9 +112,9 @@ other and against the occupied slots of the other side, with the same
 tables as above. Then it descends only into the slots that **both** tables
 occupy, one AND of the two slot bitsets. A slot that only one side occupies
 can only overlap with a prefix of the other node, and that was just
-checked. Where one side has a skip edge and the other doesn't, the
-shallower side follows the octets of the jump until both are at the same
-depth again.
+checked. Where one side has a skip edge and the other doesn't, or both
+jump to different depths, the shallower side follows the octets of the
+jump until both are at the same depth again.
 
 So the work depends on where the two tables overlap, not on their size.
 Measured with the full Tier-1 tables against random tables of 1 to 65,536
@@ -169,7 +170,27 @@ Inside the node at depth 2 all of this is bitset work:
 
 The aggregation works bottom-up, node by node, and copies only the nodes it
 changes. For the full Tier-1 table, more than a million prefixes, it
-takes about 33 ms.
+takes about 33 ms for a `Lite`.
+
+`Table.AggregatePersist` applies the same two rules with values: a prefix
+is dropped only if its nearest cover has an equal value, two siblings are
+merged only if their values are equal, compared with an `Equal` method of
+`T` if it has one, otherwise with `==`. That needs a comparison per pair
+and per prefix, not one bitset operation for all of them, and takes about
+100 ms for the full table with `Table[*T]`. Every lookup gives the same
+value afterwards, up to `Equal`, which must therefore be an equivalence
+relation.
+
+Unlike the `Lite` case, the result is not always the smallest table with
+the same lookups: the rules never change the value of a cover. A
+`10.0.0.0/24` with A and its four /26 with B, B, B and A become three
+prefixes, `10.0.0.0/24` with A, `10.0.0.0/25` and `10.0.0.128/26` with B.
+Two would do: `10.0.0.0/24` with B and `10.0.0.192/26` with A. An optimal
+algorithm for this exists, ORTC (Draves, King, Venkatachary and Zill,
+1999, see the [references](The-Idea-Behind-BART#references)), but it
+computes the whole table anew in three passes over a binary trie; for a
+forwarding table with few next hops the simple rules already remove most
+prefixes.
 
 ## Union
 
@@ -214,9 +235,9 @@ differs from the structure of the trie. So the sorted functions cost more:
 | Subnets, OverlapsPrefix | subtree and covered slots in one AND each |
 | Overlaps | node pairs at the same position, descend only where both have a slot |
 | Equal | compare bitsets first, then items pairwise; shared nodes are equal at once |
-| AggregatePersist | covered prefixes and sibling pairs per node in bitset operations |
+| AggregatePersist | `Lite`: covered prefixes and sibling pairs per node in bitset operations; `Table`: the same, with a value comparison per pair and prefix |
 | Union | nothing, it inserts one by one |
-| AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.6 times the cost of `All` |
+| AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.5 times the cost of `All` |
 
 ---
 

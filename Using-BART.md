@@ -64,7 +64,7 @@ pointer: never copy a `Table` or a `Lite` by value.
 | a value per prefix: next hop, route, policy | `Table[T]` |
 | only yes or no: ACLs, block lists, sets of networks | `Lite` |
 | fast lookups in a large table that rarely changes | `Table.Freeze`, `Lite.Freeze` |
-| the smallest set of prefixes with the same lookups | `AggregatePersist` |
+| fewer prefixes with the same lookups, the smallest set for a `Lite` | `AggregatePersist` |
 
 `Lite` is a thin wrapper around `Table[struct{}]`. It has the same trie and
 the same speed, with an API without values.
@@ -81,8 +81,9 @@ table takes about 50 ms with pointer values, 14 ms for a `Lite`.
 How it works is in [11. Frozen Tables](Frozen-Tables).
 
 `AggregatePersist` returns a table with fewer prefixes and the same result
-for every lookup: it removes prefixes covered by a prefix with the same
-value and merges neighbors with the same value. For a `Lite` that is the
+for every lookup, up to values equal by an `Equal` method of `T`: it
+removes prefixes covered by a prefix with the same value and merges
+neighbors with the same value. For a `Lite` that is the
 classic compaction of a prefix list; for a `Table` it compacts a
 forwarding table with few next hops. Before `Freeze`, it makes the frozen
 copy smaller again.

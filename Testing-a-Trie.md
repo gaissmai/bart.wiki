@@ -203,14 +203,15 @@ Two details make this work:
   the prefixes collide. One header bit switches to raw bytes, for the
   other extreme.
 
-There are four targets, all against the golden table:
+There are five targets, all against the golden table:
 
 | target | what it does |
 |---|---|
 | `FuzzTableOps` | up to 64 updates: in place, persistent, `Modify`, transactions, `Clone` |
 | `FuzzTableQueries` | a table, then queries: `Lookup`, `Contains`, `LookupPrefix`, `LookupPrefixLPM`, `Supernets`, `Subnets`, `OverlapsPrefix` |
 | `FuzzTableUnion` | two tables, independent or sharing nodes: `Overlaps`, `Equal`, `Union`, `UnionPersist` |
-| `FuzzLiteAggregate` | `AggregatePersist` against the golden aggregation |
+| `FuzzTableAggregate` | `Table.AggregatePersist` against the golden aggregation with values; `Lookup` at the borders of all prefixes before and after; idempotence |
+| `FuzzLiteAggregate` | `Lite.AggregatePersist` against the golden aggregation |
 
 `FuzzTableOps` keeps every persistent version and the base of every
 transaction, together with a copy of its golden table. At the end, the

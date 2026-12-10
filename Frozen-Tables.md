@@ -62,7 +62,8 @@ need no FIB, a `Table` alone is fast, can be updated at any time and has
 the full API. Unlike a classic FIB, a
 frozen table keeps every prefix and any value `T`; `AggregatePersist`
 before `Freeze` does what FIB compression does in a router, it removes
-the prefixes that change no lookup.
+the prefixes that change no lookup and merges neighbors with the same
+value.
 
 ## The same trie, flat
 
@@ -355,7 +356,8 @@ route, ok := fib.Load().Lookup(ip)
 ```
 
 With `rib.AggregatePersist().Freeze()` the frozen table gets smaller
-again, every lookup gives the same result.
+again, every lookup gives the same result, up to values equal by an
+`Equal` method of `T`.
 
 One thing to keep in mind: the frozen table has its own trie, but the
 values are copied by assignment, as by every method except `Table.Clone`.

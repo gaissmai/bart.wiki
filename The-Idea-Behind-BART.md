@@ -223,6 +223,9 @@ What is new in BART, to my knowledge, and my own work:
 - T. M. Chilimbi, B. Davidson, J. R. Larus: *Cache-Conscious Structure
   Definition*, ACM SIGPLAN PLDI 1999, pp. 13–24, hot/cold splitting,
   [doi:10.1145/301618.301635](https://doi.org/10.1145/301618.301635)
+- R. P. Draves, C. King, S. Venkatachary, B. D. Zill: *Constructing
+  Optimal IP Routing Tables*, IEEE INFOCOM 1999, vol. 1, pp. 88–97, ORTC,
+  [MSR-TR-98-59](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-98-59.pdf)
 - W. Eatherton, G. Varghese, Z. Dittia: *Tree Bitmap: Hardware/Software IP
   Lookups with Incremental Updates*, ACM SIGCOMM Computer Communication
   Review 34(2), 2004,
