@@ -107,3 +107,8 @@ BART stands on the shoulders of giants:
 
 The full Internet routing table of the measurements is a snapshot of
 [bgp.tools](https://bgp.tools), used with their permission.
+
+Claude, the AI assistant by [Anthropic](https://www.anthropic.com), helped
+me with the wording of this wiki, since I am not a native English speaker.
+Almost all diagrams were drawn by Claude, in close consultation with me and
+corrected by me.
