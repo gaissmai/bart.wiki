@@ -36,9 +36,17 @@ persistent. A persistent update copies the path it changes; with a direct
 pointing array it would have to copy 512 KiB on every update, and every
 function that changes the trie, from `Insert` to `Union` and
 `AggregatePersist`, would have to keep the array in sync. Frozen, the
-array is built once and never changes. So the work is split: `Table` for
-updates and all sizes, `Frozen` as a snapshot for fast lookups in large
-tables.
+array is built once and never changes.
+
+So the work is split, as in a router. The control plane keeps the routing
+table, the RIB: complete, updated whenever a route changes, with all the
+information. The data plane forwards with the forwarding table, the FIB:
+compiled from the RIB for fast lookups, read for every packet, and
+replaced as a whole when the RIB has changed. A `Table` is the RIB, a
+`Frozen` the FIB, and `Freeze` the compilation. Unlike a classic FIB, a
+frozen table keeps every prefix and any value `T`; `AggregatePersist`
+before `Freeze` does what FIB compression does in a router, it removes
+the prefixes that change no lookup.
 
 ## The same trie, flat
 
@@ -125,6 +133,16 @@ is just the index of its value in `values`: a fringe match is one load,
 and 70% of the IPv4 lookups in the full table end at a fringe.
 
 ## Direct pointing
+
+Direct pointing is common ground in IP lookup, not my idea. DIR-24-8
+(Gupta, Lin and McKeown, 1998) resolves the first 24 bits of an IPv4
+address with one access into a table of 16 million entries, and DPDK's
+LPM library is built on it. DXR (Zec, Rizzo and Mikuc, 2012) starts with
+an array over the first 16 to 20 bits, Poptrie with 18 bits. BART uses 16
+bits, two octets: with a stride of 8 the array ends exactly at a node
+boundary, at depth 2, and the rest of the trie stays as it is. The papers
+are listed in the [references](The-Idea-Behind-BART#references) of The
+Idea Behind BART.
 
 The root and the nodes at depth 1 are the same for every lookup of the
 same first two octets. So `Freeze` does the walk through depth 0 and 1

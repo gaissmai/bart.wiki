@@ -167,6 +167,11 @@ BART builds on known ground, and some of it was found before:
 - **Bitmaps whose set bits are counted** to find an entry in a compressed
   array were used by the Luleå algorithm (Degermark et al., 1997), and
   with the popcount instruction by Poptrie (Asai and Ohara, 2015).
+- **Direct pointing,** an array over the first bits of the address that
+  skips the top levels with one access, is old: DIR-24-8 (Gupta, Lin and
+  McKeown, 1998) uses 24 bits, DXR (Zec, Rizzo and Mikuc, 2012) 16 to 20,
+  Poptrie 18. BART uses 16 bits, but only in frozen tables, see
+  [11. Frozen Tables](Frozen-Tables).
 - **Tree Bitmap** (Eatherton, Varghese and Dittia, 2004) comes closest.
   Its internal bitmap holds the prefixes of a node shorter than the
   stride, ordered by length and value, which is the same order as Knuth's
@@ -208,10 +213,16 @@ What is new in BART, to my knowledge, and my own work:
 - M. Degermark, A. Brodnik, S. Carlsson, S. Pink: *Small Forwarding
   Tables for Fast Routing Lookups*, ACM SIGCOMM 1997,
   [doi:10.1145/263109.263133](https://doi.org/10.1145/263109.263133)
+- P. Gupta, S. Lin, N. McKeown: *Routing Lookups in Hardware at Memory
+  Access Speeds*, IEEE INFOCOM 1998, vol. 3, pp. 1240–1247, DIR-24-8,
+  [doi:10.1109/INFCOM.1998.662938](https://doi.org/10.1109/INFCOM.1998.662938)
 - W. Eatherton, G. Varghese, Z. Dittia: *Tree Bitmap: Hardware/Software IP
   Lookups with Incremental Updates*, ACM SIGCOMM Computer Communication
   Review 34(2), 2004,
   [doi:10.1145/997150.997160](https://doi.org/10.1145/997150.997160)
+- M. Zec, L. Rizzo, M. Mikuc: *DXR: Towards a Billion Routing Lookups per
+  Second in Software*, ACM SIGCOMM Computer Communication Review 42(5),
+  2012, [doi:10.1145/2378956.2378961](https://doi.org/10.1145/2378956.2378961)
 - H. Asai, Y. Ohara: *Poptrie: A Compressed Trie with Population Count
   for Fast and Scalable Software IP Routing Table Lookup*, ACM SIGCOMM
   2015, [doi:10.1145/2829988.2787474](https://doi.org/10.1145/2829988.2787474)
