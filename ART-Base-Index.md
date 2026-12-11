@@ -95,6 +95,8 @@ drops the last 0. So its index is `1<<7 | 2>>1` = 128 + 1 =
 prefix bits. As a way through the heap: `1` the root, `000000` six times
 left, `1` once right.
 
+![The index 129 as a way through the heap: root, six times left, once right](images/heap-way.svg)
+
 ### What the numbering gives for free
 
 Because the numbers encode the tree, the relations between prefixes are
