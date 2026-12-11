@@ -124,6 +124,8 @@ stride 3, A at index 3 and B at index 6:
 3. Delete B: the delete must find the next shorter prefix that covers B,
    here A, and write it back into 6, 12 and 13.
 
+![ART with allotment: A copied below it, B overwrites three copies](images/art-allot.svg)
+
 The shorter the prefix, the larger the range: with stride 8, a /1 has 254
 entries below it, a /0 all 510.
 
