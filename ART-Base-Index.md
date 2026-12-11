@@ -72,22 +72,21 @@ idx = 1<<len | octet>>(8-len)
 
 ![The base index of 160/3 is 13](images/base-index.svg)
 
-Why the formula gives the heap index: read it backwards. The parent of
-index *i* is *i*/2, a shift right by one, which drops the last prefix bit.
-For 13:
+Why the formula gives the heap index: the walk starts at the root, index
+1, and every prefix bit is one step down, `i → 2i + bit`, that is, shift
+left by one and append the bit. For `101₂`:
 
 ```text
-13 = 1101₂  →  6 = 110₂  →  3 = 11₂  →  1 = 1₂
+1  →  11₂ = 3  →  110₂ = 6  →  1101₂ = 13
 ```
 
-Each step up drops one prefix bit, after `len` steps only the 1 of the
-root is left. So the index is that 1, shifted up by `len` places, with the
-`len` prefix bits below it: exactly `1<<len | octet>>(8-len)`. **The
-position of the highest set bit is the depth in the heap**, which is the
-prefix length, and the bits below it are the way down, 0 left, 1 right.
-In BART this is `art.PfxToIdx`, and `art.IdxToPfx` is the inverse: the
-length is the position of the highest set bit, the prefix bits are the
-bits below it.
+So the index in binary **is the way through the heap**, read from left to
+right: `1101₂` is 1 the root, then 1 right, 0 left, 1 right. The 1 of the
+root moves up one place per step, after `len` steps it stands at bit
+`len`, with the `len` prefix bits below it: exactly
+`1<<len | octet>>(8-len)`. The position of the highest set bit is the
+depth in the heap, which is the prefix length. In BART this is
+`art.PfxToIdx`, and `art.IdxToPfx` is the inverse.
 
 The example from above: `10.1.2.0/23` is `2/7 = 0000001₂/7` in the node
 at depth 2, so its index is `1<<7 | 2>>1` = 128 + 1 =
