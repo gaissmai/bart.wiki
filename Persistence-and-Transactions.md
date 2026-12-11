@@ -88,8 +88,10 @@ mu.Unlock()
   table. When no reader holds it anymore, the garbage collector frees the
   nodes that only the old version used.
 
-The repository has a complete example with concurrent readers and writers
-that runs clean under the race detector: `ExampleTable_concurrent`.
+The repository has complete examples with concurrent readers and writers
+that run clean under the race detector, `ExampleTable_concurrent` and
+`ExampleLite_concurrent`; their writers update in batches, each as one
+transaction, see below.
 
 ### Values are shared
 
