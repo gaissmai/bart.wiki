@@ -7,9 +7,13 @@
   .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
   .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
   .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .tma { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0969da; }
+  .tmw { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #9a6700; }
+  .dump { white-space: pre; }
   .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
   .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
   .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .acd { stroke: #0969da; stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
   .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
   .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
   .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
@@ -24,9 +28,12 @@
     .ts, .tmd { fill: #9198a1; }
     .tmh, .th { fill: #3fb950; }
     .tac { fill: #4493f8; }
+    .tma { fill: #4493f8; }
+    .tmw { fill: #d29922; }
     .ln { stroke: #9198a1; }
     .lnd { stroke: #6e7681; }
     .ac { stroke: #4493f8; }
+    .acd { stroke: #4493f8; }
     .bx { fill: #151b23; stroke: #6e7681; }
     .bxa { fill: #0d2a4a; stroke: #4493f8; }
     .bxh { fill: #12361f; stroke: #3fb950; }
@@ -50,6 +57,9 @@
 <text x="470.0" y="70" class="tb" text-anchor="middle">both are asked for the octet 5 = 101₂  → index 2³ + 101₂ = 13</text>
 <line x1="20" y1="84" x2="920" y2="84" class="lnd"/>
 <g transform="translate(0,78)"><text x="20" y="24" class="tb" text-anchor="start">ART: the prefixes are copied down (allotment)</text>
+<circle cx="282.5" cy="164" r="18" class="acd"/>
+<circle cx="256.25" cy="216" r="18" class="acd"/>
+<circle cx="308.75" cy="216" r="18" class="acd"/>
 <line x1="230.0" y1="73" x2="125.0" y2="99" class="ln"/>
 <line x1="230.0" y1="73" x2="335.0" y2="99" class="ln"/>
 <line x1="125.0" y1="125" x2="72.5" y2="151" class="ln"/>
@@ -97,57 +107,66 @@
 <text x="353.0" y="102" class="tac" text-anchor="start">A</text>
 <text x="264.5" y="148" class="th" text-anchor="end">B</text>
 <text x="20" y="256" class="ts" text-anchor="start">the node: an array of 2³⁺¹ − 1 = 15 entries (0 is unused)</text>
-<rect x="22" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="33" y="285" class="tmd" text-anchor="middle">–</text>
-<text x="33" y="308" class="ts" text-anchor="middle">0</text>
-<rect x="48" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="59" y="285" class="tm" text-anchor="middle"></text>
-<text x="59" y="308" class="ts" text-anchor="middle">1</text>
-<rect x="74" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="85" y="285" class="tm" text-anchor="middle"></text>
-<text x="85" y="308" class="ts" text-anchor="middle">2</text>
-<rect x="100" y="266" width="22" height="28" rx="4" class="bxa"/>
-<text x="111" y="285" class="tm" text-anchor="middle">A</text>
-<text x="111" y="308" class="ts" text-anchor="middle">3</text>
-<rect x="126" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="137" y="285" class="tm" text-anchor="middle"></text>
-<text x="137" y="308" class="ts" text-anchor="middle">4</text>
-<rect x="152" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="163" y="285" class="tm" text-anchor="middle"></text>
-<text x="163" y="308" class="ts" text-anchor="middle">5</text>
-<rect x="178" y="266" width="22" height="28" rx="4" class="bxh"/>
-<text x="189" y="285" class="tm" text-anchor="middle">B</text>
-<text x="189" y="308" class="ts" text-anchor="middle">6</text>
-<rect x="204" y="266" width="22" height="28" rx="4" class="bxa"/>
-<text x="215" y="285" class="tm" text-anchor="middle">A</text>
-<text x="215" y="308" class="ts" text-anchor="middle">7</text>
-<rect x="230" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="241" y="285" class="tm" text-anchor="middle"></text>
-<text x="241" y="308" class="ts" text-anchor="middle">8</text>
-<rect x="256" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="267" y="285" class="tm" text-anchor="middle"></text>
-<text x="267" y="308" class="ts" text-anchor="middle">9</text>
-<rect x="282" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="293" y="285" class="tm" text-anchor="middle"></text>
-<text x="293" y="308" class="ts" text-anchor="middle">10</text>
-<rect x="308" y="266" width="22" height="28" rx="4" class="bx"/>
-<text x="319" y="285" class="tm" text-anchor="middle"></text>
-<text x="319" y="308" class="ts" text-anchor="middle">11</text>
-<rect x="334" y="266" width="22" height="28" rx="4" class="bxh"/>
-<text x="345" y="285" class="tm" text-anchor="middle">B</text>
-<text x="345" y="308" class="ts" text-anchor="middle">12</text>
-<rect x="360" y="266" width="22" height="28" rx="4" class="bxh"/>
-<text x="371" y="285" class="tm" text-anchor="middle">B</text>
-<text x="371" y="308" class="ts" text-anchor="middle">13</text>
-<rect x="386" y="266" width="22" height="28" rx="4" class="bxa"/>
-<text x="397" y="285" class="tm" text-anchor="middle">A</text>
-<text x="397" y="308" class="ts" text-anchor="middle">14</text>
-<rect x="412" y="266" width="22" height="28" rx="4" class="bxa"/>
-<text x="423" y="285" class="tm" text-anchor="middle">A</text>
-<text x="423" y="308" class="ts" text-anchor="middle">15</text>
-<text x="20" y="334" class="t" text-anchor="start">lookup of octet 5: one array access, entry 13 → B</text>
-<text x="20" y="354" class="ts" text-anchor="start">price: every node is the full array, a prefix is copied into</text>
-<text x="20" y="372" class="ts" text-anchor="start">all entries below it, an update rewrites that whole subtree</text>
+<rect x="22" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="33" y="301" class="tmd" text-anchor="middle">–</text>
+<text x="33" y="324" class="ts" text-anchor="middle">0</text>
+<rect x="48" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="59" y="301" class="tm" text-anchor="middle"></text>
+<text x="59" y="324" class="ts" text-anchor="middle">1</text>
+<rect x="74" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="85" y="301" class="tm" text-anchor="middle"></text>
+<text x="85" y="324" class="ts" text-anchor="middle">2</text>
+<rect x="100" y="282" width="22" height="28" rx="4" class="bxa"/>
+<text x="111" y="301" class="tm" text-anchor="middle">A</text>
+<text x="111" y="324" class="ts" text-anchor="middle">3</text>
+<rect x="126" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="137" y="301" class="tm" text-anchor="middle"></text>
+<text x="137" y="324" class="ts" text-anchor="middle">4</text>
+<rect x="152" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="163" y="301" class="tm" text-anchor="middle"></text>
+<text x="163" y="324" class="ts" text-anchor="middle">5</text>
+<rect x="183" y="275" width="22" height="28" rx="4" class="acd"/>
+<text x="196" y="271" class="tac" text-anchor="middle">A</text>
+<rect x="178" y="282" width="22" height="28" rx="4" class="bxh"/>
+<text x="189" y="301" class="tm" text-anchor="middle">B</text>
+<text x="189" y="324" class="ts" text-anchor="middle">6</text>
+<rect x="204" y="282" width="22" height="28" rx="4" class="bxa"/>
+<text x="215" y="301" class="tm" text-anchor="middle">A</text>
+<text x="215" y="324" class="ts" text-anchor="middle">7</text>
+<rect x="230" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="241" y="301" class="tm" text-anchor="middle"></text>
+<text x="241" y="324" class="ts" text-anchor="middle">8</text>
+<rect x="256" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="267" y="301" class="tm" text-anchor="middle"></text>
+<text x="267" y="324" class="ts" text-anchor="middle">9</text>
+<rect x="282" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="293" y="301" class="tm" text-anchor="middle"></text>
+<text x="293" y="324" class="ts" text-anchor="middle">10</text>
+<rect x="308" y="282" width="22" height="28" rx="4" class="bx"/>
+<text x="319" y="301" class="tm" text-anchor="middle"></text>
+<text x="319" y="324" class="ts" text-anchor="middle">11</text>
+<rect x="339" y="275" width="22" height="28" rx="4" class="acd"/>
+<text x="352" y="271" class="tac" text-anchor="middle">A</text>
+<rect x="334" y="282" width="22" height="28" rx="4" class="bxh"/>
+<text x="345" y="301" class="tm" text-anchor="middle">B</text>
+<text x="345" y="324" class="ts" text-anchor="middle">12</text>
+<rect x="365" y="275" width="22" height="28" rx="4" class="acd"/>
+<text x="378" y="271" class="tac" text-anchor="middle">A</text>
+<rect x="360" y="282" width="22" height="28" rx="4" class="bxh"/>
+<text x="371" y="301" class="tm" text-anchor="middle">B</text>
+<text x="371" y="324" class="ts" text-anchor="middle">13</text>
+<rect x="386" y="282" width="22" height="28" rx="4" class="bxa"/>
+<text x="397" y="301" class="tm" text-anchor="middle">A</text>
+<text x="397" y="324" class="ts" text-anchor="middle">14</text>
+<rect x="412" y="282" width="22" height="28" rx="4" class="bxa"/>
+<text x="423" y="301" class="tm" text-anchor="middle">A</text>
+<text x="423" y="324" class="ts" text-anchor="middle">15</text>
+<text x="20" y="350" class="t" text-anchor="start">lookup of octet 5: one array access, entry 13 → B</text>
+<text x="20" y="370" class="ts" text-anchor="start">price: every node is the full array, a prefix is copied into</text>
+<text x="20" y="388" class="ts" text-anchor="start">all entries below it, an update rewrites that whole subtree</text>
+<rect x="20" y="404" width="16" height="16" rx="4" class="acd"/>
+<text x="44" y="417" class="ts" text-anchor="start">A, overwritten by B in 6, 12 and 13: not stored,</text>
+<text x="44" y="435" class="ts" text-anchor="start">deleting B must find A again and write it back</text>
 <text x="500" y="24" class="tb" text-anchor="start">BART: the same tree, read as a set of bits</text>
 <line x1="710.0" y1="73" x2="605.0" y2="99" class="ln"/>
 <line x1="710.0" y1="73" x2="815.0" y2="99" class="ln"/>
@@ -173,8 +192,8 @@
 <text x="744.5" y="148" class="th" text-anchor="end">B</text>
 <line x1="762.5" y1="151" x2="815.0" y2="125" class="ac"/>
 <line x1="815.0" y1="99" x2="710.0" y2="73" class="ac"/>
-<text x="500" y="56" class="tac" text-anchor="start">ancestors of 13:</text>
-<text x="500" y="74" class="tac" text-anchor="start">6, 3, 1</text>
+<text x="500" y="56" class="tac" text-anchor="start">octet 5 = index 13,</text>
+<text x="500" y="74" class="tac" text-anchor="start">ancestors 6, 3, 1</text>
 <line x1="552.5" y1="177" x2="526.25" y2="203" class="lnd"/>
 <circle cx="526.25" cy="216" r="13" class="lnd"/>
 <text x="526.25" y="220" class="tmd" text-anchor="middle">8</text>
@@ -191,8 +210,9 @@
 <circle cx="736.25" cy="216" r="13" class="lnd"/>
 <text x="736.25" y="220" class="tmd" text-anchor="middle">12</text>
 <line x1="762.5" y1="177" x2="788.75" y2="203" class="lnd"/>
-<circle cx="788.75" cy="216" r="13" class="lnd"/>
-<text x="788.75" y="220" class="tmd" text-anchor="middle">13</text>
+<line x1="788.75" y1="203" x2="762.5" y2="177" class="ac"/>
+<circle cx="788.75" cy="216" r="13" class="acd"/>
+<text x="788.75" y="220" class="tac" text-anchor="middle">13</text>
 <line x1="867.5" y1="177" x2="841.25" y2="203" class="lnd"/>
 <circle cx="841.25" cy="216" r="13" class="lnd"/>
 <text x="841.25" y="220" class="tmd" text-anchor="middle">14</text>
@@ -219,7 +239,8 @@
 <rect x="693" y="308" width="22" height="24" rx="4" class="bx"/>
 <text x="704" y="325" class="tm" text-anchor="middle">0</text>
 <text x="730" y="325" class="ts" text-anchor="start">2³ − 1 = 7 prefixes</text>
-<text x="500" y="352" class="ts" text-anchor="start">ancestors of octet 5, precomputed:</text>
+<text x="500" y="352" class="ts" text-anchor="start">LookupTbl[5]: the ancestors of index 13, precomputed:</text>
+<text x="496" y="378" class="tb" text-anchor="middle">&amp;</text>
 <rect x="511" y="360" width="22" height="24" rx="4" class="bx"/>
 <text x="522" y="377" class="tmd" text-anchor="middle">–</text>
 <rect x="537" y="360" width="22" height="24" rx="4" class="bxw"/>
@@ -237,7 +258,8 @@
 <rect x="693" y="360" width="22" height="24" rx="4" class="bx"/>
 <text x="704" y="377" class="tm" text-anchor="middle">0</text>
 <text x="730" y="377" class="ts" text-anchor="start">{1, 3, 6}</text>
-<text x="500" y="404" class="ts" text-anchor="start">AND, the highest bit is the longest match:</text>
+<text x="500" y="404" class="ts" text-anchor="start">the AND of both, the highest bit is the longest match:</text>
+<text x="496" y="430" class="tb" text-anchor="middle">=</text>
 <rect x="511" y="412" width="22" height="24" rx="4" class="bx"/>
 <text x="522" y="429" class="tmd" text-anchor="middle">–</text>
 <rect x="537" y="412" width="22" height="24" rx="4" class="bx"/>
