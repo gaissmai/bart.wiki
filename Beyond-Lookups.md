@@ -3,8 +3,8 @@
 > **In short:** the node structure of the previous chapters is not only
 > good for lookups. Prefix queries, comparing two tables and aggregating
 > prefixes all work on whole bitsets at a time, with the precomputed tables
-> of the packages `lpm` and `allot`; only union and difference don't need
-> them. There is a price: the bits yield the
+> of the packages `lpm` and `allot`; union and difference just use these
+> queries. There is a price: the bits yield the
 > prefixes of a node in index order, not in address order, so everything
 > that must come out sorted needs extra work.
 
@@ -204,14 +204,14 @@ computes the whole table anew in three passes over a binary trie; for a
 forwarding table with few next hops the simple rules already remove most
 prefixes.
 
-## Union and difference: no help from the bitsets
+## Union and difference: no algorithm of their own
 
-Two operations get nothing from the node structure, and that is fine:
-both work prefix by prefix of the other table, with the public methods.
-`Union` inserts its prefixes one by one. `Difference` deletes, for each
-prefix `q` of the other table, what lies inside `q`, and replaces every
-prefix covering `q` by the siblings along the path down to `q`, the
-largest prefixes beside it:
+Two operations have no node-level algorithm of their own: both work prefix
+by prefix of the other table, with the public methods and the queries of
+this chapter. `Union` inserts its prefixes one by one. `Difference`
+deletes, for each prefix `q` of the other table, what lies inside `q`
+(`Subnets`), and replaces every prefix covering `q` (`Supernets`) by the
+siblings along the path down to `q`, the largest prefixes beside it:
 
 ```
 10.0.0.0/8 minus 10.1.0.0/16 =
@@ -219,9 +219,10 @@ largest prefixes beside it:
   10.16.0.0/12, 10.32.0.0/11, 10.64.0.0/10, 10.128.0.0/9
 ```
 
-So their cost grows with the other table, not with the table itself: the
-full Tier-1 IPv4 table minus about a thousand prefixes takes 3.7 ms. Both
-could merge two tries node by node, but they are rarely used and not
+So their cost grows with the other table and, for `Difference`, the
+prefixes of the table inside it, not with the size of the table: the full
+Tier-1 IPv4 table minus about a thousand prefixes takes 3.7 ms. Both could
+merge two tries node by node, but they are rarely used and not
 performance critical, so they stay simple. How to use them, and what
 `Difference` promises for the values, is in
 [14. Using BART](Using-BART#combining-tables).

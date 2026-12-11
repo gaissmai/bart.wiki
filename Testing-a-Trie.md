@@ -203,15 +203,17 @@ Two details make this work:
   the prefixes collide. One header bit switches to raw bytes, for the
   other extreme.
 
-There are five targets, all against the golden table:
+There are seven targets, all against the golden table or a reference:
 
 | target | what it does |
 |---|---|
 | `FuzzTableOps` | up to 64 updates: in place, persistent, `Modify`, transactions, `Clone` |
 | `FuzzTableQueries` | a table, then queries: `Lookup`, `Contains`, `LookupPrefix`, `LookupPrefixLPM`, `Supernets`, `Subnets`, `OverlapsPrefix` |
 | `FuzzTableUnion` | two tables, independent or sharing nodes: `Overlaps`, `Equal`, `Union`, `UnionPersist` |
+| `FuzzTableDifference` | two tables: `DifferencePersist` and `Difference` against a simple reference, the lookups at all borders, both tables unchanged |
 | `FuzzTableAggregate` | `Table.AggregatePersist` against the golden aggregation with values; `Lookup` at the borders of all prefixes before and after; idempotence |
 | `FuzzLiteAggregate` | `Lite.AggregatePersist` against the golden aggregation |
+| `FuzzFrozen` | `Freeze` of a `Table` and a `Lite`: `Lookup` and `Contains` of the frozen copy against the table, with and without direct pointing |
 
 `FuzzTableOps` keeps every persistent version and the base of every
 transaction, together with a copy of its golden table. At the end, the
@@ -277,7 +279,7 @@ like correctness:
 
 ## Examples are tests
 
-The nine examples of the package, from `ExampleTable_Lookup` to
+The ten examples of the package, from `ExampleTable_Lookup` to
 `ExampleTable_concurrent`, end with an `// Output:` comment. `go test`
 runs them and compares their output. The code in the documentation can't
 silently break.
@@ -286,11 +288,11 @@ silently break.
 
 | | |
 |---|---:|
-| test functions | 232 |
-| examples, all with checked output | 9 |
-| fuzz targets | 4 |
-| coverage, package `bart` | 97.8 % |
-| coverage, `internal/nodes` | 96.2 % |
+| test functions | 235 |
+| examples, all with checked output | 10 |
+| fuzz targets | 7 |
+| coverage, package `bart` | 98.1 % |
+| coverage, `internal/nodes` | 94.8 % |
 | coverage, `bitset`, `sparse`, `art`, `value` | 100 % |
 
 Coverage alone proves little; a line can run without being checked. It is

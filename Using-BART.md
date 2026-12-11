@@ -171,18 +171,21 @@ Each new prefix gets the value its addresses had before, the value of the
 longest prefix covering it: with `10.0.0.0/8` → A and `10.1.0.0/16` → B,
 minus `10.1.2.0/24`, the new `10.1.3.0/24` gets B, not A. The result can
 have more prefixes than the table: one /32 removed from `0.0.0.0/0` leaves
-32. It is not aggregated; call `AggregatePersist` afterwards for the
-smallest table with the same lookups.
+32. It is not aggregated; call `AggregatePersist` afterwards for fewer
+prefixes with the same lookups, the fewest for a `Lite`.
 
-The cost grows with the other table, not with the table: removing a list
-of bogons from a full routing table takes a few milliseconds. As for every
-update in place, the other table must not share nodes with the table that
-is changed; the persistent variants have no such restriction, and they
-return the table itself if nothing changes.
+The cost grows with the other table and the prefixes of the table inside
+it, not with the size of the table: removing a list of bogons from a full
+routing table takes a few milliseconds. As for every update in place, the
+other table must not share nodes with the table that is changed, e.g. be
+a persistent version of it: the result would be wrong, the other table
+corrupted, a panic possible. The persistent variants have no such
+restriction; `DifferencePersist` returns the table itself if nothing
+overlaps.
 
 Typical uses are a routing table without bogons, and an access list of
-allowed networks without the denied ones. For a forwarding table, with the
-`rib` and `fib` of the next section:
+allowed networks without the denied ones. For the forwarding table of the
+next section, a frozen copy of the `rib` published in `fib`:
 
 ```go
 // bogons has the same type as rib, its values don't matter
@@ -192,11 +195,11 @@ for _, s := range []string{"0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8",
 	bogons.Insert(netip.MustParsePrefix(s), nil)
 }
 
-fib := rib.DifferencePersist(bogons).AggregatePersist().Freeze()
+d.fib.Store(d.rib.DifferencePersist(bogons).AggregatePersist().Freeze())
 ```
 
-`rib` stays as it is, `fib` has no route into a bogon, the fewest prefixes
-with the same lookups, and the faster frozen layout. For an access list
+`d.rib` stays as it is, the frozen copy has no route into a bogon, fewer
+prefixes with the same lookups, and the faster frozen layout. For an access list
 the same works with `Lite`, without values.
 
 ## Updating a table that is read
