@@ -96,7 +96,7 @@
 <rect x="368" y="122" width="30" height="34" rx="3" class="bxa"/>
 <text x="383.0" y="145" class="tm" text-anchor="middle">1</text>
 <text x="412" y="145" class="t" text-anchor="start">160 &gt;&gt; (8-3) = 101₂ = 5</text>
-<text x="20" y="204" class="t" text-anchor="start">marker bit</text>
+<text x="20" y="204" class="t" text-anchor="start">1 &lt;&lt; len</text>
 <rect x="130" y="182" width="30" height="34" rx="3" class="bx"/>
 <text x="145.0" y="205" class="tmd" text-anchor="middle">0</text>
 <rect x="164" y="182" width="30" height="34" rx="3" class="bx"/>
@@ -113,7 +113,7 @@
 <text x="349.0" y="205" class="tmd" text-anchor="middle">0</text>
 <rect x="368" y="182" width="30" height="34" rx="3" class="bx"/>
 <text x="383.0" y="205" class="tmd" text-anchor="middle">0</text>
-<text x="412" y="205" class="t" text-anchor="start">1 &lt;&lt; 3 = 1000₂ = 8, one bit above</text>
+<text x="412" y="205" class="t" text-anchor="start">1 &lt;&lt; 3 = 1000₂ = 8, a 1 above them</text>
 <text x="20" y="264" class="t" text-anchor="start">index</text>
 <rect x="130" y="242" width="30" height="34" rx="3" class="bx"/>
 <text x="145.0" y="265" class="tmd" text-anchor="middle">0</text>

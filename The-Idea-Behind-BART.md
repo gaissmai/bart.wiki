@@ -32,8 +32,8 @@ during the development, as I will show below.
 
 ART numbers the prefixes inside a node like a binary heap: `/0` is 1, the
 two `/1` prefixes are 2 and 3, the four `/2` prefixes 4 to 7, and so on.
-The number of a prefix, its **base index**, is a marker bit for the length
-with the prefix bits below it. The octets get the numbers after the
+The number of a prefix, its **base index**, is its prefix bits with a 1
+in front, and the position of that 1 is the length. The octets get the numbers after the
 prefixes, and the tree structure is a division by 2:
 
 ```text
