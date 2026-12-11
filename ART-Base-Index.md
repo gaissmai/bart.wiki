@@ -72,11 +72,13 @@ idx = 1<<len | octet>>(8-len)
 
 ![The base index of 160/3 is 13](images/base-index.svg)
 
-`octet>>(8-len)` keeps the prefix bits, `1<<len` puts a marker bit above
-them. **The position of the marker bit encodes the length, the bits below it
-the prefix.** In BART this is `art.PfxToIdx`, and `art.IdxToPfx` is the
-inverse: the length is the position of the highest set bit, the prefix
-bits are the rest.
+Why that is the heap index: the marker bit is the root, index 1, and
+every prefix bit below it is one step down, `i → 2i + bit`, as in the walk
+1 → 3 → 6 → 13 above. **The position of the marker bit is the depth in the
+heap**, and the depth is the prefix length; the bits below it are the way
+from the root, 0 left, 1 right. In BART this is `art.PfxToIdx`, and
+`art.IdxToPfx` is the inverse: the depth is the position of the highest
+set bit, the bits below it are the way.
 
 The example from above: `10.1.2.0/23` is `2/7 = 0000001₂/7` in the node
 at depth 2, so its index is `1<<7 | 2>>1` = 128 + 1 =
