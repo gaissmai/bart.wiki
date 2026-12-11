@@ -63,7 +63,8 @@ The number of a prefix is its **base index**. Reading the picture:
 
 ### The formula
 
-The index can be computed directly, without walking the tree:
+The index of a prefix `octet/len` can be computed directly, without
+walking the tree:
 
 ```text
 idx = 1<<len | octet>>(8-len)
