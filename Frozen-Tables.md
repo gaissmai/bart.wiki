@@ -97,6 +97,21 @@ fields are cold and kept apart, so that they take no space in the cache.
 With [the covered bit](#the-covered-bit) the cold part got colder still,
 a lookup reads it for at most two nodes.
 
+The pictures in this chapter come from the internal debug dump of a
+frozen table, for the example table of
+[chapter 8](A-Lookup-Step-by-Step). The dump reads the arrays and prints
+the trie in the format of the `Table` dump shown there, and at the end of
+each line where the element is: `n#` the index of a node in `hot` and
+`cold`, `v#` of a value in `values`, `l#` of a leaf, `s#` of a jump, and
+`covered` for [the covered bit](#the-covered-bit).
+
+![The example trie of chapter 8 as dump of the frozen table, with the indices into the arrays](images/frozen-dump-tree.svg)
+
+Without these notes the dump of the frozen table is the dump of the
+table, character for character. The tests compare exactly that, for
+the tables they freeze, the full table and `FuzzFrozen` included: the
+whole structure, not only the answers of some lookups.
+
 ## A slot in three steps
 
 In a `Table` node, a slot is found in a sparse array: the bitset says
@@ -136,6 +151,18 @@ slot 200 at 103.
 
 The prefixes work the same way, with `cold[n].prefixes` and
 `cold[n].pfxIdx` pointing into `values`.
+
+The dump can also print the arrays as they are, node by node: the hot and
+cold part, then each prefix with the index of its value and each slot
+with the index of its entry, `e#`.
+
+![The arrays of the frozen example table, node by node](images/frozen-dump-arrays.svg)
+
+Node n#1 has its slots 1, 5 and 20 all in word 0, its run in `entries`
+starts at `slotIdx[0]` = 1: e#1, e#2, e#3. Node n#2 shows the prefixes
+with two words: prefix 1 (10.1.0.0/16) is in word 0, `pfxIdx[0]` = 1, so
+its value is v#1; prefix 129 (10.1.2.0/23) is in word 2, `pfxIdx[2]` = 2,
+no bit below it in that word, so its value is v#2.
 
 ## The slot entry
 
@@ -226,6 +253,35 @@ So `Freeze` builds them only for an IP version with at least 1,024
 prefixes (`frozenDirMin`); below, the lookup starts at the root like in a
 `Table`.
 
+The example table has only seven prefixes, so it gets no direct
+pointing. Forced for the dump, the 65,536 entries are 9 runs of equal
+neighbors:
+
+![The direct pointing entries of the example table, equal neighbors as one range](images/frozen-dump-dir.svg)
+
+Every key outside 10.x is a miss. Of the 256 keys 10.x, 253 are answered
+by the value of 10.0.0.0/8 with one array access. Only for 10.1, 10.5
+and 10.20 does the lookup go on, to the node, the jump and the leaf, with
+10.0.0.0/8 as fallback.
+
+For the Tier-1 table of the benchmarks, about a million IPv4 prefixes,
+the 65,536 IPv4 keys are:
+
+| entry | keys | |
+|---|---|---|
+| `dirValue` | 24,326 | done with one array access |
+| `dirNode` | 25,440 | continue at depth 2 |
+| `dirLeaf` | 1,256 | check one leaf |
+| `dirSkip` | 0 | |
+| `dirMiss` | 14,514 | no route at all |
+
+and 8,317 keys have a fallback. These are keys, not lookups: how many
+lookups end where depends on the addresses looked up. For its 263,000
+IPv6 prefixes the same array is almost empty: only 64 keys are used, 59
+nodes, 3 leaves, 2 jumps, because its routes lie in only 64 of the /16
+blocks, all between 2000 and 2c0f. For IPv6, direct pointing saves the first two levels, but it
+does not spread the lookups like for IPv4.
+
 ## A lookup, frozen
 
 `Frozen.Lookup` descends like `Table.Lookup`
@@ -254,6 +310,38 @@ starts at depth 2, or at the target of a jump:
 5. Otherwise the longest match is in `best`: the same intersection, and it
    always hits.
 6. No `best`: `fallback[key]`, the match of depth 0 and 1, or no match.
+
+Three lookups in the example table show three of the ways a lookup ends.
+The table is small, so they start at the root, step 3 to 6.
+
+**10.1.7.9** ends at a fringe. The slot 1 of n#1 has the covered bit, so
+n#1 becomes `best`; slot 7 of n#2 has it too, so n#2 replaces it. But a
+fringe returns at once: the fringe 10.1.7.0/24 is the answer, v#3. No
+prefix is read, `cold` is not touched.
+
+![The lookup of 10.1.7.9 ends at a fringe](images/frozen-lookup-fringe.svg)
+
+**10.1.3.1** ends in the empty slot 3 of n#2. Its prefixes have no
+covered bit to tell about them, so they are read: 10.1.2.0/23 covers the
+octet 3 and is deeper than anything in `best`, the answer is v#2.
+
+![The lookup of 10.1.3.1 ends in an empty slot of n#2, whose prefixes match](images/frozen-lookup-end.svg)
+
+**10.5.6.10** passes the jump to n#3, its slot 5 in n#1 has the covered
+bit, so n#1 is `best`. In n#3 the slot 10 is empty and neither /26
+covers .10, the end node misses. Then the prefixes of `best` are read,
+and they always hit: 10.0.0.0/8, v#0. Here `Table.Lookup` makes the same
+two reads, it walks back from n#3 up to n#1, the first node that
+matches. The difference shows on longer paths: the nodes between the end
+node and `best` hold no match, `Table.Lookup` reads each of them on its
+way back, the frozen lookup none.
+
+![The lookup of 10.5.6.10 finds nothing in n#3 and takes the match of best, n#1](images/frozen-lookup-best.svg)
+
+With direct pointing the same lookup would read `dir[10.5]`, the jump s#0
+with the fallback v#0. The descent starts at n#3 and passes no covered
+slot, `best` stays empty, n#3 misses the same way, and the fallback v#0 is
+the answer.
 
 So `cold` is read for at most two nodes: the end node, which may miss,
 and `best`, which always hits. `best` is node index and octet packed into one `uint64`: the loop
@@ -295,6 +383,11 @@ structs, it takes no memory.
 4. The hot and cold part are assembled in local variables and stored at
    the end, by index, because the recursion may have reallocated the
    arrays.
+
+The arrays of the example show that order. Node n#1 reserves its run
+e#1 to e#3 before n#2 is frozen, so the run of n#2 comes behind it, e#4.
+The values follow the same walk: v#0 for the prefix of n#1, v#1 and v#2
+for the prefixes of n#2, v#3 for its fringe, then v#4 and v#5 for n#3.
 
 After the trie, `directPointing` builds `dir` and `fallback`, and all
 arrays are copied to their exact length: `append` leaves up to a quarter
