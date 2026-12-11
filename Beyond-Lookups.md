@@ -3,7 +3,8 @@
 > **In short:** the node structure of the previous chapters is not only
 > good for lookups. Prefix queries, comparing two tables and aggregating
 > prefixes all work on whole bitsets at a time, with the precomputed tables
-> of the packages `lpm` and `allot`. There is a price: the bits yield the
+> of the packages `lpm` and `allot`; only union and difference don't need
+> them. There is a price: the bits yield the
 > prefixes of a node in index order, not in address order, so everything
 > that must come out sorted needs extra work.
 
@@ -203,28 +204,14 @@ computes the whole table anew in three passes over a binary trie; for a
 forwarding table with few next hops the simple rules already remove most
 prefixes.
 
-## Union
+## Union and difference: no help from the bitsets
 
-An honest exception: `Union` inserts the prefixes of the other table one by
-one. It could merge two tries node by node with bitset operations, but it
-is rarely used and not performance critical, so it stays simple.
-
-## Difference
-
-`Difference` and `DifferencePersist` remove the addresses of another
-table, in place and persistent, as `Union` and `UnionPersist`: a routing
-table minus bogons, an access list minus denied networks. For every address
-outside the other table, `Lookup` gives the same value as before, for every
-address in it nothing; the values of the other table don't matter.
-
-Like `Union` it works prefix by prefix of the other table. For each of its
-prefixes `q`:
-
-- every prefix of the table inside `q`, `q` itself included, is deleted;
-- every prefix `C` of the table that covers `q` is replaced by the siblings
-  along the path from `C` down to `q`: at every length the half that
-  doesn't lead to `q`. Together they cover `C` without `q`, each is the
-  largest prefix inside `C` beside `q`, so this is the smallest set:
+Two operations get nothing from the node structure, and that is fine:
+both work prefix by prefix of the other table, with the public methods.
+`Union` inserts its prefixes one by one. `Difference` deletes, for each
+prefix `q` of the other table, what lies inside `q`, and replaces every
+prefix covering `q` by the siblings along the path down to `q`, the
+largest prefixes beside it:
 
 ```
 10.0.0.0/8 minus 10.1.0.0/16 =
@@ -232,29 +219,12 @@ prefixes `q`:
   10.16.0.0/12, 10.32.0.0/11, 10.64.0.0/10, 10.128.0.0/9
 ```
 
-After each `q` the table is correct again, and the next one works on that
-state, so the order doesn't matter. A path is at most the address length
-long: one /32 removed from `0.0.0.0/0` leaves 32 prefixes, one /128 from
-`::/0` leaves 128.
-
-Each sibling gets the value of the longest prefix of the table that covers
-it, not simply the value of the prefix that was split. With `10.0.0.0/8` →
-A and `10.1.0.0/16` → B, minus `10.1.2.0/24`, both are covers; the /8 only
-fills the steps down to the /16, the /16 fills the steps below, so the new
-`10.1.3.0/24` gets B, as every address in it had B before. A sibling the
-table holds itself keeps its value.
-
-So the cost grows with the other table, not with the table: the full
-Tier-1 IPv4 table minus about a thousand overlapping prefixes takes
-3.7 ms. A first version went over all prefixes of the table and halved the
-touched ones; it needed 60 ms for the same and is now the reference of
-the test, both must give the same prefixes with the same values.
-
-`DifferencePersist` runs as one transaction: the untouched nodes stay
-shared with the original table, and if nothing overlaps, the original
-comes back without a copy. `Difference` changes the table in place; as for
-`Union`, the other table must not share nodes with it. The result is not
-aggregated, see `AggregatePersist`.
+So their cost grows with the other table, not with the table itself: the
+full Tier-1 IPv4 table minus about a thousand prefixes takes 3.7 ms. Both
+could merge two tries node by node, but they are rarely used and not
+performance critical, so they stay simple. How to use them, and what
+`Difference` promises for the values, is in
+[14. Using BART](Using-BART#combining-tables).
 
 ## The price: sorted output
 
@@ -294,7 +264,7 @@ differs from the structure of the trie. So the sorted functions cost more:
 | Overlaps | node pairs at the same position, descend only where both have a slot |
 | Equal | compare bitsets first, then items pairwise; shared nodes are equal at once |
 | AggregatePersist | `Lite`: covered prefixes and sibling pairs per node in bitset operations; `Table`: the same, with a value comparison per pair and prefix |
-| Union | nothing, it inserts one by one |
+| Union, UnionPersist | nothing, it inserts one by one |
 | Difference, DifferencePersist | prefix by prefix of the other table: `Subnets` and `Supernets` of each, siblings along the path |
 | AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.5 times the cost of `All` |
 

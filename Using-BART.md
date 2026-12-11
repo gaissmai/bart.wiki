@@ -144,10 +144,65 @@ Addresses with an IPv6 zone are looked up without it. IPv4-mapped IPv6
 addresses like `::ffff:192.0.2.1` are IPv6 for the table and don't match
 IPv4 prefixes; call `Unmap` first if they should.
 
+## Combining tables
+
+Two tables are combined in place or persistently, as all updates:
+
+| you need | in place | persistent |
+|---|---|---|
+| all prefixes of both | `Union` | `UnionPersist` |
+| a table without the addresses of another | `Difference` | `DifferencePersist` |
+
+`Union` inserts the prefixes of the other table; for a prefix in both, the
+value of the other table wins.
+
+`Difference` removes addresses, not stored prefixes: afterwards, for every
+address outside the other table, `Lookup` gives the same value as before,
+for every address in it nothing. The values of the other table don't
+matter, only its prefixes. To remove the addresses, prefixes are split:
+
+- a prefix that the other table doesn't touch stays as it is;
+- a prefix that it covers completely is removed;
+- a prefix that covers some of its prefixes is replaced by the largest
+  prefixes around them, `10.0.0.0/8` minus `10.1.0.0/16` gives 8 prefixes
+  from `10.0.0.0/16` to `10.128.0.0/9`.
+
+Each new prefix gets the value its addresses had before, the value of the
+longest prefix covering it: with `10.0.0.0/8` → A and `10.1.0.0/16` → B,
+minus `10.1.2.0/24`, the new `10.1.3.0/24` gets B, not A. The result can
+have more prefixes than the table: one /32 removed from `0.0.0.0/0` leaves
+32. It is not aggregated; call `AggregatePersist` afterwards for the
+smallest table with the same lookups.
+
+The cost grows with the other table, not with the table: removing a list
+of bogons from a full routing table takes a few milliseconds. As for every
+update in place, the other table must not share nodes with the table that
+is changed; the persistent variants have no such restriction, and they
+return the table itself if nothing changes.
+
+Typical uses are a routing table without bogons, and an access list of
+allowed networks without the denied ones. For a forwarding table, with the
+`rib` and `fib` of the next section:
+
+```go
+// bogons has the same type as rib, its values don't matter
+bogons := new(bart.Table[*Route])
+for _, s := range []string{"0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8",
+	"169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/3"} {
+	bogons.Insert(netip.MustParsePrefix(s), nil)
+}
+
+fib := rib.DifferencePersist(bogons).AggregatePersist().Freeze()
+```
+
+`rib` stays as it is, `fib` has no route into a bogon, the fewest prefixes
+with the same lookups, and the faster frozen layout. For an access list
+the same works with `Lite`, without values.
+
 ## Updating a table that is read
 
 As long as nobody reads while the table changes, the in-place methods
-`Insert`, `Delete`, `Modify` and `Union` are all you need. With concurrent
+`Insert`, `Delete`, `Modify`, `Union` and `Difference` are all you need. With concurrent
 readers, the question is how they should see the changes:
 
 ![Choosing the kind of update](images/update-modes.svg)
