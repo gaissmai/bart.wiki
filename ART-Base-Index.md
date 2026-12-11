@@ -91,7 +91,8 @@ depth in the heap, which is the prefix length. In BART this is
 The example from above: `10.1.2.0/23` is `2/7 = 0000001₂/7` in the node
 at depth 2, so its index is `1<<7 | 2>>1` = 128 + 1 =
 **129 = 10000001₂**: the 1 of the root at bit 7, depth 7, then the 7
-prefix bits.
+prefix bits. As a way through the heap: `1` the root, `000000` six times
+left, `1` once right.
 
 ### What the numbering gives for free
 
