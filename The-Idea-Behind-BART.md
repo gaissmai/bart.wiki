@@ -67,11 +67,15 @@ On the left, ART:
 
 - The node is an array of 2³⁺¹ − 1 = 15 entries, with stride 8 it has
   2⁹ − 1 = 511.
-- A is copied into the entries below it, 7, 14 and 15; B into 12 and 13.
+- A is copied into the entries below it that have no longer prefix of
+  their own, 7, 14 and 15; B into 12 and 13.
 - The lookup of octet 5 reads entry 13 and finds B: one array access.
 
-Fast, but the node is always the full array, and inserting or deleting a
-short prefix rewrites everything below it.
+Fast, but the node is always the full array, and the copies make updates
+expensive: inserting B overwrites three copies of A, deleting B must put
+them back. Every insert or delete of a short prefix rewrites the range
+below it, [chapter 3](ART-Base-Index#one-place-per-prefix) shows it step
+by step.
 
 ## The idea: the tree as a set
 

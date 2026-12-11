@@ -111,6 +111,30 @@ With the base index every prefix of a node has exactly one place: a number
 from 1 to 255. There is no prefix expansion: `10.1.2.0/23` is stored once,
 as index 129, not in two slots. A /17 is one index, not 128 slots.
 
+Classic ART keeps the base index but gives up the one place: it allots
+every prefix, copies its value into every entry below it that has no
+longer prefix of its own, so that a lookup reads one entry. The price is
+paid by the updates. In the example of
+[The Idea Behind BART](The-Idea-Behind-BART#what-art-does), with
+stride 3, A at index 3 and B at index 6:
+
+1. Insert A: A goes into its own entry and all six below it, 6, 7, 12,
+   13, 14 and 15.
+2. Insert B: B overwrites three of them, 6, 12 and 13.
+3. Delete B: the delete must find the next shorter prefix that covers B,
+   here A, and write it back into 6, 12 and 13.
+
+The shorter the prefix, the larger the range: with stride 8, a /1 has 254
+entries below it, a /0 all 510.
+
+With one place per prefix, BART touches no other prefix. An insert sets
+one bit and inserts the value into the slice of values, a delete clears
+the bit and removes the value; the values behind it shift by one place
+([chapter 5](Popcount-Compression#inserting-and-deleting)). That costs
+time proportional to the number of prefixes stored in the node, not to
+the range below the prefix, and a delete needs no search for the next
+shorter prefix.
+
 A node therefore has two parts:
 
 - the **prefix table**: which of the 255 possible prefixes are stored, and
