@@ -72,18 +72,26 @@ idx = 1<<len | octet>>(8-len)
 
 ![The base index of 160/3 is 13](images/base-index.svg)
 
-Why that is the heap index: the leading 1, from `1<<len`, is the root,
-index 1, and every prefix bit after it is one step down, `i → 2i + bit`,
-as in the walk 1 → 3 → 6 → 13 above. **The position of the leading 1 is
-the depth in the heap**, and the depth is the prefix length; the bits
-after it are the way from the root, 0 left, 1 right. In BART this is `art.PfxToIdx`, and
-`art.IdxToPfx` is the inverse: the depth is the position of the highest
-set bit, the bits below it are the way.
+Why the formula gives the heap index: the walk starts at the root, index
+1, and every prefix bit is one step down, `i → 2i + bit`, that is, shift
+left by one and append the bit. For `101₂`:
+
+```text
+1  →  11₂ = 3  →  110₂ = 6  →  1101₂ = 13
+```
+
+The 1 of the root moves up one place per step. After `len` steps it
+stands at bit `len`, with the `len` prefix bits below it: exactly
+`1<<len | octet>>(8-len)`. So **the position of the highest set bit is
+the depth in the heap**, which is the prefix length, and the bits below it
+are the way down, 0 left, 1 right. In BART this is `art.PfxToIdx`, and
+`art.IdxToPfx` is the inverse: the length is the position of the highest
+set bit, the prefix bits are the bits below it.
 
 The example from above: `10.1.2.0/23` is `2/7 = 0000001₂/7` in the node
 at depth 2, so its index is `1<<7 | 2>>1` = 128 + 1 =
-**129 = 10000001₂**: the leading 1 at bit 7, depth 7, then the 7 prefix
-bits.
+**129 = 10000001₂**: the 1 of the root at bit 7, depth 7, then the 7
+prefix bits.
 
 ### What the numbering gives for free
 
