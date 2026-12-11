@@ -65,6 +65,7 @@ pointer: never copy a `Table` or a `Lite` by value.
 | only yes or no: ACLs, block lists, sets of networks | `Lite` |
 | fast lookups in a large table that rarely changes | `Table.Freeze`, `Lite.Freeze` |
 | fewer prefixes with the same lookups, the smallest set for a `Lite` | `AggregatePersist` |
+| a table without the addresses of another, e.g. minus bogons | `DifferencePersist` |
 
 `Lite` is a thin wrapper around `Table[struct{}]`. It has the same trie and
 the same speed, with an API without values.

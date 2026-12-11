@@ -209,6 +209,42 @@ An honest exception: `Union` inserts the prefixes of the other table one by
 one. It could merge two tries node by node with bitset operations, but it
 is rarely used and not performance critical, so it stays simple.
 
+## Difference
+
+`DifferencePersist` removes the addresses of another table: a routing
+table minus bogons, an access list minus denied networks. For every address
+outside the other table, `Lookup` gives the same value as before, for every
+address in it nothing; the values of the other table don't matter.
+
+A prefix the other table doesn't touch stays as it is, one that it covers
+completely is removed. A prefix that covers prefixes of the other table is
+split by halving: each half that the other table doesn't touch is kept,
+each half that it covers is dropped, the rest is halved again. That yields
+the largest prefixes around the removed ones, the smallest set:
+
+```
+10.0.0.0/8 minus 10.1.0.0/16 =
+  10.0.0.0/16, 10.2.0.0/15, 10.4.0.0/14, 10.8.0.0/13,
+  10.16.0.0/12, 10.32.0.0/11, 10.64.0.0/10, 10.128.0.0/9
+```
+
+The halving stops where the other table has nothing below, so it goes at
+most the address length deep per removed prefix. One /32 removed from
+`0.0.0.0/0` leaves 32 prefixes, one /128 from `::/0` leaves 128.
+
+Each new part gets the value of the longest prefix of the table that
+covers it, not simply the value of the prefix that was split. With
+`10.0.0.0/8` → A and `10.1.0.0/16` → B, minus `10.1.2.0/24`, both prefixes
+are split and both yield `10.1.3.0/24`; it gets B, as every address in it
+had B before.
+
+Like `Union` it works on the public methods, `OverlapsPrefix` decides
+whether a part is touched, `LookupPrefix` whether it is covered, and it runs
+as one transaction: the untouched nodes stay shared with the original
+table. If nothing overlaps, the original table comes back without a copy.
+The result is not aggregated; for the smallest table, aggregate the
+original first, that is faster than aggregating the result.
+
 ## The price: sorted output
 
 The bits of a prefix table yield the indices in ascending order, and the
@@ -248,6 +284,7 @@ differs from the structure of the trie. So the sorted functions cost more:
 | Equal | compare bitsets first, then items pairwise; shared nodes are equal at once |
 | AggregatePersist | `Lite`: covered prefixes and sibling pairs per node in bitset operations; `Table`: the same, with a value comparison per pair and prefix |
 | Union | nothing, it inserts one by one |
+| DifferencePersist | nothing beyond `OverlapsPrefix` and `LookupPrefix`, it halves the touched prefixes |
 | AllSorted, sorted Subnets, Fprint | the price: rank table and merging, about 1.5 times the cost of `All` |
 
 ---
