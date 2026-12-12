@@ -5,7 +5,8 @@
 > less memory. It is the same trie, compiled into a few flat arrays
 > without pointers; the first two octets of an address are resolved by
 > one array access, *direct pointing*, and a bit in each slot tells
-> whether the node holds a match, so a lookup never backtracks. Freezing
+> whether the node holds a match, so a lookup reads the prefixes of at
+> most two nodes. Freezing
 > is optional: a `Table` or `Lite` does everything on its own, a frozen
 > copy pays off only for large tables that are read far more often than
 > they change. This chapter explains how a frozen table is built, as a
@@ -35,11 +36,12 @@ The second prototype removed level changes: an array over the first 16
 bits of the address, built once, resolves the root and the node at depth
 1 with one access. That made the IPv4 lookup about 30% faster.
 
-The third step removed reads of nodes that hold no match. When the
-descent of `Table.Lookup` ends, it walks back up the nodes it passed and
-reads the prefixes of each one, until one of them matches
-([chapter 8](A-Lookup-Step-by-Step)). For an address without a match it
-reads them all, for nothing. A frozen table knows on the way down which
+The third step removed reads of nodes that hold no match. To learn which
+nodes on the path hold a match, `Table.Lookup` has to read their
+prefixes: back then on the way back up, until one of them matched, today
+on the way down, one AND for every node with prefixes
+([chapter 8](A-Lookup-Step-by-Step)). For an address without a match all
+these reads are for nothing. A frozen table knows on the way down which
 nodes hold a match: one bit in each slot, computed once by `Freeze`, see
 [the covered bit](#the-covered-bit). That made a lookup without a match
 another 20% faster, a lookup in IPv6 host routes 42%.
@@ -286,9 +288,9 @@ does not spread the lookups like for IPv4.
 
 `Frozen.Lookup` descends like `Table.Lookup`
 ([chapter 8](A-Lookup-Step-by-Step)) and returns at a fringe or a
-matching leaf. But it keeps no stack of the nodes it passed and does not
-backtrack through them. It keeps only one node, `best`: the deepest node
-passed whose slot entry has the covered bit. With direct pointing it
+matching leaf. Like `Table.Lookup` it keeps one node, `best`, but it
+doesn't read the prefixes to find it: `best` is the deepest node passed
+whose slot entry has the covered bit. With direct pointing it
 starts at depth 2, or at the target of a jump:
 
 1. `key` from the first two octets, `e = dir[key]`.
@@ -330,11 +332,12 @@ octet 3 and is deeper than anything in `best`, the answer is v#2.
 **10.5.6.10** passes the jump to n#3, its slot 5 in n#1 has the covered
 bit, so n#1 is `best`. In n#3 the slot 10 is empty and neither /26
 covers .10, the end node misses. Then the prefixes of `best` are read,
-and they always hit: 10.0.0.0/8, v#0. Here `Table.Lookup` makes the same
-two reads, it walks back from n#3 up to n#1, the first node that
-matches. The difference shows on longer paths: the nodes between the end
-node and `best` hold no match, `Table.Lookup` reads each of them on its
-way back, the frozen lookup none.
+and they always hit: 10.0.0.0/8, v#0. `Table.Lookup` finds the same
+`best`, but with three reads of prefixes: n#1 and n#3 on the way down, to
+learn whether they cover the octet, and n#1 again at the end. On longer
+paths the difference grows: `Table.Lookup` reads the prefixes of every
+node on the way that has any, the frozen lookup only those of the end
+node and of `best`.
 
 ![The lookup of 10.5.6.10 finds nothing in n#3 and takes the match of best, n#1](images/frozen-lookup-best.svg)
 

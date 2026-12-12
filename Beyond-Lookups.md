@@ -259,7 +259,7 @@ differs from the structure of the trie. So the sorted functions cost more:
 | operation | what the node structure gives |
 |---|---|
 | Insert, Delete | no rebalancing, one path, a bit and a shifted item per node |
-| Lookup, Contains | an AND and a leading-zero count per node |
+| Lookup, Contains | an AND per node with prefixes; Lookup one leading-zero count at the end |
 | LookupPrefix, Supernets | the same with the ART index of the prefix |
 | Subnets, OverlapsPrefix | subtree and covered slots in one AND each |
 | Overlaps | node pairs at the same position, descend only where both have a slot |

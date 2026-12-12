@@ -98,10 +98,12 @@ return ret[:]
 Compiled on its own, the array has to outlive the function, so the compiler
 moves it to the heap: `-gcflags=-m` reports `moved to heap: ret`.
 **Inlined into the lookup, the array lives on the lookup's stack** and
-nothing is allocated. The same holds for the stack of nodes in `Lookup`
-(see [8. A Lookup, Step by Step](A-Lookup-Step-by-Step)), a fixed array of
-16 pointers. With the inlining in place, a lookup allocates nothing, and
-the benchmarks check that with `-benchmem`.
+nothing is allocated. The same holds for the stack of nodes in
+`LookupPrefixLPM` and `Supernets`, a fixed array of 16 pointers; `Lookup`
+needs none, it keeps only the deepest matching node (see
+[8. A Lookup, Step by Step](A-Lookup-Step-by-Step)). With the inlining in
+place, a lookup allocates nothing, and the benchmarks check that with
+`-benchmem`.
 
 ## Generics are compiled where they are instantiated
 
@@ -187,9 +189,10 @@ Generic functions appear once per shape, the test merges them. Two rules:
    `art`, `lpm` and `allot`. A short allow list names the exceptions with
    a reason: `InsertAt`, `DeleteAt` and `DeleteMany` of the sparse array
    shift the items, they are on the write path and too large to inline.
-2. **`Table.Contains` and `Table.Lookup` call nothing** but the runtime
-   (panics, stack growth), `math/bits` (the `POPCNT` fallback, see below)
-   and `netip.Prefix.Contains`. The whole trie walk is one function.
+2. **`Contains` and `Lookup` of `Table` and `Frozen` call nothing** but
+   the runtime (panics, stack growth), `math/bits` (the `POPCNT`
+   fallback, see below) and, for the leaf check of `Table`,
+   `netip.Prefix.Contains`. The whole trie walk is one function.
 
 Two details make the test cheap. It does not pass `-o`: without it, `go
 build` replays the compiler output from the build cache, so a second run
@@ -252,6 +255,16 @@ miss lookup got about 25 % slower. Now the IP version comes from
 edge converts the address on each jump instead of caching it in a variable:
 jumps are rare, a cache would cost a register on every level.
 
+The address itself is such a variable. A `netip.Addr` is three words; as
+long as a leaf is checked with `netip.Prefix.Contains(ip)`, it is live
+over the whole walk, next to a real call in the loop. The frozen table
+checks a leaf on the octets instead, like a jump, and `ip` is dead after
+`AsSlice`: its stack frames shrank by more than a third, its lookups got
+6% faster
+([11. Frozen Tables](Frozen-Tables)). In `Table` the same change was
+neutral, there the type switch on the slot and the pointer chasing
+dominate.
+
 **Bounds checks.** Go checks every index against the length of the slice or
 array, unless the compiler can prove that the index fits. This *bounds
 check elimination* (BCE) works best with fixed-size arrays and indices of
@@ -264,10 +277,11 @@ a known range:
   `[4]uint8`, are read with that same word index, without checks. Only the
   index into the items slice is checked, its length is known only at run
   time.
-- In `Lookup`, `d &= 15` before `stack[d] = n` proves that `d` fits into the
-  stack of 16 nodes, and the check disappears. For `octets[d]` it stays:
-  the slice has 4 or 16 bytes, the compiler cannot know which. That check
-  is a compare of two registers and is always predicted correctly.
+- In `LookupPrefixLPM`, `d &= 15` before `stack[d] = n` proves that `d`
+  fits into the stack of 16 nodes, and the check disappears. For
+  `octets[d]` in `Lookup` and `Contains` it stays: the slice has 4 or 16
+  bytes, the compiler cannot know which. That check is a compare of two
+  registers and is always predicted correctly.
 
 `-gcflags=-d=ssa/check_bce` lists all checks that remain.
 
