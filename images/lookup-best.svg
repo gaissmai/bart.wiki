@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 338" width="760" height="338" role="img" aria-label="The two phases of a lookup">
-<title>The two phases of a lookup</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-label="Lookup walks down once and keeps best">
+<title>Lookup walks down once and keeps best</title>
 <style>
   .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
   .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
@@ -7,9 +7,13 @@
   .tm { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
   .tmh { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1a7f37; }
   .tmd { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .tma { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0969da; }
+  .tmw { font: bold 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #9a6700; }
+  .dump { white-space: pre; }
   .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
   .lnd { stroke: #8c959f; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
   .ac { stroke: #0969da; stroke-width: 2.5; fill: none; }
+  .acd { stroke: #0969da; stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
   .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
   .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
   .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
@@ -24,9 +28,12 @@
     .ts, .tmd { fill: #9198a1; }
     .tmh, .th { fill: #3fb950; }
     .tac { fill: #4493f8; }
+    .tma { fill: #4493f8; }
+    .tmw { fill: #d29922; }
     .ln { stroke: #9198a1; }
     .lnd { stroke: #6e7681; }
     .ac { stroke: #4493f8; }
+    .acd { stroke: #4493f8; }
     .bx { fill: #151b23; stroke: #6e7681; }
     .bxa { fill: #0d2a4a; stroke: #4493f8; }
     .bxh { fill: #12361f; stroke: #3fb950; }
@@ -44,34 +51,29 @@
     <path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/>
   </marker>
 </defs>
-<text x="20" y="24" class="t" text-anchor="start">Lookup(10.5.6.200): phase 1 descends and pushes every node on the stack, phase 2 walks back up.</text>
-<text x="40" y="58" class="ts" text-anchor="start">the stack, indexed by depth</text>
-<text x="40" y="98" class="tm" text-anchor="start">stack[0]</text>
-<rect x="120" y="70" width="250" height="46" rx="4" class="bx"/>
+<text x="20" y="24" class="t" text-anchor="start">Lookup(10.5.6.200): one walk down, best is the deepest node with a covering prefix.</text>
+<text x="120" y="58" class="ts" text-anchor="start">the nodes passed</text>
+<text x="450" y="58" class="ts" text-anchor="start">best after this node</text>
+<text x="40" y="98" class="tm" text-anchor="start">depth 0</text>
+<rect x="120" y="70" width="280" height="46" rx="4" class="bx"/>
 <text x="130" y="90" class="t" text-anchor="start">root</text>
 <text x="130" y="108" class="ts" text-anchor="start">no prefixes</text>
-<text x="40" y="152" class="tm" text-anchor="start">stack[1]</text>
-<rect x="120" y="124" width="250" height="46" rx="4" class="bxh"/>
+<text x="450" y="98" class="ts" text-anchor="start">best: none</text>
+<text x="40" y="152" class="tm" text-anchor="start">depth 1</text>
+<rect x="120" y="124" width="280" height="46" rx="4" class="bxh"/>
 <text x="130" y="144" class="tb" text-anchor="start">node 10.0.0.0/8</text>
-<text x="130" y="162" class="th" text-anchor="start">octet 5: hit, 1 = 10.0.0.0/8</text>
-<text x="40" y="206" class="tm" text-anchor="start">stack[2]</text>
-<rect x="120" y="178" width="250" height="46" rx="4" class="bx"/>
-<text x="130" y="198" class="t" text-anchor="start">nil, skipped by the jump</text>
-<text x="40" y="260" class="tm" text-anchor="start">stack[3]</text>
-<rect x="120" y="232" width="250" height="46" rx="4" class="bx"/>
+<text x="130" y="162" class="th" text-anchor="start">octet 5: covered by 1 = 10.0.0.0/8</text>
+<text x="450" y="152" class="tb" text-anchor="start">best = this node, octet 5</text>
+<text x="40" y="206" class="tm" text-anchor="start">depth 2</text>
+<rect x="120" y="178" width="280" height="46" rx="4" class="acd" style="stroke:#8c959f"/>
+<text x="130" y="206" class="tmd" text-anchor="start">skipped by the jump 10.5.6</text>
+<text x="450" y="206" class="ts" text-anchor="start">unchanged</text>
+<text x="40" y="260" class="tm" text-anchor="start">depth 3</text>
+<rect x="120" y="232" width="280" height="46" rx="4" class="bx"/>
 <text x="130" y="252" class="t" text-anchor="start">node 10.5.6.0/24</text>
 <text x="130" y="270" class="ts" text-anchor="start">octet 200: no prefix covers it</text>
-<line x1="400" y1="80" x2="400" y2="268" class="ac" marker-end="url(#arr)"/>
-<text x="410" y="96" class="tac" text-anchor="start">phase 1: down</text>
-<text x="410" y="116" class="ts" text-anchor="start">root → slot 10 → node</text>
-<text x="410" y="134" class="ts" text-anchor="start">slot 5: skip, 10.5.6 matches</text>
-<text x="410" y="152" class="ts" text-anchor="start">jump to depth 3</text>
-<text x="410" y="170" class="ts" text-anchor="start">slot 200: empty, stop</text>
-<line x1="630" y1="268" x2="630" y2="80" class="ac" marker-end="url(#arr)"/>
-<text x="620" y="192" class="tac" text-anchor="end">phase 2: up</text>
-<text x="620" y="212" class="ts" text-anchor="end">depth 3: no hit</text>
-<text x="620" y="230" class="ts" text-anchor="end">depth 2: nil, skip</text>
-<text x="620" y="248" class="th" text-anchor="end">depth 1: hit, done</text>
-<text x="20" y="302" class="t" text-anchor="start">Each check is one AND with lpm.LookupTbl: the deepest node with a covering prefix has the longest match.</text>
-<text x="20" y="324" class="th" text-anchor="start">Result: 10.0.0.0/8 → core.</text>
+<text x="450" y="260" class="ts" text-anchor="start">unchanged, slot 200 empty: end</text>
+<line x1="424" y1="76" x2="424" y2="272" class="ac" marker-end="url(#arr)"/>
+<text x="20" y="304" class="t" text-anchor="start">On the way down each node with prefixes costs one AND with lpm.LookupTbl, is anything covered?</text>
+<text x="20" y="326" class="th" text-anchor="start">At the end one AndTop on best gives the longest of its prefixes: index 1 = 10.0.0.0/8 → core.</text>
 </svg>

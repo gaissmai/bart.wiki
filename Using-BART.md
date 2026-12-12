@@ -137,7 +137,7 @@ supernets, overlaps, stays with the table it was frozen from.
 
 `Contains` is faster than `Lookup`: any covering prefix will do, the first
 one found ends the search, see
-[8. A Lookup, Step by Step](A-Lookup-Step-by-Step#contains-one-phase). If
+[8. A Lookup, Step by Step](A-Lookup-Step-by-Step#contains-the-first-match-will-do). If
 the value is not needed, use `Contains`. That holds for frozen copies too.
 
 Addresses with an IPv6 zone are looked up without it. IPv4-mapped IPv6
