@@ -363,6 +363,25 @@ about four times as long.
 Build with `GOAMD64=v3` or higher on amd64: the rank computation then uses
 the `POPCNT` instruction directly.
 
+### In packets per second
+
+Turned around, a time per lookup is a rate: 10⁹ divided by the
+nanoseconds. On one core of the EPYC that gives, roughly, for `Lookup` on
+`Table` and `Frozen`:
+
+| lookups per second, one core | IPv4 | IPv6 |
+|---|---:|---:|
+| warm, `Table` / `Frozen` | 80–130 / 120–130 million | 45–60 / 55–85 million |
+| random addresses over the whole table, `Table` / `Frozen` | about 23 / 42 million | not measured |
+
+For comparison, 10 Gbit/s Ethernet with the smallest packets is 14.9
+million packets per second. These numbers are for the lookup alone, in a
+benchmark loop: a real data path also receives, parses and forwards each
+packet, and that usually costs more than the lookup. Real traffic, with
+many packets to the same few destinations, lies somewhere between the
+warm and the random case. Read-only lookups on a frozen table need no
+lock, so more cores should add up, but I have not measured that.
+
 ## Where to go from here
 
 - The API documentation on [pkg.go.dev](https://pkg.go.dev/github.com/gaissmai/bart)
