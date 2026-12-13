@@ -153,6 +153,14 @@ time proportional to the number of prefixes stored in the node, not to
 the range below the prefix, and a delete needs no search for the next
 shorter prefix.
 
+BART allots only one thing, and only one bit of it: each node keeps a
+bitset of the octets its prefixes cover, so that a lookup can ask with one
+bit whether the node holds a match ([chapter 5](Popcount-Compression#the-node)).
+An insert ORs the precomputed octets of its prefix into it, a delete
+computes it again from the remaining prefixes, one OR each. No value is
+copied and no next shorter prefix is searched: which prefix is the longest
+match, and its value, stays in the one place of each prefix.
+
 A node therefore has two parts:
 
 - the **prefix table**: which of the 255 possible prefixes are stored, and

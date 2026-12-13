@@ -34,6 +34,12 @@ leaf's prefix: if the prefix contains the address, the leaf is the match.
 Either way the lookup ends there, because there is nothing else below a
 leaf.
 
+A leaf stores its prefix as the address bits and the length, not as a
+`netip.Prefix`: the lookup compares the leading bits with the octets of
+the address it already holds, the way a jump of
+[chapter 7](Path-Compression) does. That needs no function call and no
+pointer in the leaf.
+
 ## Fringes
 
 A special case is very common: a prefix that ends exactly with the octet of
@@ -80,8 +86,8 @@ small type or a pointer to a larger route structure, 8 bytes.
 | content | object behind the slot | with an 8-byte `T` |
 |---|---|---|
 | fringe | the value `T` only | 8 bytes |
-| leaf | the prefix (32 bytes) and the value `T` | 40 bytes |
-| node | the node and its items | 128 bytes plus items |
+| leaf | the prefix as address, length and IP version (18 bytes) and the value `T` | 32 bytes, with padding |
+| node | the node and its items | 160 bytes plus items |
 
 For `bart.Lite`, `T` is the empty struct `struct{}` of size zero. A fringe
 is then a pointer to an object of size zero, and Go doesn't allocate
@@ -103,9 +109,9 @@ How many prefixes end up where in the Tier-1 tables:
 
 **Six of ten prefixes are fringes**, most of them the `/24` routes of the
 IPv4 table: no node of their own, no stored prefix, just a value in a slot.
-Compared to a leaf, every fringe saves the 32 bytes of its prefix and the
+Compared to a leaf, every fringe saves the 24 bytes of its prefix and the
 comparison in the lookup: for the 695,861 fringes of the IPv4 table that is
-more than 22 MB.
+more than 16 MB.
 
 ## When a slot needs a node
 

@@ -40,7 +40,7 @@ level deeper. It stores two things:
 Plain edges, a slot that points to a node at the next depth, don't need
 any of that: the base of a node follows from the path from the root. Only
 jumps pay for depth and base, a small object of 32 bytes. The node itself
-stays the same 128-byte node.
+stays the same 160-byte node.
 
 Base and depth are **absolute**: they don't depend on where the skip
 hangs. The same skip object is valid in every slot along its path. That

@@ -99,8 +99,8 @@ Compiled on its own, the array has to outlive the function, so the compiler
 moves it to the heap: `-gcflags=-m` reports `moved to heap: ret`.
 **Inlined into the lookup, the array lives on the lookup's stack** and
 nothing is allocated. The same holds for the stack of nodes in
-`LookupPrefixLPM` and `Supernets`, a fixed array of 16 pointers; `Lookup`
-needs none, it keeps only the deepest matching node (see
+`Supernets`, a fixed array of 16 pointers; `Lookup` and `LookupPrefix`
+need none, they keep only the deepest matching node (see
 [8. A Lookup, Step by Step](A-Lookup-Step-by-Step)). With the inlining in
 place, a lookup allocates nothing, and the benchmarks check that with
 `-benchmem`.
@@ -114,13 +114,13 @@ that instantiates it**. If your program uses `bart.Table[int]`, the walk of
 `Table[int].Contains` is compiled in your package, with the inline
 decisions made there.
 
-That has a surprising consequence. `Table.Contains` calls
-`n.Prefixes.Overlaps(…)`. `Prefixes` is a sparse array, `Overlaps` a method
-of the `BitSet256` embedded in it, from package `internal/bitset`. Package
-`bart` does not import `bitset` itself, only through `nodes` and `lpm`.
-Compiled like that, **`Overlaps` is not inlined**, neither in `bart` nor in
-your package, even though its cost is only 42. The same happens to
-`AndTop` in `Lookup` and to several bitset methods in `internal/nodes`.
+That has a surprising consequence. `Table.Lookup` calls
+`n.Prefixes.AndTop(…)`. `Prefixes` holds a sparse array, `AndTop` is a
+method of the `BitSet256` embedded in it, from package `internal/bitset`.
+Package `bart` does not import `bitset` itself, only through `nodes` and
+`lpm`. Compiled like that, **`AndTop` is not inlined**, neither in `bart`
+nor in your package. The same happened to `Overlaps` (cost 42) and to
+several bitset methods in `internal/nodes`.
 
 The fix is one blank import in `doc.go`:
 
@@ -190,9 +190,9 @@ Generic functions appear once per shape, the test merges them. Two rules:
    a reason: `InsertAt`, `DeleteAt` and `DeleteMany` of the sparse array
    shift the items, they are on the write path and too large to inline.
 2. **`Contains` and `Lookup` of `Table` and `Frozen` call nothing** but
-   the runtime (panics, stack growth), `math/bits` (the `POPCNT`
-   fallback, see below) and, for the leaf check of `Table`,
-   `netip.Prefix.Contains`. The whole trie walk is one function.
+   the runtime (panics, stack growth) and `math/bits` (the `POPCNT`
+   fallback, see below). The whole trie walk is one function, the leaf
+   check included.
 
 Two details make the test cheap. It does not pass `-o`: without it, `go
 build` replays the compiler output from the build cache, so a second run
@@ -257,13 +257,13 @@ jumps are rare, a cache would cost a register on every level.
 
 The address itself is such a variable. A `netip.Addr` is three words; as
 long as a leaf is checked with `netip.Prefix.Contains(ip)`, it is live
-over the whole walk, next to a real call in the loop. The frozen table
-checks a leaf on the octets instead, like a jump, and `ip` is dead after
-`AsSlice`: its stack frames shrank by more than a third, its lookups got
-6% faster
-([11. Frozen Tables](Frozen-Tables)). In `Table` the same change was
-neutral, there the type switch on the slot and the pointer chasing
-dominate.
+over the whole walk, next to a real call in the loop. A leaf stores its
+prefix as address bits and length instead and is checked on the octets,
+like a jump, so `ip` is dead after `AsSlice`. In the frozen table that
+shrank the stack frames by more than a third and made the lookups 6%
+faster ([11. Frozen Tables](Frozen-Tables)); in `Table` the frame of
+`Contains` went from 184 to 88 bytes, `Lookup` got up to 9% faster, and
+14% more throughput over the whole table.
 
 **Bounds checks.** Go checks every index against the length of the slice or
 array, unless the compiler can prove that the index fits. This *bounds
@@ -277,8 +277,9 @@ a known range:
   `[4]uint8`, are read with that same word index, without checks. Only the
   index into the items slice is checked, its length is known only at run
   time.
-- In `LookupPrefixLPM`, `d &= 15` before `stack[d] = n` proves that `d`
-  fits into the stack of 16 nodes, and the check disappears. For
+- In `Delete`, `f.sp&depthMask` before `f.path[...] = frame{...}` proves
+  that the index fits into the path of 16 frames that the delete keeps
+  for the cleanup on its way back, and the check disappears. For
   `octets[d]` in `Lookup` and `Contains` it stays: the slice has 4 or 16
   bytes, the compiler cannot know which. That check is a compare of two
   registers and is always predicted correctly.
@@ -463,14 +464,30 @@ about 25 ns over the whole table**, and 23 to 53 ns isolated.
 Every idea in BART was measured before it stayed. Some did not survive,
 and they are worth telling.
 
-**An inlined leaf check.** `netip.Prefix.Contains` is the only real call in
-the walk. It handles every case: IPv4 and IPv6, with and without zone,
-invalid prefixes. At a leaf, BART already knows the IP version and has
-removed the zone, so a short replacement for exactly that case seemed
-obvious. It was inlined as planned. Result: no gain, and IPv6 misses got
-2–5 % slower. The larger loop body cost more than the call it saved. The
-replacement was dropped, and a comment in `Table.Contains` says why, so
-nobody tries again.
+**An inlined leaf check, twice.** `netip.Prefix.Contains` was the only
+real call in the walk. It handles every case: IPv4 and IPv6, with and
+without zone, invalid prefixes. At a leaf, BART knows the IP version, so
+a short replacement for exactly that case seemed obvious. It was inlined
+as planned. Result: no gain, and IPv6 misses got 2–5 % slower: the
+replacement still worked on `ip`, which stayed live over the whole walk.
+A second replacement compared on the octets, but converted the stored
+`netip.Prefix` on every check: neutral again. What paid in the end was
+the third way, storing the leaf as address bits and length, see above.
+The measured replacement and the measured conversion were the wrong
+places; the stored format was the right one.
+
+**Lookup without a stack, the first attempt.** The old lookup pushed every
+node on a stack and walked back up. The first lookup without a stack
+asked every node on the way down with an AND against `lpm.LookupTbl`
+whether it covers the octet. In the caches it was 12% faster. In the
+cache sweep over the whole table it lost up to 37% throughput, with the
+same latency: the walk with the stack read only the slots on the way
+down, the new one read the prefix bitset of every node too, and fewer
+lookups fit into the out-of-order window of the CPU at once. Asking only
+the nodes the walk leaves halved the loss; a covered bit per node instead
+of the AND, on its own, did not help. Only both together beat the stack,
+warm and cold. A benchmark that stays in the caches would never have
+shown the problem.
 
 **A node with room for its skip edge.** The base of a skip edge needs 24
 bytes (see [7. Path Compression](Path-Compression)). Storing it in the node
@@ -479,11 +496,13 @@ to 152 bytes, beyond two cache lines. The expectation was a measurable
 cost on the lookup path. The measurement on the EPYC: identical lookup
 times. So the cache lines were *not* an argument for the separate `Skip`.
 The arguments that stay are memory and the common path, see chapter 7.
+(The node has since grown to 160 bytes anyway, for the covered octets of
+chapter 5.)
 
 **A variable for the IP version,** the `is4` story above. It looks harmless
 and cost 25 % on one machine.
 
-The lesson of all three: **intuition about the hot path is often wrong.**
+The lesson of all four: **intuition about the hot path is often wrong.**
 The compiler, the CPU and its caches decide. A benchmark with `benchstat`,
 and a look at the machine code, are the only arguments that count.
 

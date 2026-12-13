@@ -150,9 +150,12 @@ random order.
 three invariants:
 every node except the root has at least two entries, every skip edge is a
 real jump with its base on the path, every leaf is neither a fringe nor a
-prefix-table entry, every leaf sits on its own path. At the end it checks
-the bound that follows from the first invariant: **never more nodes than
-prefixes.**
+prefix-table entry, every leaf sits on its own path. It also checks the
+covered octets of every node against the union of its prefixes
+([chapter 5](Popcount-Compression#the-node)): insert and delete keep them
+up to date, and a single missed update would make a lookup miss a match.
+At the end it checks the bound that follows from the first invariant:
+**never more nodes than prefixes.**
 
 ## Versions must not change
 

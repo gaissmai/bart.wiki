@@ -5,7 +5,7 @@
 > of 256 bits that says which positions are occupied, and a packed slice
 > with only the occupied items. The position of an item in the slice is the
 > number of set bits below its index, its **rank**, computed with the CPU's
-> popcount instruction. A node needs 128 bytes plus its items, instead of
+> popcount instruction. A node needs 160 bytes plus its items, instead of
 > several kilobytes.
 
 ## Most of a node is empty
@@ -85,21 +85,31 @@ few dozen bytes is fast.
 
 ## The node
 
-A BART node is just two sparse arrays:
+A BART node is two sparse arrays, and the prefix table carries one more
+bitset:
 
 ```go
 type Node[T any] struct {
-	Prefixes sparse.Array256[T]   // the prefix table, indexed by ART index
+	Prefixes Prefixes[T]          // the prefix table, indexed by ART index
 	Children sparse.Array256[any] // the slots, indexed by octet
+}
+
+type Prefixes[T any] struct {
+	sparse.Array256[T]
+	covered bitset.BitSet256 // the octets a stored prefix covers
 }
 ```
 
 ![Memory layout of a BART node](images/node-layout.svg)
 
 Each sparse array is 64 bytes: 32 bytes for the bitset, 24 for the slice
-header, 4 for the rank cache, 4 bytes padding. **A node is 128 bytes, the
-size of two cache lines**, whatever its content. The items live in their
-own slices on the heap, and only as many as there are.
+header, 4 for the rank cache, 4 bytes padding. `covered` has one bit per
+octet of the stride, set if a prefix of this node covers that octet. It
+follows from the prefixes, insert and delete keep it up to date, and it
+lets a lookup ask with a single bit whether this node holds a match on
+its way ([chapter 8](A-Lookup-Step-by-Step)). **A node is 160 bytes**,
+whatever its content. The items live in their own slices on the heap, and
+only as many as there are.
 
 The size of the items is known:
 
@@ -114,9 +124,9 @@ The size of the items is known:
 ## What popcount compression gives
 
 An uncompressed ART node needs 4 KiB, however few entries it has. A
-popcount-compressed BART node needs 128 bytes plus 8 bytes per prefix and 16
+popcount-compressed BART node needs 160 bytes plus 8 bytes per prefix and 16
 bytes per occupied slot: with 3 prefixes and 2 slots that is
-128 + 3 × 8 + 2 × 16 = **184 bytes**, about a twentieth.
+160 + 3 × 8 + 2 × 16 = **216 bytes**, about a nineteenth.
 
 Real nodes are mostly far from full. The nodes of the Tier-1 tables,
 counted by their entries, prefixes plus occupied slots:
