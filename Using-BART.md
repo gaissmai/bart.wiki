@@ -97,10 +97,10 @@ prefix. Measured with the heap after building the Tier-1 tables:
 
 | `T` | IPv4, bytes per prefix | IPv6, bytes per prefix |
 |---|---:|---:|
-| `struct{}`, i.e. `Lite` | 19 | 37 |
-| `int` | 28 | 46 |
-| `*Route`, one shared route | 28 | 46 |
-| `Route`, a struct of 40 bytes | 70 | 86 |
+| `struct{}`, i.e. `Lite` | 19 | 41 |
+| `int` | 29 | 50 |
+| `*Route`, one shared route | 29 | 49 |
+| `Route`, a struct of 40 bytes | 70 | 89 |
 
 So:
 
@@ -345,11 +345,11 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | | IPv4 | IPv6 |
 |---|---:|---:|
 | prefixes | 1,079,475 | 263,049 |
-| memory, `Lite` / `Table[*T]` | 19 / 29 MiB | 9 / 12 MiB |
+| memory, `Lite` / `Table[*T]` | 20 / 29 MiB | 10 / 12 MiB |
 | memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
-| `Contains`, warm, `Lite` / `LiteFrozen` | 9 / 7 ns | 16 / 13 ns |
-| `Lookup`, warm, `Table` / `Frozen` | 14 / 9 ns | 25 / 19 ns |
-| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 40 / 25 ns | |
+| `Contains`, warm, `Lite` / `LiteFrozen` | 8 / 6 ns | 15 / 12 ns |
+| `Lookup`, warm, `Table` / `Frozen` | 12 / 8 ns | 23 / 18 ns |
+| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 44 / 24 ns | |
 | one persistent update | 5.1 µs | 2.9 µs |
 | 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
 | `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |

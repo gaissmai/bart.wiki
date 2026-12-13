@@ -1,6 +1,6 @@
 # 12. Performance Engineering in Go
 
-> **In short:** a lookup in a full Internet table takes 9 to 26 ns. That
+> **In short:** a lookup in a full Internet table takes 7 to 23 ns. That
 > leaves no room for a single unnecessary function call or heap
 > allocation. In Go this mostly means one thing: **inlining**. This chapter
 > shows how the Go compiler decides what to inline, why generics and one
@@ -10,8 +10,8 @@
 
 ## The budget
 
-On the EPYC, `Contains` takes 9.3 ns for IPv4 and 15.9 ns for IPv6, `Lookup`
-14.0 and 25.5 ns (see [Home](Home)). That is a few dozen clock cycles for
+On the EPYC, `Contains` takes 7.8 ns for IPv4 and 15.0 ns for IPv6, `Lookup`
+11.9 and 22.9 ns (see [Home](Home)). That is a few dozen clock cycles for
 the whole walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
 follow a pointer.
 
@@ -374,18 +374,19 @@ mix that with the dependency.
 Measured on the EPYC 9275F, a virtual machine whose cache sizes `lscpu`
 doesn't report reliably, and for the table also on a laptop with an AMD
 Ryzen 7 PRO 4750U, no virtual machine (512 KB L2 per core, 4 MB L3 per
-core complex), ns per lookup:
+core complex), ns per lookup. The Ryzen columns were measured with the
+earlier lookup that kept a stack, the EPYC columns with the current one:
 
 | probes | EPYC lookup | EPYC chase | EPYC frozen lookup | EPYC frozen chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 256 | 12.6 | 28 | 8.6 | 23 | 21 | 31 |
-| 1,024 | 13.9 | 31 | 9.4 | 24 | 29 | 43 |
-| 4,096 | 22.5 | 53 | 13.9 | 39 | 35 | 58 |
-| 16,384 | 25.6 | 60 | 18.7 | 47 | 127 | 213 |
-| 65,536 | 27.0 | 62 | 23.2 | 51 | 136 | 226 |
-| 262,144 | 36.0 | 79 | 24.7 | 53 | 139 | 240 |
-| 1,048,576 | 43.0 | 93 | 24.5 | 53 | 138 | 228 |
-| 4,194,304 | 40.0 | 94 | 24.4 | 53 | 138 | 228 |
+| 256 | 11.7 | 29 | 8.4 | 23 | 21 | 31 |
+| 1,024 | 12.8 | 31 | 8.6 | 23 | 29 | 43 |
+| 4,096 | 23.0 | 55 | 15.5 | 42 | 35 | 58 |
+| 16,384 | 26.1 | 61 | 18.1 | 46 | 127 | 213 |
+| 65,536 | 28.0 | 64 | 22.5 | 50 | 136 | 226 |
+| 262,144 | 37.4 | 84 | 23.4 | 51 | 139 | 240 |
+| 1,048,576 | 43.1 | 94 | 23.5 | 50 | 138 | 228 |
+| 4,194,304 | 43.9 | 93 | 23.6 | 51 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
@@ -399,16 +400,16 @@ The steps are the caches:
   to over 125 ns: overlapping the misses saves about 40 percent, but it
   doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  94 ns, a lookup that misses DRAM on several levels would take far
+  about 93 ns, a lookup that misses DRAM on several levels would take far
   longer. The L3 of one core complex, 32 MB, still holds the whole table
-  of 30 MB, just: **the full IPv4 Internet table, in BART, fits into the
-  L3 cache of a server CPU.** That is the payoff of 28 bytes per prefix.
+  of 31 MB, just: **the full IPv4 Internet table, in BART, fits into the
+  L3 cache of a server CPU.** That is the payoff of 29 bytes per prefix.
   The next section shows where that limit is.
 - **The frozen copy stays flat.** From 256k probes on it needs 24 ns per
-  lookup and 53 ns of latency, whatever the number of probes: with 15 MB
-  it fits into the L3 with room to spare, where the table, 30 MB, fills
-  it. Over the whole table it is 39% faster than the table and its
-  latency 44% lower. Two effects add up: direct pointing saves two of
+  lookup and 51 ns of latency, whatever the number of probes: with 15 MB
+  it fits into the L3 with room to spare, where the table, 31 MB, fills
+  it. Over the whole table it is 46% faster than the table and its
+  latency 45% lower. Two effects add up: direct pointing saves two of
   the dependent loads, and half the memory saves cache misses on the
   rest.
 
@@ -454,10 +455,10 @@ top levels, which stay in the cache anyway, the deep levels miss for both.
 The 8k table is the exception the other way round, its frozen copy is
 larger than the table, the two arrays of direct pointing need 512 KiB.
 
-So the honest summary for IPv4 on the EPYC: `Lookup` takes **14 ns warm,
-about 40 ns over the whole table**, and 30 to 95 ns for a single isolated
-lookup, depending on where its nodes are. On the frozen copy: **9 ns warm,
-about 25 ns over the whole table**, and 23 to 53 ns isolated.
+So the honest summary for IPv4 on the EPYC: `Lookup` takes **12 ns warm,
+about 44 ns over the whole table**, and 29 to 93 ns for a single isolated
+lookup, depending on where its nodes are. On the frozen copy: **8 ns warm,
+about 24 ns over the whole table**, and 23 to 51 ns isolated.
 
 ## Experiments that did not pay
 

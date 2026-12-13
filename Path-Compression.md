@@ -205,7 +205,7 @@ software:
 
 All of them share their first 12 octets. With path compression they hang
 behind a single skip edge, and below it the trie looks exactly like the
-IPv4 trie. The Tier-1 IPv4 table, mapped into IPv6, needs the same 28
+IPv4 trie. The Tier-1 IPv4 table, mapped into IPv6, needs the same 29
 bytes per prefix as the IPv4 table itself, with `Table[*T]` (19 with
 `Lite`).
 

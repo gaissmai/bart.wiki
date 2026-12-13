@@ -77,23 +77,24 @@ AMD EPYC 9275F (a virtual machine with 4 cores of it):
 | | IPv4 | IPv6 |
 |---|---|---|
 | prefixes | 1,079,475 | 263,049 |
-| `Contains`, address matched | 9.3 ns | 15.9 ns |
-| `Contains`, address not matched | 10.5 ns | 14.5 ns |
-| `Lookup`, address matched | 14.0 ns | 25.5 ns |
-| memory per prefix, `Table[*T]` | about 28 bytes | about 46 bytes |
-| memory per prefix, `Lite` | about 19 bytes | about 37 bytes |
+| `Contains`, address matched | 7.8 ns | 15.0 ns |
+| `Contains`, address not matched | 7.2 ns | 14.3 ns |
+| `Lookup`, address matched | 11.9 ns | 22.9 ns |
+| `Lookup`, address not matched | 7.5 ns | 17.0 ns |
+| memory per prefix, `Table[*T]` | about 29 bytes | about 49 bytes |
+| memory per prefix, `Lite` | about 19 bytes | about 41 bytes |
 | heap allocations per lookup | 0 | 0 |
 
 `Table[*T]` is the usual case: a pointer to a route or an ACL entry,
 shared by many prefixes. `Lite` stores no payload, only the prefixes: for
 an ACL or a blocklist that only asks "is this address covered?". The
-full IPv4 table then takes 19 MiB instead of 29 MiB. Other payloads need
+full IPv4 table then takes 20 MiB instead of 29 MiB. Other payloads need
 more or less memory, see
 [Choosing the payload](Using-BART#choosing-the-payload).
 
 The lookup times are the warm case: 1,024 probe addresses that repeat, the
 touched part of the table stays in the CPU caches. With random addresses
-over the whole IPv4 table, `Lookup` takes about 40 ns; the table fits
+over the whole IPv4 table, `Lookup` takes about 44 ns; the table fits
 into the L3 cache of the EPYC. See
 [What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
 

@@ -412,18 +412,22 @@ Measured on the Tier-1 table of the benchmarks, on an AMD EPYC 9275F,
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| `Lookup`, `Table` → `Frozen` | −36 to −40% | −23 to −33% |
-| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −39% / −44% | |
-| `Contains`, `Lite` → `LiteFrozen` | −24% | −16% |
-| bytes per prefix, `Table` → `Frozen` | 27.8 → 13.9 | 45.9 → 30.7 |
-| bytes per prefix, `Lite` → `LiteFrozen` | 18.6 → 5.9 | 36.7 → 23.1 |
+| `Lookup`, `Table` → `Frozen`, match / miss | −29% / +2% | −19% / −32% |
+| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −46% / −45% | |
+| `Contains`, `Lite` → `LiteFrozen`, match / miss | −26% / −11% | −17% / −22% |
+| bytes per prefix, `Table` → `Frozen` | 28.6 → 13.9 | 49.4 → 30.3 |
+| bytes per prefix, `Lite` → `LiteFrozen` | 19.4 → 5.9 | 40.6 → 22.2 |
 
 Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
 for a `Lite`; with pointers every value stored costs a write barrier of
-the garbage collector. IPv6 gains less: an IPv4
-prefix is mostly at most /24 long, after the first 16 bits at most one
-level is left; IPv6 prefixes are mostly /32 to /48, two to four levels
-remain after direct pointing.
+the garbage collector.
+
+In the caches, a lookup without a match in IPv4 is now as fast in the
+`Table` as in the frozen copy: both walk one or two levels, both answer
+with one bit per level, and an IPv4 miss rarely gets past the top. The
+frozen copy gains where the walk is longer and where the table no longer
+fits into the caches: IPv6, matches deep in the trie, and the whole table,
+where it is twice as fast with half the memory.
 
 The gap to a pure forwarding structure like Poptrie gets smaller, but does
 not close: Poptrie resolves 18 bits instead of 16 and has 16-bit leaves
