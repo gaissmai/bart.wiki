@@ -419,39 +419,40 @@ To see where the L3 of the EPYC ends, `BenchmarkCacheSweepSize` turns the
 experiment around. The probe set stays large, 1 million addresses, and
 the table grows: from 8k to 4M synthetic IPv6 prefixes with random lengths
 from `/16` to `/56`. Random prefixes share few paths, so these tables need
-about 75 bytes per prefix, much more than real ones, and the largest one
-needs about 300 MiB. Both variants use `Lookup` here. `Contains` would stop
+about 70 bytes per prefix, much more than real ones, and the largest one
+needs about 290 MiB. Both variants use `Lookup` here. `Contains` would stop
 at the first covering prefix, and in a synthetic table full of short
 prefixes that is almost always near the root. Each table is also frozen
 and measured, the frozen copy needs about 70% of the memory.
 
 | prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 8,192 | 0.8 MiB | 18 ns | 26 ns | 1.1 MiB | 15 ns | 21 ns |
-| 65,536 | 4.3 MiB | 25 ns | 41 ns | 3.3 MiB | 22 ns | 35 ns |
-| 131,072 | 8.8 MiB | 27 ns | 47 ns | 6.1 MiB | 23 ns | 41 ns |
-| 262,144 | 17.5 MiB | 35 ns | 57 ns | 12.5 MiB | 27 ns | 47 ns |
-| 524,288 | 39 MiB | 94 ns | 152 ns | 28 MiB | 52 ns | 83 ns |
-| 1,048,576 | 90 MiB | 169 ns | 302 ns | 62 MiB | 119 ns | 209 ns |
-| 4,194,304 | 306 MiB | 247 ns | 485 ns | 215 MiB | 212 ns | 413 ns |
+| 8,192 | 0.7 MiB | 17 ns | 28 ns | 1.0 MiB | 13 ns | 20 ns |
+| 65,536 | 3.7 MiB | 23 ns | 43 ns | 2.9 MiB | 19 ns | 34 ns |
+| 131,072 | 7.5 MiB | 25 ns | 48 ns | 5.3 MiB | 21 ns | 40 ns |
+| 262,144 | 15.3 MiB | 31 ns | 56 ns | 11.0 MiB | 23 ns | 46 ns |
+| 524,288 | 36 MiB | 82 ns | 133 ns | 25 MiB | 38 ns | 75 ns |
+| 1,048,576 | 87 MiB | 170 ns | 320 ns | 57 MiB | 98 ns | 201 ns |
+| 4,194,304 | 287 MiB | 259 ns | 509 ns | 194 MiB | 195 ns | 397 ns |
 
 ![Lookup time over the table size](images/cache-size.svg)
 
-Up to 17.5 MiB the time grows slowly. Between 17.5 and 39 MiB it more than
+Up to 15 MiB the time grows slowly. Between 15 and 36 MiB it more than
 doubles, and beyond that the lookups go to main memory. The step sits
 where AMD puts the limit: the 256 MB of L3 of the EPYC 9275F are
 **eight separate caches of 32 MB**, one per core complex, and a core sees
 only the L3 of its own complex
 ([AMD EPYC 9005 architecture overview](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/user-guides/58462_amd-epyc-9005-tg-architecture-overview.pdf)).
-The real Tier-1 IPv4 table with its 30 MB sits just below that limit, the
-IPv6 table with 12 MB far below.
+The real Tier-1 IPv4 table with its 31 MB sits just below that limit, the
+IPv6 table with 13 MB far below.
 
 Drawn over the size, the frozen copies lie almost on the curves of the
 tables: what counts beyond the L2 is the number of bytes. A frozen copy
 gains most where its smaller size keeps it in a cache the table no
-longer fits into: at 524k prefixes, 28 instead of 39 MiB, it is 45%
-faster. In main memory the gain shrinks to 15%: direct pointing saves the
-top levels, which stay in the cache anyway, the deep levels miss for both.
+longer fits into: at 524k prefixes, 25 instead of 36 MiB, it is 53%
+faster. In main memory the gain shrinks to about 25%: direct pointing
+saves the top levels, which stay in the cache anyway, the deep levels miss
+for both.
 The 8k table is the exception the other way round, its frozen copy is
 larger than the table, the two arrays of direct pointing need 512 KiB.
 
