@@ -1,3 +1,5 @@
+> **Applies to BART v0.31.0 and later.**
+
 # How BART works
 
 **BART** (Balanced Routing Tables) is a Go package for IP routing tables:
