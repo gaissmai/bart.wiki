@@ -121,8 +121,11 @@ coincide with the octets, so they are no prefixes of this node but its
 **slots**, the second bitset. Both fit into exactly 256 bits, four 64-bit
 words. With a fixed size of four words the loops over a bitset can be
 **unrolled**: four independent instructions without a loop counter, which
-the CPU runs side by side, and functions small enough for the compiler to
-**inline** the whole walk down the trie.
+the CPU runs side by side, and the bitset functions stay small enough for
+the compiler to **inline** them into the walk down the trie. `Contains`
+and `Lookup` call no other function on their way; they are too large to
+be inlined themselves
+([12. Performance Engineering in Go](Performance-Engineering-in-Go)).
 
 ## Fringes fell out of the cut
 
