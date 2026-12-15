@@ -222,8 +222,8 @@
 <line x1="867.5" y1="177" x2="893.75" y2="203" class="lnd"/>
 <circle cx="893.75" cy="216" r="13" class="lnd"/>
 <text x="893.75" y="220" class="tmd" text-anchor="middle">15</text>
-<text x="710" y="250" class="ts" text-anchor="middle">the fringes 8..15 are not in the prefix bitset: they are the slots,</text>
-<text x="710" y="266" class="ts" text-anchor="middle">a prefix there is a fringe: a value in a slot, no node</text>
+<text x="710" y="250" class="ts" text-anchor="middle">the fringes 8..15 are not in the prefix bitset: BART keeps</text>
+<text x="710" y="266" class="ts" text-anchor="middle">a fringe in the slot of its key, a value, no node</text>
 <text x="500" y="300" class="ts" text-anchor="start">prefix bitset, each prefix once (bit 0 is unused):</text>
 <rect x="511" y="308" width="22" height="24" rx="4" class="bx"/>
 <text x="522" y="325" class="tmd" text-anchor="middle">–</text>
@@ -285,7 +285,7 @@
 <text x="522" y="488" class="tm" text-anchor="middle">A</text>
 <rect x="552" y="470" width="40" height="26" rx="4" class="bxh"/>
 <text x="572" y="488" class="tm" text-anchor="middle">B</text>
-<text x="500" y="518" class="ts" text-anchor="start">the slots 0..7, the fringes 8..15 of ART, are a second bitset of</text>
-<text x="500" y="534" class="ts" text-anchor="start">2³ bits (children, leaves, fringes): with stride 8, two × 256 bits</text>
+<text x="500" y="518" class="ts" text-anchor="start">a second bitset of 2³ bits, one per key 0..7 (the fringes 8..15 of ART),</text>
+<text x="500" y="534" class="ts" text-anchor="start">marks the slots in use: children, skip edges, leaves, fringes</text>
 <line x1="470" y1="40" x2="470" y2="546" class="lnd"/></g>
 </svg>

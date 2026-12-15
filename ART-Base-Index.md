@@ -163,8 +163,8 @@ and goes on with `children[o]`, if there is one. The deepest match found
 on the way is the answer.
 
 BART keeps the prefix table at the indices 1 to 255 and has no fringe
-row: a slot of BART holds the child node, or a fringe or a leaf instead
-([chapter 6](Leaves-and-Fringes)). The fringe has only its value in the
+row: a slot of BART holds a child node or a skip edge, or a fringe or a
+leaf instead ([chapter 6](Leaves-and-Fringes)). The fringe has only its value in the
 slot, its prefix follows from the position. When the slot needs a node,
 the fringe goes into that node as index 1, its /0, and back into the slot
 when the node goes away again.
@@ -216,8 +216,8 @@ A node therefore has two parts:
 
 - the **prefix table**: which of the 255 possible prefixes are stored, and
   their values;
-- the **slots**: ART's fringe indices, the 256 octets; each holds a fringe,
-  a leaf or a child node, or nothing.
+- the **slots**: the entries for the children, one per octet; each holds
+  a child node, a skip edge, a leaf or a fringe, or nothing.
 
 Both are just sets of small numbers, 1 to 255 and 0 to 255. Chapter 5 shows
 how BART stores them compactly. But first the question that makes a
