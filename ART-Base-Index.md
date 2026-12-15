@@ -1,12 +1,13 @@
 # 3. ART: Prefixes as a Complete Binary Tree
 
-> **In short:** a node handles one octet of the address. The Allotment
-> Routing Table (ART), invented by Donald E. Knuth and described by Yoichi
-> Hariguchi, numbers all prefixes of such a stride like the nodes of a
-> complete binary tree: the prefixes of the relative lengths /0 to /7 get
-> the **base indices** 1 to 255, the prefixes that end exactly with the
-> octet, relative /8, the **fringe indices** 256 to 511, one per octet. So
-> the strides end at /8, /16, /24. The numbers encode the tree: parent,
+> **In short:** the Allotment Routing Table (ART), invented by Donald E.
+> Knuth and described by Yoichi Hariguchi, numbers all prefixes of a
+> stride like the nodes of a complete binary tree. That works for any
+> stride; with a stride of 8 bits, as in BART, a node handles one octet of
+> the address: the prefixes of the relative lengths /0 to /7 get the
+> **base indices** 1 to 255, the prefixes that end exactly with the octet,
+> relative /8, the **fringe indices** 256 to 511, one per octet. So the
+> strides end at /8, /16, /24. The numbers encode the tree: parent,
 > children and ancestors are simple bit operations. ART keeps a node as an
 > array of these 511 prefixes and an array of 256 children; BART keeps the
 > numbering, but the fringes in the slots. That is the foundation of
@@ -138,6 +139,38 @@ the prefixes covering an octet are its fringe `256 + o`, the /7 prefix
 `128 + o>>1` and the ancestors of that.** In BART, `art.OctetToIdx` gives
 the /7, `128 + o>>1`; the fringe is the slot of the octet.
 
+## Any stride, and why 8
+
+Nothing in the numbering depends on 8. Knuth describes it for prefixes of
+any length: put a 1 in front of the prefix bits and read the result as a
+binary number. The empty prefix is 1, `0101011101` becomes
+`10101011101₂`, and the prefixes of up to 32 bits are the numbers 1 to
+2³³ − 1. For a stride of *s* bits a node has the base indices 1 to
+2ˢ − 1 and the fringe indices 2ˢ to 2ˢ⁺¹ − 1. The drawings of a node with
+stride 3 in this wiki are exactly that, with *s* = 3.
+
+Knuth's own sketch, a CWEB program `iprt.w` in Hariguchi's repository,
+has three levels of 16, 8 and 8 bits for IPv4: a first table of 2¹⁷
+entries for the prefixes up to /16, tables of 512 entries below it. The
+name fringe is his, for the deepest entries of a table's tree.
+Hariguchi's paper explains ART with strides of 8 bits; his library takes
+the stride of every level as a parameter. Tailscale's implementation uses
+8 bits on every level, and so does BART.
+
+A stride of 8 has good reasons:
+
+- **The prefixes:** the strides end at the octet boundaries, where
+  prefixes are usually cut, at /8, /16, /24 and in IPv6 at /32, /48. The
+  most common prefix of the Internet, the IPv4 /24, ends exactly with a
+  stride.
+- **The key is a byte:** the octets of the address, read without shifts
+  across byte boundaries, the same for IPv4 and IPv6, with one node type
+  for every level. And a human reads the trie in the dotted notation.
+- **The size of a node:** 255 prefixes and 256 slots, two bitsets of 256
+  bits, four 64-bit words each ([chapter 5](Popcount-Compression)). A
+  stride of 16 would need bitsets of 65,536 bits per node, a smaller
+  stride more levels and more steps per lookup.
+
 ## An ART node
 
 An ART node for one stride has two arrays, as in Tailscale's
@@ -226,6 +259,8 @@ a given octet?
 
 ## Source
 
+- D. E. Knuth: *IP route lookup*, the CWEB sketch of ART,
+  [orig/iprt.w](https://github.com/hariguchi/art/tree/master/orig).
 - Y. Hariguchi: *ART – Allotment Routing Table – A Fast Free Multibit Trie
   Based Routing Table*, 2002,
   [art.pdf](https://github.com/hariguchi/art/blob/master/docs/art.pdf). The
