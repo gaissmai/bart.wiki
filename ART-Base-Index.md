@@ -47,11 +47,14 @@ ART node below.
 
 ## The stride as a complete binary tree
 
-These prefixes form a binary trie of their own, like the one in chapter 2,
-but only 8 bits deep and complete: every prefix of length L has its two
-longer prefixes of length L+1 as children. Knuth's idea is to **number
-this tree like a binary heap**: the root is 1, and the children of the
-node *i* are *2i* and *2i+1*.
+These prefixes form a **complete binary tree**: every prefix of length L
+has its two longer prefixes of length L+1 as children, from the /0 at the
+root down to the /8, the fringes, at the bottom. It is not a trie like the
+one in chapter 2, where the nodes are created as prefixes are inserted and
+a lookup walks down along the bits: its nodes are all possible prefixes of
+the stride, the shape is fixed and the same in every node. Knuth's idea is
+to **number this tree like a binary heap**: the root is 1, and the
+children of the node *i* are *2i* and *2i+1*.
 
 ![The prefixes of a stride as a complete binary tree](images/stride-tree.svg)
 
