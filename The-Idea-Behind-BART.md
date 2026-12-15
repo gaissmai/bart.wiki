@@ -16,9 +16,9 @@ but it can also be read first, as a map of them.
 ## How it started
 
 I am a network engineer, and I need fast longest-prefix matches. Years ago
-I wrote my own IPAM in Perl, with the CPAN modules `Net::IPAM::IP`,
-`Net::IPAM::Block` and `Net::IPAM::Tree`. When I moved to Go, I looked for
-a fast LPM library. The ART implementation of Tailscale appealed to me
+I wrote my own IPAM in Perl, and for it the CPAN modules `Net::IPAM::IP`,
+`Net::IPAM::Block` and `Net::IPAM::Tree`, which I published. When I moved
+to Go, I looked for a fast LPM library. The ART implementation of Tailscale appealed to me
 immediately: Knuth's numbering of the prefixes in a node is beautiful, and
 a lookup is a few array accesses. But I also saw its problems: every node
 is a full array, and every prefix is copied into all entries below it.
