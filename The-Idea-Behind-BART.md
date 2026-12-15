@@ -177,6 +177,13 @@ BART builds on known ground, and some of it was found before:
 - **Bitmaps whose set bits are counted** to find an entry in a compressed
   array were used by the Luleå algorithm (Degermark et al., 1997), and
   with the popcount instruction by Poptrie (Asai and Ohara, 2015).
+- **Tree Bitmap** (Eatherton, Varghese and Dittia, 2004) comes closest.
+  Its internal bitmap holds the prefixes of a node shorter than the
+  stride, ordered by length and value, which is the same order as Knuth's
+  numbering. Its external bitmap marks the children, and both are indexed
+  by counting ones. Prefixes of stride length are pushed into the child
+  node. I didn't know it when I designed BART: two different roads lead
+  to the same layout of a node.
 - **Direct pointing,** an array over the first bits of the address that
   skips the top levels with one access, is old: DIR-24-8 (Gupta, Lin and
   McKeown, 1998) uses 24 bits, DXR (Zec, Rizzo and Mikuc, 2012) 16 to 20,
@@ -186,13 +193,6 @@ BART builds on known ground, and some of it was found before:
   Davidson and Larus, 1999): the frozen tables keep the part of a node
   that every level reads apart from the prefixes, which only the end of
   a lookup needs.
-- **Tree Bitmap** (Eatherton, Varghese and Dittia, 2004) comes closest.
-  Its internal bitmap holds the prefixes of a node shorter than the
-  stride, ordered by length and value, which is the same order as Knuth's
-  numbering. Its external bitmap marks the children, and both are indexed
-  by counting ones. Prefixes of stride length are pushed into the child
-  node. I didn't know it when I designed BART: two different roads lead
-  to the same layout of a node.
 
 What is new in BART, to my knowledge, and my own work:
 
