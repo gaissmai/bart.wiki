@@ -153,8 +153,9 @@ bytes per prefix.
 
 None of the pieces stands alone:
 
-1. The tree as a **set** makes the longest match one AND, with precomputed
-   ancestor sets.
+1. The tree as a **set** makes the longest match one AND and one
+   leading-zero count, with precomputed ancestor sets; whether there is a
+   match at all, as for `Contains`, is the AND alone.
 2. The same set gives the **positions** in a dense array by popcount.
 3. The **cut at `/7`** makes both sets 256 bits, so the code can be
    **unrolled** and **inlined**.

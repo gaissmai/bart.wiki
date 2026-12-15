@@ -47,7 +47,7 @@ from, what is new in it and what it shares with older designs, read
 3. [ART: Prefixes as a Complete Binary Tree](ART-Base-Index): Knuth's idea
    for the prefixes inside one node
 4. [The Bitset Trick](The-Bitset-Trick): a longest-prefix match inside a node
-   with one AND
+   with one AND and one leading-zero count
 5. [Popcount Compression](Popcount-Compression): 256 slots for the memory of
    the few that are used
 6. [Leaves and Fringes](Leaves-and-Fringes): no node for a single prefix
