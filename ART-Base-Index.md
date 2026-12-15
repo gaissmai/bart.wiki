@@ -1,14 +1,18 @@
 # 3. ART: Prefixes as a Complete Binary Tree
 
-> **In short:** a node handles one octet of the address. The prefixes that
-> end inside this octet have the lengths /0 to /7 relative to the node,
-> 255 possible prefixes in total. Donald E. Knuth's Allotment Routing
-> Table (ART) numbers them like the nodes of a complete binary tree, from
-> 1 to 255. Every prefix gets exactly one number, its **base index**, and
-> the numbers encode the tree: parent, children and ancestors are simple
-> bit operations. That is the foundation of everything that follows.
+> **In short:** a node handles one octet of the address. The Allotment
+> Routing Table (ART), invented by Donald E. Knuth and described by Yoichi
+> Hariguchi, numbers all prefixes of such a stride like the nodes of a
+> complete binary tree: the prefixes of the relative lengths /0 to /7 get
+> the **base indices** 1 to 255, the prefixes that end exactly with the
+> octet, relative /8, the **fringe indices** 256 to 511, one per octet. So
+> the strides end at /8, /16, /24. The numbers encode the tree: parent,
+> children and ancestors are simple bit operations. ART keeps a node as an
+> array of these 511 prefixes and an array of 256 children; BART keeps the
+> numbering, but the fringes in the slots. That is the foundation of
+> everything that follows.
 
-## The prefixes inside one node
+## The prefixes of one stride
 
 In the last chapter, `10.1.2.0/23` didn't fit into the slots of a node: its
 first 16 bits lead to the node at depth 2, and the remaining 7 bits cover
@@ -16,34 +20,38 @@ two slots there. Look at it from the node's point of view.
 
 The node at depth 2 has the base `10.1.0.0/16`: all addresses below it
 start with `10.1`. It decides on the third octet. A prefix that ends in this
-octet has between 0 and 7 bits in it:
+octet has between 1 and 8 bits in it:
 
 | prefix | bits in the third octet | relative length |
 |---|---|---|
-| `10.1.0.0/16` | none | /0 |
 | `10.1.0.0/17` | `0` | /1 |
 | `10.1.128.0/17` | `1` | /1 |
 | `10.1.2.0/23` | `0000001` | /7 |
-| `10.1.2.0/24` | `00000010`, all 8 | not in this node: slot 2 |
+| `10.1.2.0/24` | `00000010`, all 8 | /8 |
 
-A prefix with all 8 bits of the octet is no longer "inside" the node: it is
-one of the 256 slots, which lead to the next level. So the node holds
-**prefixes of the relative lengths /0 to /7**, which I write as
-`octet/length` within the stride, e.g. `2/7` for `10.1.2.0/23`. In binary
-I write only the prefix bits and the length, with a subscript 2:
-`2/7 = 0000001₂/7`, the 7 bits that matter. Numbers without a subscript
-are decimal.
+`10.1.0.0/16` itself has no bit in the third octet: it ends with the second
+octet, it is a /8 of the node at depth 1, on its fringe. **A stride ends
+with its octet**: the node at depth *d* holds the prefixes of the lengths
+8*d*+1 to 8*d*+8, here /17 to /24, the root /1 to /8. Only the root holds a
+/0 in addition, the default route.
 
-How many such prefixes are there? One of length 0, two of length 1, four of
-length 2, and so on: 1 + 2 + 4 + … + 128 = **255**.
+I write a prefix within its stride as `octet/length`, e.g. `2/7` for
+`10.1.2.0/23`. In binary I write only the prefix bits and the length, with
+a subscript 2: `2/7 = 0000001₂/7`, the 7 bits that matter. Numbers without
+a subscript are decimal.
+
+How many such prefixes are there? Two of length 1, four of length 2, and
+so on up to 256 of length 8, one per octet: 2 + 4 + … + 256 = 510, with the
+/0 of the root 511 = 2⁹ − 1, the indices 1 to 511 of the prefix array of an
+ART node below.
 
 ## The stride as a complete binary tree
 
-These 255 prefixes form a binary trie of their own, like the one in
-chapter 2, but only 8 bits deep and complete: every prefix of length L
-has its two longer prefixes of length L+1 as children. Knuth's idea is to
-**number this tree like a binary heap**: the root is 1, and the children of
-the node *i* are *2i* and *2i+1*.
+These prefixes form a binary trie of their own, like the one in chapter 2,
+but only 8 bits deep and complete: every prefix of length L has its two
+longer prefixes of length L+1 as children. Knuth's idea is to **number
+this tree like a binary heap**: the root is 1, and the children of the
+node *i* are *2i* and *2i+1*.
 
 ![The prefixes of a stride as a complete binary tree](images/stride-tree.svg)
 
@@ -57,9 +65,10 @@ The number of a prefix is its **base index**. Reading the picture:
   stores a complete binary tree in an array: the left child of index *i* is
   *2i*, the right child *2i+1*. So the walk for `101₂` visits the indices
   1 → 2·1+1 = 3 → 2·3 = 6 → 2·6+1 = 13.
-- The /7 prefixes, the longest ones in a node, have the indices 128 to 255.
-- Below them would be the octets themselves, 256 to 511, but those are not
-  prefixes of the node, they are its slots.
+- The /7 prefixes have the indices 128 to 255.
+- The /8 prefixes are the bottom row, the indices 256 to 511. Hariguchi
+  calls them the **fringe indices**. They correspond one to one with the
+  octets: the octet `o` has the fringe index `256 + o`.
 
 ### The formula
 
@@ -88,6 +97,10 @@ root moves up one place per step, after `len` steps it stands at bit
 depth in the heap, which is the prefix length. In BART this is
 `art.PfxToIdx`, and `art.IdxToPfx` is the inverse.
 
+For `len = 8` the formula gives `256 + octet`, the fringe index: in the
+paper `fringeIndex(a)` is just `baseIndex(a, 8)`. BART computes the formula
+only up to /7, in a byte; the fringes are its slots, see below.
+
 The example from above: `10.1.2.0/23` is `2/7` in the node at depth 2,
 the octet `00000010₂` with the 7 prefix bits `0000001₂`: the shift `2>>1`
 drops the last 0. So its index is `1<<7 | 2>>1` = 128 + 1 =
@@ -113,24 +126,58 @@ bit operations:
 
 The last property will be the key to the next chapter.
 
-### Octets are indices too
+### The octet of an address
 
-An address doesn't end inside a node, it continues with a full octet. In
-the tree, the octet `o` would be the index `256 + o` on the level below the
-/7 prefixes. Its parent is `(256+o) >> 1 = 128 + o>>1`, the /7 prefix that
-contains the octet. **So the prefixes covering an octet are the /7 prefix
-`128 + o>>1` and its ancestors.** In BART this is `art.OctetToIdx`.
+An address doesn't end inside a node, it continues with a full octet: the
+octet `o` leads to the fringe index `256 + o`. Its parent is
+`(256+o) >> 1 = 128 + o>>1`, the /7 prefix that contains the octet. **So
+the prefixes covering an octet are its fringe `256 + o`, the /7 prefix
+`128 + o>>1` and the ancestors of that.** In BART, `art.OctetToIdx` gives
+the /7, `128 + o>>1`; the fringe is the slot of the octet.
+
+## An ART node
+
+An ART node for one stride has two arrays, as in Tailscale's
+implementation of ART, which BART started from:
+
+- the **prefixes**: 512 entries, the indices 1 to 511 of the tree above,
+  index 0 unused. 1 to 255 are the prefixes /0 to /7, 256 to 511 the
+  fringes, the /8 prefixes, one per octet; Tailscale calls them host
+  routes.
+- the **children**: 256 entries, one per octet, the node of the next
+  stride below that octet, or none.
+
+A prefix of length 8(*d*+1), a `/8` in the root, a `/16` at depth 1, a
+`/24` at depth 2, is the fringe `256 + o` of its last octet `o` in the node
+at depth *d*. The child below the same octet starts with the next stride,
+the prefixes of one bit more. So no node below the root holds a /0: that
+prefix is the fringe in the node above. Only the root uses index 1, for
+the default route.
+
+A lookup in a node reads the fringe of the octet, `prefixes[256 + o]`, the
+longest match within the node (allotment, see below, makes this one read),
+and goes on with `children[o]`, if there is one. The deepest match found
+on the way is the answer.
+
+BART keeps the prefix table at the indices 1 to 255 and has no fringe
+row: a slot of BART holds the child node, or a fringe or a leaf instead
+([chapter 6](Leaves-and-Fringes)). The fringe has only its value in the
+slot, its prefix follows from the position. When the slot needs a node,
+the fringe goes into that node as index 1, its /0, and back into the slot
+when the node goes away again.
 
 ## One place per prefix
 
 With the base index every prefix of a node has exactly one place: a number
-from 1 to 255. There is no prefix expansion: `10.1.2.0/23` is stored once,
-as index 129, not in two slots. A /17 is one index, not 128 slots.
+from 1 to 255, or a slot for a fringe. There is no prefix expansion:
+`10.1.2.0/23` is stored once, as index 129, not in two slots. A /17 is one
+index, not 128 slots.
 
 Classic ART keeps the base index but gives up the one place: it allots
-every prefix, copies its value into every entry below it that has no
-longer prefix of its own, so that a lookup reads one entry. The price is
-paid by the updates. In the example of
+every prefix, copies its value into every entry below it, down to the
+fringe indices, that has no longer prefix of its own, so that a lookup
+reads one entry, the fringe of its octet. The price is paid by the
+updates. In the example of
 [The Idea Behind BART](The-Idea-Behind-BART#what-art-does), with
 stride 3, A at index 3 and B at index 6:
 
@@ -138,12 +185,13 @@ stride 3, A at index 3 and B at index 6:
    13, 14 and 15.
 2. Insert B: B overwrites three of them, 6, 12 and 13.
 3. Delete B: the delete must find the next shorter prefix that covers B,
-   here A, and write it back into 6, 12 and 13.
+   here A, and write it back into 6, 12 and 13. In ART that is the entry of
+   the parent index, `X[6 >> 1]`.
 
 ![ART with allotment: A copied below it, B overwrites three copies](images/art-allot.svg)
 
 The shorter the prefix, the larger the range: with stride 8, a /1 has 254
-entries below it, a /0 all 510.
+entries below it, the fringes included, a /0 all 510.
 
 With one place per prefix, BART touches no other prefix. An insert sets
 one bit and inserts the value into the slice of values, a delete clears
@@ -165,12 +213,21 @@ A node therefore has two parts:
 
 - the **prefix table**: which of the 255 possible prefixes are stored, and
   their values;
-- the **slots**: which of the 256 octets lead somewhere, and where.
+- the **slots**: ART's fringe indices, the 256 octets; each holds a fringe,
+  a leaf or a child node, or nothing.
 
 Both are just sets of small numbers, 1 to 255 and 0 to 255. Chapter 5 shows
 how BART stores them compactly. But first the question that makes a
 routing table: which stored prefix of a node is the longest one that covers
 a given octet?
+
+## Source
+
+- Y. Hariguchi: *ART – Allotment Routing Table – A Fast Free Multibit Trie
+  Based Routing Table*, 2002,
+  [art.pdf](https://github.com/hariguchi/art/blob/master/docs/art.pdf). The
+  acknowledgement there says that Knuth invented ART while reviewing
+  Hariguchi's paper on SMART.
 
 ---
 
