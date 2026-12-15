@@ -46,24 +46,22 @@ so on up to 256 of length 8, one per octet: 2 + 4 + … + 256 = 510, with the
 /0 of the root 511 = 2⁹ − 1, the indices 1 to 511 of the prefix array of an
 ART node below.
 
-## The stride as a complete binary tree
+## Knuth's numbering: the stride as an array
 
-These prefixes form a **complete binary tree**: every prefix of length L
-has its two longer prefixes of length L+1 as children, from the /0 at the
-root down to the /8, the fringes, at the bottom. It is the binary trie of
-chapter 2 with every possible prefix of the stride inserted: 0 goes left,
-1 goes right, and with all prefixes present every node exists. The trie of
-chapter 2 is sparse, its nodes are created as prefixes are inserted and
-linked by pointers; this tree is complete, its shape is fixed and the same
-in every node, and it needs no pointers. Knuth's idea is to **number this
-tree like a binary heap**: the root is 1, and the children of the node *i*
-are *2i* and *2i+1*. The edges of the trie become arithmetic, and the
-number of a prefix is its way through the trie, as the formula below
-shows.
+Ordered by length, the prefixes of a stride form a complete binary tree:
+every prefix of length L has its two extensions of length L+1 as
+children, from the /0 at the root down to the /8, the fringes, at the
+bottom. It is the binary trie of chapter 2 with every possible prefix of
+the stride inserted. Knuth's idea is the **numbering**: put a 1 in front of
+the prefix bits and read them as a binary number, the **base index**.
+These numbers are exactly the indices of a binary heap, the root is 1, the
+children of *i* are *2i* and *2i+1*. So the tree becomes an array without
+pointers, and its edges become arithmetic; the number of a prefix is its
+way through the trie, as the formula below shows.
 
 ![The prefixes of a stride as a complete binary tree](images/stride-tree.svg)
 
-The number of a prefix is its **base index**. Reading the picture:
+Reading the picture:
 
 - `0/0`, the whole octet, is index 1, the root.
 - The two halves `0/1 = 0₂/1` and `128/1 = 1₂/1` are the indices 2 and 3.
