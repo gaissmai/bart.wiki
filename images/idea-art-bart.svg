@@ -54,7 +54,7 @@
 <text x="470.0" y="22" class="tb" text-anchor="middle">one node with stride 3 and the same two prefixes on both sides:</text>
 <text x="300.0" y="46" class="tac" text-anchor="middle">A = 1*  → index 2¹ + 1₂ = 3</text>
 <text x="640.0" y="46" class="th" text-anchor="middle">B = 10*  → index 2² + 10₂ = 6</text>
-<text x="470.0" y="70" class="tb" text-anchor="middle">both are asked for the octet 5 = 101₂  → index 2³ + 101₂ = 13</text>
+<text x="470.0" y="70" class="tb" text-anchor="middle">both are asked for the key 5 = 101₂  → index 2³ + 101₂ = 13</text>
 <line x1="20" y1="84" x2="920" y2="84" class="lnd"/>
 <g transform="translate(0,78)"><text x="20" y="24" class="tb" text-anchor="start">ART: the prefixes are copied down (allotment)</text>
 <circle cx="282.5" cy="164" r="18" class="acd"/>
@@ -106,6 +106,8 @@
 <text x="413.75" y="220" class="ts" text-anchor="middle">15</text>
 <text x="353.0" y="102" class="tac" text-anchor="start">A</text>
 <text x="264.5" y="148" class="th" text-anchor="end">B</text>
+<text x="230" y="252" class="ts" text-anchor="middle">8..15, the bottom row: the fringe indices, one per key</text>
+<g transform="translate(0,18)">
 <text x="20" y="256" class="ts" text-anchor="start">the node: an array of 2³⁺¹ − 1 = 15 entries (0 is unused)</text>
 <rect x="22" y="282" width="22" height="28" rx="4" class="bx"/>
 <text x="33" y="301" class="tmd" text-anchor="middle">–</text>
@@ -161,12 +163,13 @@
 <rect x="412" y="282" width="22" height="28" rx="4" class="bxa"/>
 <text x="423" y="301" class="tm" text-anchor="middle">A</text>
 <text x="423" y="324" class="ts" text-anchor="middle">15</text>
-<text x="20" y="350" class="t" text-anchor="start">lookup of octet 5: one array access, entry 13 → B</text>
+<text x="20" y="350" class="t" text-anchor="start">lookup of key 5: one array access, its fringe 13 → B</text>
 <text x="20" y="370" class="ts" text-anchor="start">price: every node is the full array, a prefix is copied into</text>
 <text x="20" y="388" class="ts" text-anchor="start">all entries below it, an update rewrites that whole subtree</text>
 <rect x="20" y="404" width="16" height="16" rx="4" class="acd"/>
 <text x="44" y="417" class="ts" text-anchor="start">A, overwritten by B in 6, 12 and 13: not stored,</text>
 <text x="44" y="435" class="ts" text-anchor="start">deleting B must find A again and write it back</text>
+</g>
 <text x="500" y="24" class="tb" text-anchor="start">BART: the same tree, read as a set of bits</text>
 <line x1="710.0" y1="73" x2="605.0" y2="99" class="ln"/>
 <line x1="710.0" y1="73" x2="815.0" y2="99" class="ln"/>
@@ -192,7 +195,7 @@
 <text x="744.5" y="148" class="th" text-anchor="end">B</text>
 <line x1="762.5" y1="151" x2="815.0" y2="125" class="ac"/>
 <line x1="815.0" y1="99" x2="710.0" y2="73" class="ac"/>
-<text x="500" y="56" class="tac" text-anchor="start">octet 5 = index 13,</text>
+<text x="500" y="56" class="tac" text-anchor="start">key 5 = index 13,</text>
 <text x="500" y="74" class="tac" text-anchor="start">ancestors 6, 3, 1</text>
 <line x1="552.5" y1="177" x2="526.25" y2="203" class="lnd"/>
 <circle cx="526.25" cy="216" r="13" class="lnd"/>
@@ -219,7 +222,7 @@
 <line x1="867.5" y1="177" x2="893.75" y2="203" class="lnd"/>
 <circle cx="893.75" cy="216" r="13" class="lnd"/>
 <text x="893.75" y="220" class="tmd" text-anchor="middle">15</text>
-<text x="710" y="250" class="ts" text-anchor="middle">8..15 are not in the prefix bitset: they are the slots,</text>
+<text x="710" y="250" class="ts" text-anchor="middle">the fringes 8..15 are not in the prefix bitset: they are the slots,</text>
 <text x="710" y="266" class="ts" text-anchor="middle">a prefix there is a fringe: a value in a slot, no node</text>
 <text x="500" y="300" class="ts" text-anchor="start">prefix bitset, each prefix once (bit 0 is unused):</text>
 <rect x="511" y="308" width="22" height="24" rx="4" class="bx"/>
@@ -282,7 +285,7 @@
 <text x="522" y="488" class="tm" text-anchor="middle">A</text>
 <rect x="552" y="470" width="40" height="26" rx="4" class="bxh"/>
 <text x="572" y="488" class="tm" text-anchor="middle">B</text>
-<text x="500" y="518" class="ts" text-anchor="start">the slots 0..7, the octets 8..15 of ART, are a second bitset of</text>
+<text x="500" y="518" class="ts" text-anchor="start">the slots 0..7, the fringes 8..15 of ART, are a second bitset of</text>
 <text x="500" y="534" class="ts" text-anchor="start">2³ bits (children, leaves, fringes): with stride 8, two × 256 bits</text>
 <line x1="470" y1="40" x2="470" y2="546" class="lnd"/></g>
 </svg>

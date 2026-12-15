@@ -53,13 +53,14 @@ that has no longer prefix of its own. A lookup then reads one entry, the
 one of the octet, and has the longest match at once.
 
 The drawing shows a node with stride 3 instead of 8, so that it fits.
-Both sides hold the same two prefixes and look up the same octet:
+Both sides hold the same two prefixes and look up the same key, the 3
+bits of the address in this stride; with stride 8 the key is the octet:
 
 | | bits | length | index |
 |---|---|---:|---|
 | prefix A | `1₂` | 1 | 2¹ + 1₂ = 3 |
 | prefix B | `10₂` | 2 | 2² + 10₂ = 6 |
-| octet 5 | `101₂` | 3 | 2³ + 101₂ = 13 |
+| key 5 | `101₂` | 3 | 2³ + 101₂ = 13 |
 
 ![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
 
@@ -69,7 +70,8 @@ On the left, ART:
   2⁹ − 1 = 511.
 - A is copied into the entries below it that have no longer prefix of
   their own, 7, 14 and 15; B into 12 and 13.
-- The lookup of octet 5 reads entry 13 and finds B: one array access.
+- The lookup of key 5 reads its fringe, entry 13, and finds B: one array
+  access.
 
 Fast, but the node is always the full array, and the copies make updates
 expensive: inserting B overwrites three copies of A, deleting B must put
