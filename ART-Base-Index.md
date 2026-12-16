@@ -157,10 +157,14 @@ entries for the prefixes up to /16, tables of 512 entries below it. The
 name fringe is his, for the deepest entries of a table's tree. And it
 starts with a wink: Knuth has no time to describe the ideas carefully, so
 he will assume "that the reader is very SMART". He came up with ART while
-reviewing Hariguchi's paper on SMART.
-Hariguchi's paper explains ART with strides of 8 bits; his library takes
-the stride of every level as a parameter. Tailscale's implementation uses
-8 bits on every level, and so does BART.
+reviewing Hariguchi's paper on SMART, the Smart Multi-Array Routing Table,
+published at INET 2001, a patent-pending design.
+
+Less than a year later, in April 2002, Hariguchi described ART in a second
+paper, with Knuth's permission, as a routing table free for anyone to use.
+That paper explains ART with strides of 8 bits; his library takes the
+stride of every level as a parameter. Tailscale's implementation uses 8
+bits on every level, and so does BART.
 
 A stride of 8 has good reasons:
 
