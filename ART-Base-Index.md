@@ -132,6 +132,23 @@ bit operations:
 
 The last property will be the key to the next chapter.
 
+### The one idea behind ART
+
+A prefix is its bits and its length: `0₂/1`, `00₂/2` and `000₂/3` all have
+the value 0, but they are three different prefixes, each one inside the one
+before. Knuth's mapping puts a 1 in front of the bits: `10₂` = 2, `100₂` = 4,
+`1000₂` = 8, three different numbers. That number is at once the place of
+the prefix in an array and its place in the tree. Everything else follows
+from it: parent, children and ancestors are shifts, the fringe of an
+address is `baseIndex(a, 8)`, a delete finds the next shorter prefix at
+`X[i >> 1]`, and BART's bitsets of ancestors and the longest match as the
+highest set bit are only possible because of it.
+
+In hindsight it looks obvious, and to Knuth it surely was. It took me a
+while to see it: that a tree of prefixes of different lengths, which looks
+like it needs nodes and pointers, is a plain array once every prefix has
+its number. That one step is ART.
+
 ### The octet of an address
 
 An address doesn't end inside a node, it continues with a full octet: the
