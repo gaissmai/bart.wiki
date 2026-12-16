@@ -1,6 +1,6 @@
 # 12. Performance Engineering in Go
 
-> **In short:** a lookup in a full Internet table takes 7 to 23 ns. That
+> **In short:** a lookup in a full Internet table takes 8 to 37 ns. That
 > leaves no room for a single unnecessary function call or heap
 > allocation. In Go this mostly means one thing: **inlining**. This chapter
 > shows how the Go compiler decides what to inline, why generics and one
@@ -10,9 +10,10 @@
 
 ## The budget
 
-On the EPYC, `Contains` takes 7.8 ns for IPv4 and 15.0 ns for IPv6, `Lookup`
-11.9 and 22.9 ns (see [Home](Home)). That is a few dozen clock cycles for
-the whole walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
+On the EPYC, `Contains` takes 15.1 ns for IPv4 and 27.4 ns for IPv6,
+`Lookup` 17.5 and 36.7 ns, for addresses that match, in the caches (see
+[Home](Home)). That is less than two hundred clock cycles for the whole
+walk: descend up to 4 or 16 levels, test a bitset, compute a rank,
 follow a pointer.
 
 In that budget two things are expensive:
@@ -302,8 +303,9 @@ The BART benchmarks therefore run the lookups in **batch functions**:
 
 ```go
 contains: func(ips []netip.Addr, start int) (hits int) {
-	for k := start; k < start+batchSize; k++ {
-		if t.Contains(ips[k&mask]) {
+	for r, j := uint32(start), 0; j < batchSize; j++ {
+		r = lcg(r)
+		if t.Contains(ips[r>>probeShift]) {
 			hits++
 		}
 	}
@@ -312,7 +314,8 @@ contains: func(ips []netip.Addr, start int) (hits int) {
 ```
 
 The `b.Loop` body calls the batch function once per 1,024 lookups. Inside
-it, `Contains` is inlined exactly as in user code. A helper `perOp`
+it, `Contains` is inlined exactly as in user code. `lcg` draws the next of
+the 1,024 probes at random, see below. A helper `perOp`
 divides the elapsed time by `b.N × 1024` and reports it as `ns/op`. The
 result goes to a package variable, so the compiler cannot drop the work.
 
@@ -334,6 +337,15 @@ A few more rules, each learned the hard way:
   clock, and everything else that runs on the machine. Time is measured
   with `-count=6` or more on a quiet machine, and compared with `benchstat`,
   which reports the spread and whether a difference is significant.
+- **Probes in a random order.** The lookups ran over the same 1,024 probes
+  in the same order, again and again. The branch predictor learns such a
+  sequence by heart, and the CPU runs ahead along the predicted paths. A
+  binary search over 1M sorted values with the same 1,024 probes took
+  18 ns in a fixed order, 124 ns in a random order, and 80 ns without
+  branches in either. For BART the frozen copy looked a third faster than
+  the table in the caches; in a random order it is a few percent. Now
+  an LCG in registers draws the next probe, the probes and their caches
+  stay the same.
 - **Check what a benchmark really measures.** The transaction benchmark of
   [chapter 10](Persistence-and-Transactions) first had a batch called
   `sorted`, and it was much faster than `random`. The same routes in
@@ -343,8 +355,9 @@ A few more rules, each learned the hard way:
 
 ## What the numbers mean: caches
 
-`BenchmarkLookup` uses 1,024 probe addresses and runs over them again and
-again. The nodes these probes touch stay in the CPU caches. The numbers on
+`BenchmarkLookup` uses 1,024 probe addresses and draws them again and
+again, in a random order. The nodes these probes touch stay in the CPU
+caches. The numbers on
 [Home](Home) are therefore the **warm case**: realistic for traffic with
 locality, many packets to few destinations, but not for addresses spread
 over the whole table.
@@ -352,8 +365,10 @@ over the whole table.
 `BenchmarkCacheSweep` makes this visible. The table stays the same, the
 full Tier-1 IPv4 table with its 30 MB. Only the number of probe addresses
 grows, from 256 to 4 million, all of them random addresses in random
-stored prefixes. With few probes, the touched nodes fit into L1 and L2.
-With more, they need the L3. From a few hundred thousand probes on, the
+stored prefixes, drawn in a random order up to 64k probes, 4k for the
+chase; more are read in order, too many for the branch predictor to learn,
+and the probe slice streams through the prefetcher. With few probes, the
+touched nodes fit into L1 and L2. With more, they need the L3. From a few hundred thousand probes on, the
 whole table is in play. Two variants, both with `Lookup`, on the table
 and on its [frozen copy](Frozen-Tables), 15 MB:
 
@@ -375,43 +390,50 @@ Measured on the EPYC 9275F, a virtual machine whose cache sizes `lscpu`
 doesn't report reliably, and for the table also on a laptop with an AMD
 Ryzen 7 PRO 4750U, no virtual machine (512 KB L2 per core, 4 MB L3 per
 core complex), ns per lookup. The Ryzen columns were measured with the
-earlier lookup that kept a stack, the EPYC columns with the current one:
+earlier lookup that kept a stack and with the probes in a fixed order,
+their small probe sets are too fast; the EPYC columns with the current
+lookup and the probes in a random order:
 
 | probes | EPYC lookup | EPYC chase | EPYC frozen lookup | EPYC frozen chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 256 | 11.7 | 29 | 8.4 | 23 | 21 | 31 |
-| 1,024 | 12.8 | 31 | 8.6 | 23 | 29 | 43 |
-| 4,096 | 23.0 | 55 | 15.5 | 42 | 35 | 58 |
-| 16,384 | 26.1 | 61 | 18.1 | 46 | 127 | 213 |
-| 65,536 | 28.0 | 64 | 22.5 | 50 | 136 | 226 |
-| 262,144 | 37.4 | 84 | 23.4 | 51 | 139 | 240 |
-| 1,048,576 | 43.1 | 94 | 23.5 | 50 | 138 | 228 |
-| 4,194,304 | 43.9 | 93 | 23.6 | 51 | 138 | 228 |
+| 256 | 18.9 | 33 | 16.7 | 26 | 21 | 31 |
+| 1,024 | 19.5 | 36 | 18.2 | 30 | 29 | 43 |
+| 4,096 | 26.3 | 56 | 21.3 | 41 | 35 | 58 |
+| 16,384 | 31.2 | 65 | 24.4 | 47 | 127 | 213 |
+| 65,536 | 32.6 | 70 | 25.6 | 51 | 136 | 226 |
+| 262,144 | 38.9 | 89 | 24.7 | 54 | 139 | 240 |
+| 1,048,576 | 44.6 | 107 | 24.4 | 54 | 138 | 228 |
+| 4,194,304 | 45.0 | 98 | 24.0 | 54 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
 The steps are the caches:
 
-- **Between 1k and 4k probes the L2 runs full.** On the EPYC both
-  columns nearly double, on the Ryzen they rise by a fifth to a third.
+- **Between 1k and 4k probes the L2 runs full.** On the EPYC the
+  throughput rises by a third and the latency by half, on the Ryzen they
+  rise by a fifth to a third.
 - **On the Ryzen, the L3 runs full at 16k probes.** The latency jumps from
   58 to over 210 ns, the lookups go to main memory. 4 MB of L3 hold only
   a small part of the 30 MB table. The throughput jumps as well, from 35
   to over 125 ns: overlapping the misses saves about 40 percent, but it
   doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  about 93 ns, a lookup that misses DRAM on several levels would take far
+  about 100 ns, a lookup that misses DRAM on several levels would take far
   longer. The L3 of one core complex, 32 MB, still holds the whole table
   of 31 MB, just: **the full IPv4 Internet table, in BART, fits into the
   L3 cache of a server CPU.** That is the payoff of 29 bytes per prefix.
   The next section shows where that limit is.
-- **The frozen copy stays flat.** From 256k probes on it needs 24 ns per
-  lookup and 51 ns of latency, whatever the number of probes: with 15 MB
-  it fits into the L3 with room to spare, where the table, 31 MB, fills
-  it. Over the whole table it is 46% faster than the table and its
-  latency 45% lower. Two effects add up: direct pointing saves two of
-  the dependent loads, and half the memory saves cache misses on the
-  rest.
+- **The frozen copy stays flat.** From 16k probes on it needs about 24 ns
+  per lookup, from 256k on 54 ns of latency, whatever the number of
+  probes: with 15 MB it fits into the L3 with room to spare, where the
+  table, 31 MB, fills it. Over the whole table it is 45% faster than the
+  table and its latency about half. Two effects add up: direct pointing
+  saves two of the dependent loads, and half the memory saves cache misses
+  on the rest.
+- **In the caches the frozen copy is hardly faster.** With 1k probes it
+  needs 18.2 ns, the table 19.5 ns. With the probes in a fixed order it
+  looked a third faster there: the branch predictor had learned the
+  lookups, and the frozen copy gained more from that than the table.
 
 ### Beyond the L3
 
@@ -423,7 +445,9 @@ about 70 bytes per prefix, much more than real ones, and the largest one
 needs about 290 MiB. Both variants use `Lookup` here. `Contains` would stop
 at the first covering prefix, and in a synthetic table full of short
 prefixes that is almost always near the root. Each table is also frozen
-and measured, the frozen copy needs about 70% of the memory.
+and measured, the frozen copy needs about 70% of the memory. The 1M probes
+are read in order, too many to learn; measured again with the current
+benchmarks, the numbers are the same.
 
 | prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -456,10 +480,11 @@ for both.
 The 8k table is the exception the other way round, its frozen copy is
 larger than the table, the two arrays of direct pointing need 512 KiB.
 
-So the honest summary for IPv4 on the EPYC: `Lookup` takes **12 ns warm,
-about 44 ns over the whole table**, and 29 to 93 ns for a single isolated
-lookup, depending on where its nodes are. On the frozen copy: **8 ns warm,
-about 24 ns over the whole table**, and 23 to 51 ns isolated.
+So the honest summary for IPv4 on the EPYC: `Lookup` takes **17 to 19 ns
+warm, about 45 ns over the whole table**, and 33 to 107 ns for a single
+isolated lookup, depending on where its nodes are. On the frozen copy:
+**17 to 18 ns warm, about 24 ns over the whole table**, and 26 to 54 ns
+isolated.
 
 ## Experiments that did not pay
 

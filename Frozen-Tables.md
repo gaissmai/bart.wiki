@@ -1,8 +1,8 @@
 # 11. Frozen Tables
 
 > **In short:** `Table.Freeze` and `Lite.Freeze` make an immutable copy of a
-> table that can only answer `Lookup` and `Contains`, but faster and with
-> less memory. It is the same trie, compiled into a few flat arrays
+> table that can only answer `Lookup` and `Contains`, but with less memory
+> and, once the lookups leave the caches, faster. It is the same trie, compiled into a few flat arrays
 > without pointers; the first two octets of an address are resolved by
 > one array access, *direct pointing*, and a bit in each slot tells
 > whether the node holds a match, so a lookup reads the prefixes of at
@@ -22,6 +22,11 @@ tested, the rank counted and the slot loaded. Only then can the CPU fetch
 the next node. These loads depend on each other, the CPU cannot overlap
 them, so every level costs at least one full memory access, and the work
 inside a node sits on that critical path.
+
+The percentages of these steps were measured with the benchmarks of that
+time, which ran their probes in a fixed order. The branch predictor learned
+the lookups, and the gains in the caches look larger than they are; the
+current numbers are in [What it costs, what it gives](#what-it-costs-what-it-gives).
 
 My first guess was that the pointers make it worse: every slot of a
 `Table` node is an interface value, and every fringe and leaf is an
@@ -408,13 +413,14 @@ with more than 2²⁹ elements in one array, about 32 GiB of nodes, makes
 ## What it costs, what it gives
 
 Measured on the Tier-1 table of the benchmarks, on an AMD EPYC 9275F,
-`Table[*T]` (the cache sweep with `Table[int]`):
+`Table[*T]` (the cache sweep with `Table[int]`), the probes in a random
+order:
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| `Lookup`, `Table` → `Frozen`, match / miss | −29% / +2% | −19% / −32% |
-| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −46% / −45% | |
-| `Contains`, `Lite` → `LiteFrozen`, match / miss | −26% / −11% | −17% / −22% |
+| `Lookup` in the caches, `Table` → `Frozen`, match / miss | −3% / +5% | −6% / −2% |
+| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −45% / −50% | |
+| `Contains` in the caches, `Lite` → `LiteFrozen`, match / miss | −6% / −5% | −5% / −5% |
 | bytes per prefix, `Table` → `Frozen` | 28.6 → 13.9 | 49.4 → 30.3 |
 | bytes per prefix, `Lite` → `LiteFrozen` | 19.4 → 5.9 | 40.6 → 22.2 |
 
@@ -422,12 +428,14 @@ Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
 for a `Lite`; with pointers every value stored costs a write barrier of
 the garbage collector.
 
-In the caches, a lookup without a match in IPv4 is now as fast in the
-`Table` as in the frozen copy: both walk one or two levels, both answer
-with one bit per level, and an IPv4 miss rarely gets past the top. The
-frozen copy gains where the walk is longer and where the table no longer
-fits into the caches: IPv6, matches deep in the trie, and the whole table,
-where it is twice as fast with half the memory.
+In the caches the frozen copy is hardly faster than the `Table`. It saves
+memory accesses, and in the caches they are cheap. Its walk through flat
+arrays even costs more per level than the walk of the `Table`: measured
+without direct pointing, a frozen copy of the full IPv4 table is slower
+in the caches than the `Table`, and direct pointing, a quarter to a third
+faster at every size, just makes up for it. The frozen copy gains where the table
+no longer fits into the caches: over the whole table it is almost twice
+as fast, its latency half, with half the memory.
 
 The gap to a pure forwarding structure like Poptrie gets smaller, but does
 not close: Poptrie resolves 18 bits instead of 16 and has 16-bit leaves

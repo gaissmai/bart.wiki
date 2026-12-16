@@ -255,8 +255,8 @@ numbers come from the internal statistics of the trie, `Stats` in
 `internal/nodes`.)
 
 On the full Tier-1 tables that adds up to the numbers on the
-[home page](Home): about 8 ns for `Contains` and 12 ns for `Lookup` on
-IPv4, 15 ns and 23 ns on IPv6, in the warm case where the touched nodes
+[home page](Home): about 15 ns for `Contains` and 17 ns for `Lookup` on
+IPv4, 27 ns and 37 ns on IPv6, in the warm case where the touched nodes
 stay in the CPU caches.
 
 ---

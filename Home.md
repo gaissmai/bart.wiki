@@ -4,7 +4,7 @@
 
 **BART** (Balanced Routing Tables) is a Go package for IP routing tables:
 store millions of CIDR prefixes, and for any IP address find the most
-specific prefix that contains it, in about 10 nanoseconds.
+specific prefix that contains it, in 10 to 40 nanoseconds.
 
 The *balanced* in the name is not about balancing a tree. It is the
 balance between speed and memory: BART does not chase the last nanosecond
@@ -79,10 +79,10 @@ AMD EPYC 9275F (a virtual machine with 4 cores of it):
 | | IPv4 | IPv6 |
 |---|---|---|
 | prefixes | 1,079,475 | 263,049 |
-| `Contains`, address matched | 7.8 ns | 15.0 ns |
-| `Contains`, address not matched | 7.2 ns | 14.3 ns |
-| `Lookup`, address matched | 11.9 ns | 22.9 ns |
-| `Lookup`, address not matched | 7.5 ns | 17.0 ns |
+| `Contains`, address matched | 15.1 ns | 27.4 ns |
+| `Contains`, address not matched | 7.7 ns | 25.6 ns |
+| `Lookup`, address matched | 17.5 ns | 36.7 ns |
+| `Lookup`, address not matched | 8.2 ns | 25.7 ns |
 | memory per prefix, `Table[*T]` | about 29 bytes | about 49 bytes |
 | memory per prefix, `Lite` | about 19 bytes | about 41 bytes |
 | heap allocations per lookup | 0 | 0 |
@@ -94,9 +94,9 @@ full IPv4 table then takes 20 MiB instead of 29 MiB. Other payloads need
 more or less memory, see
 [Choosing the payload](Using-BART#choosing-the-payload).
 
-The lookup times are the warm case: 1,024 probe addresses that repeat, the
-touched part of the table stays in the CPU caches. With random addresses
-over the whole IPv4 table, `Lookup` takes about 44 ns; the table fits
+The lookup times are the warm case: 1,024 probe addresses that repeat in a
+random order, the touched part of the table stays in the CPU caches. With
+random addresses over the whole IPv4 table, `Lookup` takes about 45 ns; the table fits
 into the L3 cache of the EPYC. See
 [What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
 

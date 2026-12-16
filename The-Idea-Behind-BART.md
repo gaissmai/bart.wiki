@@ -163,7 +163,7 @@ None of the pieces stands alone:
    turn into **fringes**, which need no node at all.
 
 The result: every prefix stored once, an update changes one entry, about
-29 bytes per prefix with a pointer as payload, and lookups of 7 to 23 ns
+29 bytes per prefix with a pointer as payload, and lookups of 8 to 37 ns
 in a full Internet table.
 
 ## What BART shares with older designs
