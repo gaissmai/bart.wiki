@@ -154,7 +154,10 @@ stride 3 in this wiki are exactly that, with *s* = 3.
 Knuth's own sketch, a CWEB program `iprt.w` in Hariguchi's repository,
 has three levels of 16, 8 and 8 bits for IPv4: a first table of 2¹⁷
 entries for the prefixes up to /16, tables of 512 entries below it. The
-name fringe is his, for the deepest entries of a table's tree.
+name fringe is his, for the deepest entries of a table's tree. And it
+starts with a wink: Knuth has no time to describe the ideas carefully, so
+he will assume "that the reader is very SMART". He came up with ART while
+reviewing Hariguchi's paper on SMART.
 Hariguchi's paper explains ART with strides of 8 bits; his library takes
 the stride of every level as a parameter. Tailscale's implementation uses
 8 bits on every level, and so does BART.
