@@ -343,9 +343,10 @@ A few more rules, each learned the hard way:
   binary search over 1M sorted values with the same 1,024 probes took
   18 ns in a fixed order, 124 ns in a random order, and 80 ns without
   branches in either. For BART the frozen copy looked a third faster than
-  the table in the caches; in a random order it is a few percent. Now
-  an LCG in registers draws the next probe, the probes and their caches
-  stay the same.
+  the table in the caches; in a random order it was a few percent, and
+  the cause was a branch of the frozen lookup itself
+  ([11. Frozen Tables](Frozen-Tables)). Now an LCG in registers draws the
+  next probe, the probes and their caches stay the same.
 - **Check what a benchmark really measures.** The transaction benchmark of
   [chapter 10](Persistence-and-Transactions) first had a batch called
   `sorted`, and it was much faster than `random`. The same routes in
@@ -396,14 +397,14 @@ lookup and the probes in a random order:
 
 | probes | EPYC lookup | EPYC chase | EPYC frozen lookup | EPYC frozen chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 256 | 18.9 | 33 | 16.7 | 26 | 21 | 31 |
-| 1,024 | 19.5 | 36 | 18.2 | 30 | 29 | 43 |
-| 4,096 | 26.3 | 56 | 21.3 | 41 | 35 | 58 |
-| 16,384 | 31.2 | 65 | 24.4 | 47 | 127 | 213 |
-| 65,536 | 32.6 | 70 | 25.6 | 51 | 136 | 226 |
-| 262,144 | 38.9 | 89 | 24.7 | 54 | 139 | 240 |
-| 1,048,576 | 44.6 | 107 | 24.4 | 54 | 138 | 228 |
-| 4,194,304 | 45.0 | 98 | 24.0 | 54 | 138 | 228 |
+| 256 | 18.5 | 32 | 12.8 | 23 | 21 | 31 |
+| 1,024 | 19.2 | 35 | 13.6 | 28 | 29 | 43 |
+| 4,096 | 25.6 | 53 | 15.3 | 34 | 35 | 58 |
+| 16,384 | 30.2 | 62 | 19.6 | 43 | 127 | 213 |
+| 65,536 | 32.2 | 67 | 21.3 | 48 | 136 | 226 |
+| 262,144 | 36.7 | 80 | 20.3 | 50 | 139 | 240 |
+| 1,048,576 | 43.8 | 92 | 20.2 | 50 | 138 | 228 |
+| 4,194,304 | 46.5 | 97 | 20.0 | 50 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
@@ -418,22 +419,22 @@ The steps are the caches:
   to over 125 ns: overlapping the misses saves about 40 percent, but it
   doesn't hide main memory.
 - **On the EPYC, there is no such jump.** The latency rises slowly to
-  about 100 ns, a lookup that misses DRAM on several levels would take far
+  about 95 ns, a lookup that misses DRAM on several levels would take far
   longer. The L3 of one core complex, 32 MB, still holds the whole table
   of 31 MB, just: **the full IPv4 Internet table, in BART, fits into the
   L3 cache of a server CPU.** That is the payoff of 29 bytes per prefix.
   The next section shows where that limit is.
-- **The frozen copy stays flat.** From 16k probes on it needs about 24 ns
-  per lookup, from 256k on 54 ns of latency, whatever the number of
+- **The frozen copy stays flat.** From 16k probes on it needs about 20 ns
+  per lookup, from 256k on 50 ns of latency, whatever the number of
   probes: with 15 MB it fits into the L3 with room to spare, where the
-  table, 31 MB, fills it. Over the whole table it is 45% faster than the
-  table and its latency about half. Two effects add up: direct pointing
+  table, 31 MB, fills it. Over the whole table it is 54% faster than the
+  table and its latency 45% lower. Two effects add up: direct pointing
   saves two of the dependent loads, and half the memory saves cache misses
   on the rest.
-- **In the caches the frozen copy is hardly faster.** With 1k probes it
-  needs 18.2 ns, the table 19.5 ns. With the probes in a fixed order it
-  looked a third faster there: the branch predictor had learned the
-  lookups, and the frozen copy gained more from that than the table.
+- **In the caches the frozen copy is faster too.** With 1k probes it
+  needs 13.6 ns, the table 19.2 ns. Its descent keeps nothing but the node
+  and the depth and has no branch on whether a node holds a match, see
+  [the match above a node](Frozen-Tables#the-match-above-a-node).
 
 ### Beyond the L3
 
@@ -447,7 +448,8 @@ at the first covering prefix, and in a synthetic table full of short
 prefixes that is almost always near the root. Each table is also frozen
 and measured, the frozen copy needs about 70% of the memory. The 1M probes
 are read in order, too many to learn; measured again with the current
-benchmarks, the numbers are the same.
+benchmarks, the numbers are the same. The frozen columns are from before
+[the match above a node](Frozen-Tables#the-match-above-a-node).
 
 | prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -481,9 +483,9 @@ The 8k table is the exception the other way round, its frozen copy is
 larger than the table, the two arrays of direct pointing need 512 KiB.
 
 So the honest summary for IPv4 on the EPYC: `Lookup` takes **17 to 19 ns
-warm, about 45 ns over the whole table**, and 33 to 107 ns for a single
+warm, about 45 ns over the whole table**, and 32 to 97 ns for a single
 isolated lookup, depending on where its nodes are. On the frozen copy:
-**17 to 18 ns warm, about 24 ns over the whole table**, and 26 to 54 ns
+**12 to 14 ns warm, about 20 ns over the whole table**, and 23 to 50 ns
 isolated.
 
 ## Experiments that did not pay

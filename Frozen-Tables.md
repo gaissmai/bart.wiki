@@ -1,12 +1,12 @@
 # 11. Frozen Tables
 
 > **In short:** `Table.Freeze` and `Lite.Freeze` make an immutable copy of a
-> table that can only answer `Lookup` and `Contains`, but with less memory
-> and, once the lookups leave the caches, faster. It is the same trie, compiled into a few flat arrays
+> table that can only answer `Lookup` and `Contains`, but faster and with
+> less memory. It is the same trie, compiled into a few flat arrays
 > without pointers; the first two octets of an address are resolved by
-> one array access, *direct pointing*, and a bit in each slot tells
-> whether the node holds a match, so a lookup reads the prefixes of at
-> most two nodes. Freezing
+> one array access, *direct pointing*, and every node knows the longest
+> match above it, so a lookup keeps nothing on the way down and reads the
+> prefixes of one node only. Freezing
 > is optional: a `Table` or `Lite` does everything on its own, a frozen
 > copy pays off only for large tables that are read far more often than
 > they change. This chapter explains how a frozen table is built, as a
@@ -23,10 +23,12 @@ the next node. These loads depend on each other, the CPU cannot overlap
 them, so every level costs at least one full memory access, and the work
 inside a node sits on that critical path.
 
-The percentages of these steps were measured with the benchmarks of that
-time, which ran their probes in a fixed order. The branch predictor learned
-the lookups, and the gains in the caches look larger than they are; the
-current numbers are in [What it costs, what it gives](#what-it-costs-what-it-gives).
+The frozen table came about in four steps. The percentages of the first
+three were measured with the benchmarks of that time, which ran their
+probes in a fixed order; the branch predictor learned the lookups, and the
+gains in the caches look larger than they are. The fourth step is the
+answer to that. The current numbers are in
+[What it costs, what it gives](#what-it-costs-what-it-gives).
 
 My first guess was that the pointers make it worse: every slot of a
 `Table` node is an interface value, and every fringe and leaf is an
@@ -45,14 +47,36 @@ The third step removed reads of nodes that hold no match. Back then
 `Table.Lookup` learned which nodes on the path hold a match by reading
 their prefixes, on the way back up, until one of them matched; for an
 address without a match all these reads were for nothing. A frozen table
-knows on the way down which nodes hold a match: one bit in each slot,
-computed once by `Freeze`, see [the covered bit](#the-covered-bit). That
-made a lookup without a match another 20% faster, a lookup in IPv6 host
-routes 42%. `Table` has since taken the idea over in its own form, a
-bitset of covered octets per node, kept up to date by insert and delete
+knew on the way down which nodes hold a match: one bit in each slot
+entry, the covered bit, computed once by `Freeze`. That made a lookup
+without a match another 20% faster, a lookup in IPv6 host routes 42%.
+`Table` has since taken the idea over in its own form, a bitset of
+covered octets per node, kept up to date by insert and delete
 ([chapter 5](Popcount-Compression#the-node)).
 
-Why not put that array into `Table` itself? A `Table` is mutable and
+The fourth step came with honest benchmarks. Once they drew their probes
+in a random order, the frozen copy was hardly faster than the `Table` in
+the caches, 3% for IPv4 hits instead of 30%. Without direct pointing it
+was even slower than the `Table`, by 45%. My guess was the memory: flat
+arrays, many nodes, cache misses. The hardware counters said otherwise:
+the frozen copy had *fewer* cache misses than the `Table`, but more
+mispredicted branches. Each level tested the covered bit of the slot
+entry and, if it was set, remembered the node. With random addresses that
+branch has no pattern, the CPU cannot predict it. And
+the remembered node was one live variable too many: the Go compiler sent
+the depth and the octet through the stack on every level.
+
+The answer is a property of the trie. A node has exactly one path from
+the root, so the longest match of the nodes above it is fixed, and a
+frozen table never changes: `Freeze` computes it once and stores it in
+the node, see [the match above a node](#the-match-above-a-node). The
+descent keeps nothing but the node and the depth, it has no branch on
+matches, and it reads the prefixes of one node only, the one where it
+ends. The covered bit was no longer needed. A lookup with a match got 28%
+faster for IPv4 and 20% for IPv6, and the frozen copy is now clearly
+faster than the `Table` in the caches too.
+
+Why not put the array of direct pointing into `Table` itself? A `Table` is mutable and
 persistent. A persistent update copies the path it changes; with a direct
 pointing array it would have to copy 512 KiB on every update, and every
 function that changes the trie, from `Insert` to `Union` and
@@ -85,8 +109,8 @@ There are six arrays:
 
 | array | element | what it holds |
 |---|---|---|
-| `hot` | 64 bytes per node | what the descent reads: the slot bitset, where the slots are, the number of prefixes |
-| `cold` | 48 bytes per node | the prefix bitset and where the prefix values are, read only at the end of a lookup, for at most two nodes |
+| `hot` | 64 bytes per node | what the descent reads: the slot bitset, where the slots are, the number of prefixes, the match above the node |
+| `cold` | 48 bytes per node | the prefix bitset and where the prefix values are, read only at the end of a lookup, for one node |
 | `entries` | `uint32` per slot | the slot entries of all nodes, see below |
 | `values` | `T` | the values of all prefixes and fringes |
 | `leaves` | prefix and `T` | the leaves |
@@ -102,8 +126,8 @@ The names come from *hot/cold splitting* (Chilimbi, Davidson and Larus,
 1999), also called structure splitting: the fields read on every access
 are hot and packed into as few cache lines as possible, the rarely read
 fields are cold and kept apart, so that they take no space in the cache.
-With [the covered bit](#the-covered-bit) the cold part got colder still,
-a lookup reads it for at most two nodes.
+With [the match above a node](#the-match-above-a-node) the cold part got
+colder still, a lookup reads it for one node at most.
 
 The pictures in this chapter come from the internal debug dump of a
 frozen table, for the example table of
@@ -111,7 +135,7 @@ frozen table, for the example table of
 the trie in the format of the `Table` dump shown there, and at the end of
 each line where the element is: `n#` the index of a node in `hot` and
 `cold`, `v#` of a value in `values`, `l#` of a leaf, `s#` of a jump, and
-`covered` for [the covered bit](#the-covered-bit).
+`above v#` for [the match above a node](#the-match-above-a-node).
 
 ![The example trie of chapter 8 as dump of the frozen table, with the indices into the arrays](images/frozen-dump-tree.svg)
 
@@ -176,7 +200,7 @@ no bit below it in that word, so its value is v#2.
 
 A slot of a `Table` node is an interface value, and the lookup asks for
 its type. In a frozen table a slot entry is an `uint32`: the **kind** in
-the top 2 bits, the **covered bit**, and an **index** in the other 29.
+the top 2 bits and an **index** in the other 30.
 
 ![The bit layout of a slot entry and of a direct pointing entry](images/frozen-entry.svg)
 
@@ -191,24 +215,29 @@ A fringe in a `Table` is a heap object that holds only a value. Frozen, it
 is just the index of its value in `values`: a fringe match is one load,
 and 70% of the IPv4 lookups in the full table end at a fringe.
 
-## The covered bit
+## The match above a node
 
-The covered bit of a slot is set if a prefix of the node covers the octet
-of the slot. It is the test `Table.Contains` makes in every node it
-passes: intersect the prefix bitset with the precomputed ancestors of the
-octet ([chapter 4](The-Bitset-Trick)), any common bit is a match. A frozen
-table never changes, so `Freeze` makes that test once for every slot and
-stores the answer in the entry.
+In a trie, every node has exactly one path from the root. The prefixes
+on that path that cover the address of the node are therefore fixed, and
+so is the longest of them: the **match above** the node. A lookup that
+ends in a node without a match of its own has that match as its answer.
 
-The descent reads the slot entry anyway, to know where to go next. With
-the bit it also learns, for free, whether the node it is leaving holds a
-match for the address, without reading the prefixes in `cold`. Only an
-empty slot has no entry and no bit; there the descent ends, and the
-prefixes of that one node are read.
+`Freeze` passes it down while it builds the arrays. The root has none.
+Below a slot of node `n`, the match above is the longest prefix of `n`
+that covers the octet of the slot, if there is one, else the match above
+`n`: prefixes of `n` are longer than any above it. That is the
+intersection of [chapter 4](The-Bitset-Trick), done once per node below a
+slot, not on every lookup. It is stored in `hot[n].above`, as index into
+`values` plus one, 0 for none, in 4 of the 12 bytes the hot part had as
+padding to its cache line.
 
-The index loses a bit for it, 29 instead of 30, as many as a direct
-pointing entry has anyway: `Freeze` already checked every index against
-that limit.
+In the example, 10.0.0.0/8 (v#0) covers the octets 1 and 5 of n#1, the
+slots of the node n#2 and of the jump to n#3: both have the match above
+v#0, in the dump `above v#0`.
+
+The `Table` cannot do this. A prefix inserted at the top would change the
+match above every node below it; a persistent update would have to copy
+them all.
 
 ## Direct pointing
 
@@ -294,83 +323,73 @@ does not spread the lookups like for IPv4.
 
 `Frozen.Lookup` descends like `Table.Lookup`
 ([chapter 8](A-Lookup-Step-by-Step)) and returns at a fringe or a
-matching leaf. Like `Table.Lookup` it keeps one node, `best`, and finds
-it without reading prefixes: `best` is the deepest node passed whose slot
-entry has the covered bit. In a `Table` that bit is in the node, here it
-is in the slot entry the descent loads anyway. With direct pointing it
-starts at depth 2, or at the target of a jump:
+matching leaf. Unlike `Table.Lookup` it keeps nothing on the way down,
+neither a node with a match nor a bit to test: with direct pointing it
+starts at depth 2, or at the target of a jump.
 
 1. `key` from the first two octets, `e = dir[key]`.
 2. `dirMiss`: no match. `dirValue`: the value, done. `dirLeaf`: if the
-   leaf matches, its value, else the fallback. `dirSkip`: if the address
-   is below the jump, continue at its target, else the fallback.
-   `dirNode`: continue at that node, depth 2. For the last three,
-   `fallback[key]` is read now, before the descent, and used only at the
-   end.
+   leaf matches, its value, else `fallback[key]`. `dirSkip`: if the
+   address is below the jump, continue at its target, else
+   `fallback[key]`. `dirNode`: continue at that node, depth 2.
 3. The descent: in node `n`, the slot of the octet of this depth, in three
-   steps as above. If the entry has the covered bit, `n` becomes `best`.
-   A node: one level deeper. A fringe: done. A leaf: check it, then stop.
-   A jump: check it and continue at its target, or stop.
-4. An empty slot ends the descent in a node whose prefixes have no covered
-   bit to tell about them. If it has prefixes (`hot[n].npfx`), intersect
-   its prefix bitset with the ancestors of the octet, as in
-   [chapter 4](The-Bitset-Trick); the highest bit is the longest match.
-   This node is deeper than `best`, its match wins.
-5. Otherwise the longest match is in `best`: the same intersection, and it
-   always hits.
-6. No `best`: `fallback[key]`, the match of depth 0 and 1, or no match.
+   steps as above. A node: one level deeper. A fringe: done. A leaf: check
+   it; if it does not match, stop. A jump: check it and continue at its
+   target, or stop. An empty slot: stop.
+4. The descent stops in a node `n`. Its prefixes are the longest left: if
+   it has any (`hot[n].npfx`), intersect its prefix bitset with the
+   ancestors of the octet, as in [chapter 4](The-Bitset-Trick); the
+   highest bit is the longest match.
+5. Otherwise the match above `n`, `hot[n].above`, or no match.
+
+The match of depth 0 and 1 needs no extra variable either: it is the
+match above the node at depth 2 where the descent starts. Only a leaf or
+jump in `dir` that does not match needs `fallback[key]`.
 
 Three lookups in the example table show three of the ways a lookup ends.
-The table is small, so they start at the root, step 3 to 6.
+The table is small, so they start at the root, step 3 to 5.
 
-**10.1.7.9** ends at a fringe. The slot 1 of n#1 has the covered bit, so
-n#1 becomes `best`; slot 7 of n#2 has it too, so n#2 replaces it. But a
-fringe returns at once: the fringe 10.1.7.0/24 is the answer, v#3. No
-prefix is read, `cold` is not touched.
+**10.1.7.9** ends at a fringe. The descent goes through n#1 and n#2 to
+the fringe 10.1.7.0/24 in slot 7 of n#2: the answer, v#3. No prefix is
+read, `cold` is not touched.
 
 ![The lookup of 10.1.7.9 ends at a fringe](images/frozen-lookup-fringe.svg)
 
-**10.1.3.1** ends in the empty slot 3 of n#2. Its prefixes have no
-covered bit to tell about them, so they are read: 10.1.2.0/23 covers the
-octet 3 and is deeper than anything in `best`, the answer is v#2.
+**10.1.3.1** ends in the empty slot 3 of n#2. Its prefixes are read:
+10.1.2.0/23 covers the octet 3, the answer is v#2. The match above n#2,
+v#0, is shorter and not needed.
 
 ![The lookup of 10.1.3.1 ends in an empty slot of n#2, whose prefixes match](images/frozen-lookup-end.svg)
 
-**10.5.6.10** passes the jump to n#3, its slot 5 in n#1 has the covered
-bit, so n#1 is `best`. In n#3 the slot 10 is empty and neither /26
-covers .10, the end node misses. Then the prefixes of `best` are read,
-and they always hit: 10.0.0.0/8, v#0. `Table.Lookup` finds the same
-`best` the same way. At the end it even reads one set of prefixes less:
-it asks the covered bitset of n#3 first, which says that nothing covers
-.10, and reads only the prefixes of n#1. The frozen table has a covered
-bit only in the entries of occupied slots, for the empty slot 10 there is
-none. It is faster anyway, by its layout: flat arrays, no interface and
-type switch per slot, the hot parts packed into one cache line per node.
+**10.5.6.10** passes the jump to n#3. In n#3 the slot 10 is empty and
+neither /26 covers .10, the end node misses. The answer is the match
+above n#3, v#0, the value of 10.0.0.0/8: read from `hot[n#3]`, which the
+descent has just loaded. `Table.Lookup` remembers n#1 on the way down
+and reads its prefixes at the end; the frozen table reads one set of
+prefixes, n#3, and none of n#1.
 
-![The lookup of 10.5.6.10 finds nothing in n#3 and takes the match of best, n#1](images/frozen-lookup-best.svg)
+![The lookup of 10.5.6.10 finds nothing in n#3 and takes the match above it](images/frozen-lookup-above.svg)
 
-With direct pointing the same lookup would read `dir[10.5]`, the jump s#0
-with the fallback v#0. The descent starts at n#3 and passes no covered
-slot, `best` stays empty, n#3 misses the same way, and the fallback v#0 is
-the answer.
+With direct pointing the same lookup would read `dir[10.5]`, the jump s#0.
+The address is below it, the descent starts at n#3, misses the same way,
+and the answer is again the match above n#3.
 
-So `cold` is read for at most two nodes: the end node, which may miss,
-and `best`, which always hits. `best` is node index and octet packed into one `uint64`: the loop
-is on the critical path of every level, and with one more live variable
-the Go compiler ran out of registers and sent the next node index through
-the stack, which cost 2.5 ns per level on a long path.
+So `cold` is read for one node at most, the end node. The loop has only
+`n` and `d` live, which fit the registers: the Go compiler keeps them
+there on every level, and the CPU has no branch to mispredict on whether
+a node holds a match.
 
 ## Contains
 
 `Contains` only needs to know whether any prefix matches, not which one is
-the longest. It stops at the first slot entry with the covered bit, and
-when the descent ends in an empty slot it tests the prefixes of that last
-node: the only read of `cold`, where `Table.Contains` tests the prefixes
-of every node on the way down. With
-direct pointing there is a shortcut that pays for ACLs: if `fallback[key]`
-is not 0, a prefix of depth 0 or 1 matches, and the answer is `true` after
-a single array access. An ACL with many short prefixes, /8, /12, /16,
-hits that case most of the time.
+the longest. It descends like `Lookup` and asks at the end node: is there
+a match above it, or does one of its prefixes cover the octet? That is
+the only read of `cold`, where `Table.Contains` tests the prefixes of
+every node on the way down.
+
+It could stop earlier, at the first node with a match above. But that is
+the test per level, the branch without a pattern; the descent to the end
+without it is faster, clearly so for IPv4 hits.
 
 `Lite.Freeze` freezes the `Table[struct{}]` inside a `Lite` and wraps it as
 a `LiteFrozen`, which has only `Contains`. Its `values` is a slice of empty
@@ -389,8 +408,9 @@ structs, it takes no memory.
    the recursion, so that it stays contiguous; the nodes below append
    their own runs behind it. Then each slot is filled: a node recursively,
    a fringe as the index of its value, a leaf and a jump as entries in
-   `leaves` and `skips`; and the covered bit, from the prefixes of this
-   node and the octet of the slot.
+   `leaves` and `skips`. A node below the slot, directly or behind a
+   jump, gets its match above: the longest prefix of this node covering
+   the octet of the slot, else the match above this node.
 4. The hot and cold part are assembled in local variables and stored at
    the end, by index, because the recursion may have reallocated the
    arrays.
@@ -418,9 +438,9 @@ order:
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| `Lookup` in the caches, `Table` → `Frozen`, match / miss | −3% / +5% | −6% / −2% |
-| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −45% / −50% | |
-| `Contains` in the caches, `Lite` → `LiteFrozen`, match / miss | −6% / −5% | −5% / −5% |
+| `Lookup` in the caches, `Table` → `Frozen`, match / miss | −31% / −4% | −25% / −4% |
+| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −54% / −45% | |
+| `Contains` in the caches, `Lite` → `LiteFrozen`, match / miss | −37% / −6% | −5% / −3% |
 | bytes per prefix, `Table` → `Frozen` | 28.6 → 13.9 | 49.4 → 30.3 |
 | bytes per prefix, `Lite` → `LiteFrozen` | 19.4 → 5.9 | 40.6 → 22.2 |
 
@@ -428,14 +448,14 @@ Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
 for a `Lite`; with pointers every value stored costs a write barrier of
 the garbage collector.
 
-In the caches the frozen copy is hardly faster than the `Table`. It saves
-memory accesses, and in the caches they are cheap. Its walk through flat
-arrays even costs more per level than the walk of the `Table`: measured
-without direct pointing, a frozen copy of the full IPv4 table is slower
-in the caches than the `Table`, and direct pointing, a quarter to a third
-faster at every size, just makes up for it. The frozen copy gains where the table
-no longer fits into the caches: over the whole table it is almost twice
-as fast, its latency half, with half the memory.
+An address with a match is found 31% faster for IPv4 and 25% for IPv6,
+in the caches. An address without a match rarely gets past the first
+levels, in the `Table` as in the frozen copy, the gain is small. Where
+the table no longer fits into the caches, the frozen copy is more than
+twice as fast over the whole table, with half the memory. Direct pointing
+is worth a quarter to a third at every size. For IPv6 hits `Contains`
+gains little: the early stop of `Table.Contains` at the first match pays
+off there about as much as the missing branch.
 
 The gap to a pure forwarding structure like Poptrie gets smaller, but does
 not close: Poptrie resolves 18 bits instead of 16 and has 16-bit leaves

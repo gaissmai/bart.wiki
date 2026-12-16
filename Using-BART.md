@@ -72,9 +72,9 @@ the same speed, with an API without values.
 
 `Freeze` turns a `Table` into a `Frozen` and a `Lite` into a `LiteFrozen`:
 an immutable copy that answers only `Lookup` and `Contains` (`LiteFrozen`
-only `Contains`), with about half the memory, a third for a `Lite`, and
-over the whole table about 45% faster; in the caches it is hardly
-faster. Freezing is optional, a `Table` or `Lite` does everything
+only `Contains`), with about half the memory, a third for a `Lite`,
+about 30% faster for IPv4 lookups with a match in the caches and twice as
+fast over the whole table. Freezing is optional, a `Table` or `Lite` does everything
 on its own; a frozen copy pays off for large tables that are read far
 more often than they change. Then think of the `Table` as the RIB of a
 router, complete and updatable, and of the frozen copy as its FIB,
@@ -348,9 +348,9 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | prefixes | 1,079,475 | 263,049 |
 | memory, `Lite` / `Table[*T]` | 20 / 29 MiB | 10 / 12 MiB |
 | memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
-| `Contains`, warm, `Lite` / `LiteFrozen` | 15 / 14 ns | 27 / 26 ns |
-| `Lookup`, warm, `Table` / `Frozen` | 17 / 17 ns | 37 / 34 ns |
-| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 45 / 24 ns | |
+| `Contains`, warm, `Lite` / `LiteFrozen` | 15 / 10 ns | 27 / 26 ns |
+| `Lookup`, warm, `Table` / `Frozen` | 18 / 12 ns | 37 / 28 ns |
+| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 44 / 20 ns | |
 | one persistent update | 5.1 µs | 2.9 µs |
 | 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
 | `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |
@@ -372,8 +372,8 @@ nanoseconds. On one core of the EPYC that gives, roughly, for `Lookup` on
 
 | lookups per second, one core | IPv4 | IPv6 |
 |---|---:|---:|
-| warm, `Table` / `Frozen` | 80–130 / 120–130 million | 45–60 / 55–85 million |
-| random addresses over the whole table, `Table` / `Frozen` | about 23 / 42 million | not measured |
+| warm, `Table` / `Frozen` | 55–125 / 80–130 million | 27–39 / 36–40 million |
+| random addresses over the whole table, `Table` / `Frozen` | about 23 / 50 million | not measured |
 
 For comparison, 10 Gbit/s Ethernet with the smallest packets is 14.9
 million packets per second. These numbers are for the lookup alone, in a

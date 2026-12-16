@@ -56,18 +56,18 @@
 <text x="24" y="104" class="dump" xml:space="preserve"><tspan class="tm">● 0.0.0.0/0  depth 0  </tspan><tspan class="tma">n#0</tspan></text>
 <text x="24" y="123" class="dump" xml:space="preserve"><tspan class="tm">└─[10] node  10.0.0.0/8  depth 1  </tspan><tspan class="tma">n#1</tspan></text>
 <text x="24" y="142" class="dump" xml:space="preserve"><tspan class="tm">   │     10.0.0.0/8  </tspan><tspan class="tmh">v#0</tspan></text>
-<text x="24" y="161" class="dump" xml:space="preserve"><tspan class="tm">   ├─[1] node  10.1.0.0/16  depth 2  </tspan><tspan class="tma">n#2</tspan><tspan class="tm"> </tspan><tspan class="tmw">covered</tspan></text>
+<text x="24" y="161" class="dump" xml:space="preserve"><tspan class="tm">   ├─[1] node  10.1.0.0/16  depth 2  </tspan><tspan class="tma">n#2</tspan><tspan class="tm">  </tspan><tspan class="tmw">above v#0</tspan></text>
 <text x="24" y="180" class="dump" xml:space="preserve"><tspan class="tm">   │  │     10.1.0.0/16  </tspan><tspan class="tmh">v#1</tspan></text>
 <text x="24" y="199" class="dump" xml:space="preserve"><tspan class="tm">   │  │     10.1.2.0/23  </tspan><tspan class="tmh">v#2</tspan></text>
-<text x="24" y="218" class="dump" xml:space="preserve"><tspan class="tm">   │  └─[7] fringe  10.1.7.0/24  </tspan><tspan class="tmh">v#3</tspan><tspan class="tm"> </tspan><tspan class="tmw">covered</tspan></text>
-<text x="24" y="237" class="dump" xml:space="preserve"><tspan class="tm">   ├─[5] skip 6 ⇒ node  10.5.6.0/24  depth 3  </tspan><tspan class="tma">s#0 n#3</tspan><tspan class="tm"> </tspan><tspan class="tmw">covered</tspan></text>
+<text x="24" y="218" class="dump" xml:space="preserve"><tspan class="tm">   │  └─[7] fringe  10.1.7.0/24  </tspan><tspan class="tmh">v#3</tspan></text>
+<text x="24" y="237" class="dump" xml:space="preserve"><tspan class="tm">   ├─[5] skip 6 ⇒ node  10.5.6.0/24  depth 3  </tspan><tspan class="tma">s#0 n#3</tspan><tspan class="tm">  </tspan><tspan class="tmw">above v#0</tspan></text>
 <text x="24" y="256" class="dump" xml:space="preserve"><tspan class="tm">   │        10.5.6.64/26  </tspan><tspan class="tmh">v#4</tspan></text>
 <text x="24" y="275" class="dump" xml:space="preserve"><tspan class="tm">   │        10.5.6.128/26  </tspan><tspan class="tmh">v#5</tspan></text>
-<text x="24" y="294" class="dump" xml:space="preserve"><tspan class="tm">   └─[20] leaf  10.20.30.0/24  </tspan><tspan class="tma">l#0</tspan><tspan class="tm"> </tspan><tspan class="tmw">covered</tspan></text>
+<text x="24" y="294" class="dump" xml:space="preserve"><tspan class="tm">   └─[20] leaf  10.20.30.0/24  </tspan><tspan class="tma">l#0</tspan></text>
 <text x="20" y="331" class="tma">■</text>
 <text x="36" y="331" class="ts" text-anchor="start">n# node in hot and cold, s# skip, l# leaf</text>
 <text x="330" y="331" class="tmh">■</text>
 <text x="346" y="331" class="ts" text-anchor="start">v# index in values</text>
 <text x="20" y="351" class="tmw">■</text>
-<text x="36" y="351" class="ts" text-anchor="start">covered bit</text>
+<text x="36" y="351" class="ts" text-anchor="start">above: the match above the node, as index in values</text>
 </svg>
