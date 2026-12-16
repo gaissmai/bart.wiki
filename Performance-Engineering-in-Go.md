@@ -448,18 +448,19 @@ at the first covering prefix, and in a synthetic table full of short
 prefixes that is almost always near the root. Each table is also frozen
 and measured, the frozen copy needs about 70% of the memory. The 1M probes
 are read in order, too many to learn; measured again with the current
-benchmarks, the numbers are the same. The frozen columns are from before
-[the match above a node](Frozen-Tables#the-match-above-a-node).
+benchmarks and after [the match above a node](Frozen-Tables#the-match-above-a-node),
+the numbers are about the same: out of the caches the misses set the
+time.
 
 | prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 8,192 | 0.7 MiB | 17 ns | 28 ns | 1.0 MiB | 13 ns | 20 ns |
+| 8,192 | 0.7 MiB | 16 ns | 26 ns | 1.0 MiB | 13 ns | 20 ns |
 | 65,536 | 3.7 MiB | 23 ns | 43 ns | 2.9 MiB | 19 ns | 34 ns |
-| 131,072 | 7.5 MiB | 25 ns | 48 ns | 5.3 MiB | 21 ns | 40 ns |
-| 262,144 | 15.3 MiB | 31 ns | 56 ns | 11.0 MiB | 23 ns | 46 ns |
-| 524,288 | 36 MiB | 82 ns | 133 ns | 25 MiB | 38 ns | 75 ns |
-| 1,048,576 | 87 MiB | 170 ns | 320 ns | 57 MiB | 98 ns | 201 ns |
-| 4,194,304 | 287 MiB | 259 ns | 509 ns | 194 MiB | 195 ns | 397 ns |
+| 131,072 | 7.5 MiB | 25 ns | 46 ns | 5.3 MiB | 20 ns | 39 ns |
+| 262,144 | 15.3 MiB | 31 ns | 57 ns | 11.0 MiB | 24 ns | 46 ns |
+| 524,288 | 36 MiB | 81 ns | 145 ns | 25 MiB | 35 ns | 64 ns |
+| 1,048,576 | 87 MiB | 173 ns | 316 ns | 57 MiB | 101 ns | 200 ns |
+| 4,194,304 | 287 MiB | 256 ns | 513 ns | 194 MiB | 194 ns | 419 ns |
 
 ![Lookup time over the table size](images/cache-size.svg)
 
@@ -475,7 +476,7 @@ IPv6 table with 13 MB far below.
 Drawn over the size, the frozen copies lie almost on the curves of the
 tables: what counts beyond the L2 is the number of bytes. A frozen copy
 gains most where its smaller size keeps it in a cache the table no
-longer fits into: at 524k prefixes, 25 instead of 36 MiB, it is 53%
+longer fits into: at 524k prefixes, 25 instead of 36 MiB, it is 57%
 faster. In main memory the gain shrinks to about 25%: direct pointing
 saves the top levels, which stay in the cache anyway, the deep levels miss
 for both.

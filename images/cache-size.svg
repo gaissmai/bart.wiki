@@ -78,54 +78,54 @@
 <text x="138.0" y="64" class="tac" text-anchor="start">L2, 1 MB per core</text>
 <line x1="392.0" y1="360" x2="392.0" y2="50" class="ac" stroke-dasharray="3 4" stroke-width="1.5"/>
 <text x="398.0" y="64" class="tac" text-anchor="start">L3, 32 MB per CCX</text>
-<polyline points="109.4,343.4 146.4,340.2 184.0,336.9 229.2,334.2 283.6,331.6 336.8,326.7 400.8,280.5 467.1,169.1 517.7,100.3 556.6,56.4" fill="none" stroke="#0969da" stroke-width="2.5"/>
-<circle cx="109.4" cy="343.4" r="3" fill="#0969da"/>
-<circle cx="146.4" cy="340.2" r="3" fill="#0969da"/>
-<circle cx="184.0" cy="336.9" r="3" fill="#0969da"/>
-<circle cx="229.2" cy="334.2" r="3" fill="#0969da"/>
-<circle cx="283.6" cy="331.6" r="3" fill="#0969da"/>
-<circle cx="336.8" cy="326.7" r="3" fill="#0969da"/>
-<circle cx="400.8" cy="280.5" r="3" fill="#0969da"/>
-<circle cx="467.1" cy="169.1" r="3" fill="#0969da"/>
-<circle cx="517.7" cy="100.3" r="3" fill="#0969da"/>
-<circle cx="556.6" cy="56.4" r="3" fill="#0969da"/>
-<text x="566.6274208246558" y="60.438461538461524" class="ts" text-anchor="start">Table chase</text>
-<polyline points="133.0,348.3 153.3,347.4 177.9,343.2 212.0,339.8 257.2,336.4 311.8,332.7 373.0,315.2 435.0,240.0 488.0,167.5 527.2,123.4" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
-<circle cx="133.0" cy="348.3" r="3" fill="#1a7f37"/>
-<circle cx="153.3" cy="347.4" r="3" fill="#1a7f37"/>
-<circle cx="177.9" cy="343.2" r="3" fill="#1a7f37"/>
-<circle cx="212.0" cy="339.8" r="3" fill="#1a7f37"/>
-<circle cx="257.2" cy="336.4" r="3" fill="#1a7f37"/>
-<circle cx="311.8" cy="332.7" r="3" fill="#1a7f37"/>
-<circle cx="373.0" cy="315.2" r="3" fill="#1a7f37"/>
-<circle cx="435.0" cy="240.0" r="3" fill="#1a7f37"/>
-<circle cx="488.0" cy="167.5" r="3" fill="#1a7f37"/>
-<circle cx="527.2" cy="123.4" r="3" fill="#1a7f37"/>
-<text x="537.1954677937306" y="127.44615384615383" class="ts" text-anchor="start">Frozen chase</text>
-<polyline points="109.4,349.9 146.4,348.9 184.0,347.4 229.2,346.6 283.6,344.8 336.8,341.7 400.8,311.0 467.1,258.5 517.7,226.1 556.6,205.5" fill="none" stroke="#0969da" stroke-width="2.5" stroke-dasharray="6 4"/>
-<circle cx="109.4" cy="349.9" r="3" fill="#0969da"/>
-<circle cx="146.4" cy="348.9" r="3" fill="#0969da"/>
-<circle cx="184.0" cy="347.4" r="3" fill="#0969da"/>
-<circle cx="229.2" cy="346.6" r="3" fill="#0969da"/>
+<polyline points="109.3,344.3 146.4,340.3 184.0,336.8 229.2,334.6 283.6,332.6 336.8,326.3 400.8,273.7 467.1,171.3 517.7,96.5 556.6,54.1" fill="none" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="109.3" cy="344.3" r="3" fill="#0969da"/>
+<circle cx="146.4" cy="340.3" r="3" fill="#0969da"/>
+<circle cx="184.0" cy="336.8" r="3" fill="#0969da"/>
+<circle cx="229.2" cy="334.6" r="3" fill="#0969da"/>
+<circle cx="283.6" cy="332.6" r="3" fill="#0969da"/>
+<circle cx="336.8" cy="326.3" r="3" fill="#0969da"/>
+<circle cx="400.8" cy="273.7" r="3" fill="#0969da"/>
+<circle cx="467.1" cy="171.3" r="3" fill="#0969da"/>
+<circle cx="517.7" cy="96.5" r="3" fill="#0969da"/>
+<circle cx="556.6" cy="54.1" r="3" fill="#0969da"/>
+<text x="566.6" y="58.1" class="ts" text-anchor="start">Table chase</text>
+<polyline points="133.0,347.8 153.3,345.9 177.9,343.0 212.0,340.0 257.2,336.7 311.7,332.5 373.0,321.8 435.0,240.8 488.0,158.5 527.2,110.3" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+<circle cx="133.0" cy="347.8" r="3" fill="#1a7f37"/>
+<circle cx="153.3" cy="345.9" r="3" fill="#1a7f37"/>
+<circle cx="177.9" cy="343.0" r="3" fill="#1a7f37"/>
+<circle cx="212.0" cy="340.0" r="3" fill="#1a7f37"/>
+<circle cx="257.2" cy="336.7" r="3" fill="#1a7f37"/>
+<circle cx="311.7" cy="332.5" r="3" fill="#1a7f37"/>
+<circle cx="373.0" cy="321.8" r="3" fill="#1a7f37"/>
+<circle cx="435.0" cy="240.8" r="3" fill="#1a7f37"/>
+<circle cx="488.0" cy="158.5" r="3" fill="#1a7f37"/>
+<circle cx="527.2" cy="110.3" r="3" fill="#1a7f37"/>
+<text x="537.2" y="114.3" class="ts" text-anchor="start">Frozen chase</text>
+<polyline points="109.3,350.3 146.4,349.1 184.0,347.3 229.2,346.4 283.6,344.8 336.8,341.5 400.8,311.7 467.1,256.7 517.7,225.0 556.6,207.2" fill="none" stroke="#0969da" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="109.3" cy="350.3" r="3" fill="#0969da"/>
+<circle cx="146.4" cy="349.1" r="3" fill="#0969da"/>
+<circle cx="184.0" cy="347.3" r="3" fill="#0969da"/>
+<circle cx="229.2" cy="346.4" r="3" fill="#0969da"/>
 <circle cx="283.6" cy="344.8" r="3" fill="#0969da"/>
-<circle cx="336.8" cy="341.7" r="3" fill="#0969da"/>
-<circle cx="400.8" cy="311.0" r="3" fill="#0969da"/>
-<circle cx="467.1" cy="258.5" r="3" fill="#0969da"/>
-<circle cx="517.7" cy="226.1" r="3" fill="#0969da"/>
-<circle cx="556.6" cy="205.5" r="3" fill="#0969da"/>
-<text x="566.6274208246558" y="209.53653846153844" class="ts" text-anchor="start">Table lookup</text>
-<polyline points="133.0,352.4 153.3,351.7 177.9,349.5 212.0,348.7 257.2,347.6 311.8,346.3 373.0,337.2 435.0,301.5 488.0,266.4 527.2,243.5" fill="none" stroke="#1a7f37" stroke-width="2.5" stroke-dasharray="6 4"/>
-<circle cx="133.0" cy="352.4" r="3" fill="#1a7f37"/>
-<circle cx="153.3" cy="351.7" r="3" fill="#1a7f37"/>
-<circle cx="177.9" cy="349.5" r="3" fill="#1a7f37"/>
+<circle cx="336.8" cy="341.5" r="3" fill="#0969da"/>
+<circle cx="400.8" cy="311.7" r="3" fill="#0969da"/>
+<circle cx="467.1" cy="256.7" r="3" fill="#0969da"/>
+<circle cx="517.7" cy="225.0" r="3" fill="#0969da"/>
+<circle cx="556.6" cy="207.2" r="3" fill="#0969da"/>
+<text x="566.6" y="211.2" class="ts" text-anchor="start">Table lookup</text>
+<polyline points="133.0,352.3 153.3,351.3 177.9,349.6 212.0,348.7 257.2,348.2 311.7,345.9 373.0,339.1 435.0,299.8 488.0,263.4 527.2,244.5" fill="none" stroke="#1a7f37" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="133.0" cy="352.3" r="3" fill="#1a7f37"/>
+<circle cx="153.3" cy="351.3" r="3" fill="#1a7f37"/>
+<circle cx="177.9" cy="349.6" r="3" fill="#1a7f37"/>
 <circle cx="212.0" cy="348.7" r="3" fill="#1a7f37"/>
-<circle cx="257.2" cy="347.6" r="3" fill="#1a7f37"/>
-<circle cx="311.8" cy="346.3" r="3" fill="#1a7f37"/>
-<circle cx="373.0" cy="337.2" r="3" fill="#1a7f37"/>
-<circle cx="435.0" cy="301.5" r="3" fill="#1a7f37"/>
-<circle cx="488.0" cy="266.4" r="3" fill="#1a7f37"/>
-<circle cx="527.2" cy="243.5" r="3" fill="#1a7f37"/>
-<text x="537.1954677937306" y="247.51153846153846" class="ts" text-anchor="start">Frozen lookup</text>
+<circle cx="257.2" cy="348.2" r="3" fill="#1a7f37"/>
+<circle cx="311.7" cy="345.9" r="3" fill="#1a7f37"/>
+<circle cx="373.0" cy="339.1" r="3" fill="#1a7f37"/>
+<circle cx="435.0" cy="299.8" r="3" fill="#1a7f37"/>
+<circle cx="488.0" cy="263.4" r="3" fill="#1a7f37"/>
+<circle cx="527.2" cy="244.5" r="3" fill="#1a7f37"/>
+<text x="537.2" y="248.5" class="ts" text-anchor="start">Frozen lookup</text>
 <text x="377.5730485783334" y="252.69230769230768" class="ts" text-anchor="end">Tier-1 IPv4: Table 29 MiB,</text>
 <text x="377.5730485783334" y="267.6923076923077" class="ts" text-anchor="end">Frozen 14 MiB</text>
 <line x1="383.5730485783334" y1="258.65384615384613" x2="383.5730485783334" y2="318.2692307692308" class="lnd"/>
