@@ -230,6 +230,10 @@ What is new in BART, to my knowledge, and my own work:
 - P. Gupta, S. Lin, N. McKeown: *Routing Lookups in Hardware at Memory
   Access Speeds*, IEEE INFOCOM 1998, vol. 3, pp. 1240–1247, DIR-24-8,
   [doi:10.1109/INFCOM.1998.662938](https://doi.org/10.1109/INFCOM.1998.662938)
+- B. Lampson, V. Srinivasan, G. Varghese: *IP Lookups Using Multiway and
+  Multicolumn Search*, IEEE INFOCOM 1998, and IEEE/ACM Transactions on
+  Networking 7(3), 1999, pp. 324–334, binary search on disjoint ranges,
+  [ToN99.pdf](https://cseweb.ucsd.edu/~varghese/PAPERS/ToN99.pdf)
 - T. M. Chilimbi, B. Davidson, J. R. Larus: *Cache-Conscious Structure
   Definition*, ACM SIGPLAN PLDI 1999, pp. 13–24, hot/cold splitting,
   [doi:10.1145/301618.301635](https://doi.org/10.1145/301618.301635)

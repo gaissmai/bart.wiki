@@ -69,10 +69,14 @@ address, and the map
 itself needs much more memory than the prefixes.
 
 **Sorting** helps for many range problems: sort the ranges, then binary
-search. But nested ranges don't have a single order that answers "which is
-the innermost range containing this point?" in one search. A sorted list
-answers "which ranges start before this address?", not "which of them is
-the most specific one that still contains it?".
+search. Nested ranges have no single order that finds the innermost one in
+one search, but they can be cut beforehand into disjoint ranges, each with
+the value of the innermost prefix that covers it, as Lampson, Srinivasan
+and Varghese did in 1998. Then one binary search finds the longest match,
+in little memory, and some libraries do just that. The price is the
+updates: a short prefix that comes or goes can change the values of many
+ranges, so the table is rebuilt instead. And a million ranges are about 20
+dependent steps per lookup, fast in the caches, much slower out of them.
 
 ## What is needed
 
