@@ -51,7 +51,7 @@
 </defs>
 <text x="20" y="24" class="tb" text-anchor="start">The same table in its arrays: each node a run in entries, its values a run in values.</text>
 <rect x="12" y="44" width="726" height="339" rx="4" class="bx"/>
-<text x="24" y="66" class="dump" xml:space="preserve"><tspan class="tm">arrays  hot 4 × 64 B  cold 4 × 48 B  entries 5  values 6  leaves 1  skips 1</tspan></text>
+<text x="24" y="66" class="dump" xml:space="preserve"><tspan class="tm">arrays  nodes 4 × 112 B  entries 5  values 6  leaves 1  skips 1</tspan></text>
 <text x="24" y="85" class="dump" xml:space="preserve"><tspan class="tmd">n#0  slots [10]  slotIdx [0 1 1 1]  npfx 0  prefixes []  pfxIdx [0 0 0 0]  IPv4 root</tspan></text>
 <text x="24" y="104" class="dump" xml:space="preserve"><tspan class="tmd">      slot 10  e#0  node n#1</tspan></text>
 <text x="24" y="123" class="dump" xml:space="preserve"><tspan class="tm">n#1  slots [1 5 20]  slotIdx [</tspan><tspan class="tma">1</tspan><tspan class="tm"> 4 4 4]  npfx 1  prefixes [1]  pfxIdx [0 1 1 1]</tspan></text>

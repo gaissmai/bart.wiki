@@ -55,7 +55,7 @@
 <text x="160" y="96" class="ts" text-anchor="start">kind, 2 bits</text>
 <text x="160" y="120" class="tm" text-anchor="start">00₂</text>
 <text x="220" y="120" class="tm" text-anchor="start">kindNode</text>
-<text x="360" y="120" class="ts" text-anchor="start">index into hot and cold: the next node</text>
+<text x="360" y="120" class="ts" text-anchor="start">index into nodes: the next node</text>
 <text x="160" y="140" class="tm" text-anchor="start">01₂</text>
 <text x="220" y="140" class="tmh" text-anchor="start">kindFringe</text>
 <text x="360" y="140" class="ts" text-anchor="start">index into values: the match</text>
@@ -83,7 +83,7 @@
 <text x="360" y="314" class="ts" text-anchor="start">index into values: final</text>
 <text x="160" y="334" class="tm" text-anchor="start">010₂</text>
 <text x="220" y="334" class="tm" text-anchor="start">dirNode</text>
-<text x="360" y="334" class="ts" text-anchor="start">index into hot: continue at depth 2</text>
+<text x="360" y="334" class="ts" text-anchor="start">index into nodes: continue at depth 2</text>
 <text x="160" y="354" class="tm" text-anchor="start">011₂</text>
 <text x="220" y="354" class="tm" text-anchor="start">dirLeaf</text>
 <text x="360" y="354" class="ts" text-anchor="start">index into leaves: check, else the fallback</text>

@@ -189,10 +189,6 @@ BART builds on known ground, and some of it was found before:
   McKeown, 1998) uses 24 bits, DXR (Zec, Rizzo and Mikuc, 2012) 16 to 20,
   Poptrie 18. BART uses 16 bits, but only in frozen tables, see
   [11. Frozen Tables](Frozen-Tables).
-- **Hot/cold splitting** of a data structure for the cache (Chilimbi,
-  Davidson and Larus, 1999): the frozen tables keep the part of a node
-  that every level reads apart from the prefixes, which only the end of
-  a lookup needs.
 
 What is new in BART, to my knowledge, and my own work:
 
@@ -234,9 +230,6 @@ What is new in BART, to my knowledge, and my own work:
   Multicolumn Search*, IEEE INFOCOM 1998, and IEEE/ACM Transactions on
   Networking 7(3), 1999, pp. 324–334, binary search on disjoint ranges,
   [ToN99.pdf](https://cseweb.ucsd.edu/~varghese/PAPERS/ToN99.pdf)
-- T. M. Chilimbi, B. Davidson, J. R. Larus: *Cache-Conscious Structure
-  Definition*, ACM SIGPLAN PLDI 1999, pp. 13–24, hot/cold splitting,
-  [doi:10.1145/301618.301635](https://doi.org/10.1145/301618.301635)
 - R. P. Draves, C. King, S. Venkatachary, B. D. Zill: *Constructing
   Optimal IP Routing Tables*, IEEE INFOCOM 1999, vol. 1, pp. 88–97, ORTC,
   [MSR-TR-98-59](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-98-59.pdf)

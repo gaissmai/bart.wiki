@@ -105,36 +105,45 @@ same nodes. Only the representation is different.
 
 ![A Table node with pointers and the same node in the flat arrays of a frozen table](images/frozen-layout.svg)
 
-There are six arrays:
+There are five arrays:
 
 | array | element | what it holds |
 |---|---|---|
-| `hot` | 64 bytes per node | what the descent reads: the slot bitset, where the slots are, the number of prefixes, the match above the node |
-| `cold` | 48 bytes per node | the prefix bitset and where the prefix values are, read only at the end of a lookup, for one node |
+| `nodes` | 112 bytes per node | the slot and prefix bitsets, where the slots and the prefix values are, the number of prefixes, the match above the node |
 | `entries` | `uint32` per slot | the slot entries of all nodes, see below |
 | `values` | `T` | the values of all prefixes and fringes |
 | `leaves` | prefix and `T` | the leaves |
 | `skips` | 32 bytes | the jumps of path compression: base, depth, target node |
 
-A node is not a struct somewhere on the heap, it is an index `n`: its hot
-part is `hot[n]`, its cold part `cold[n]`. The split into hot and cold is
-for the cache: the descent reads only `hot[n]`, exactly one cache line,
-and the prefix bitset, which is only needed when the descent ends, does
-not take space in that line.
+A node is not a struct somewhere on the heap, it is an index `n` into
+`nodes`. A level of the descent needs one word of the slot bitset and
+where the slots of that word are in `entries`, nothing else of the node.
+So the node keeps these together, word by word: per bitset word a
+**group** of 16 bytes, the word of the slot bitset, its `slotIdx` and the
+`pfxIdx` of the same word of the prefix bitset. The four groups fill the
+first 64 bytes, the prefix bitset, the match above and the number of
+prefixes follow. A node is 104 bytes of data padded to 112, a multiple
+of 16: a group never crosses a cache line, and a level reads one line,
+without the nodes being aligned to lines.
 
-The names come from *hot/cold splitting* (Chilimbi, Davidson and Larus,
-1999), also called structure splitting: the fields read on every access
-are hot and packed into as few cache lines as possible, the rarely read
-fields are cold and kept apart, so that they take no space in the cache.
-With [the match above a node](#the-match-above-a-node) the cold part got
-colder still, a lookup reads it for one node at most.
+The frozen table had for a long time two arrays instead, a hot part with
+what the descent reads, one cache line, and a cold part with the
+prefixes, after *hot/cold splitting*. It gained little: a level reads
+one line in either layout, and the nodes are a small part of a frozen
+table, 25,657 of them for the full IPv4 table, 2.9 MB of about 15 MB. In
+one array the prefixes of the node where a lookup ends lie in the node
+itself, often in a line the prefetcher has already brought: on synthetic
+tables of 8k to 262k prefixes a lookup got 6 to 21% faster, with the
+same memory. Padded to 128 bytes, the offset of a node would be a shift
+instead of a multiplication by 112, but a table that just fit into the
+L3 did no longer: 37% slower at 524k prefixes.
 
 The pictures in this chapter come from the internal debug dump of a
 frozen table, for the example table of
 [chapter 8](A-Lookup-Step-by-Step). The dump reads the arrays and prints
 the trie in the format of the `Table` dump shown there, and at the end of
-each line where the element is: `n#` the index of a node in `hot` and
-`cold`, `v#` of a value in `values`, `l#` of a leaf, `s#` of a jump, and
+each line where the element is: `n#` the index of a node in `nodes`,
+`v#` of a value in `values`, `l#` of a leaf, `s#` of a jump, and
 `above v#` for [the match above a node](#the-match-above-a-node).
 
 ![The example trie of chapter 8 as dump of the frozen table, with the indices into the arrays](images/frozen-dump-tree.svg)
@@ -155,7 +164,8 @@ bitset words the number of bits in the words below.
 The frozen node goes one step further. All slot entries of a node are a
 contiguous run in the one big `entries` array, so the node does not need
 a slice of its own: it stores for each bitset word the **absolute index**
-in `entries` of its first element, `slotIdx[w]`. The rank cache and the
+in `entries` of its first element, `slotIdx[w]`, in the group of word
+`w`. The rank cache and the
 start of the run are added up once, when the table is frozen. The index
 of slot `i` is then
 
@@ -181,12 +191,12 @@ popcount is 1. So slot 71 is `entries[101 + 1]` = `entries[102]`, the
 third element of the run: slot 3 is at 100, slot 70 at 101, slot 71 at 102,
 slot 200 at 103.
 
-The prefixes work the same way, with `cold[n].prefixes` and
-`cold[n].pfxIdx` pointing into `values`.
+The prefixes work the same way, with the prefix bitset and `pfxIdx[w]`
+pointing into `values`.
 
-The dump can also print the arrays as they are, node by node: the hot and
-cold part, then each prefix with the index of its value and each slot
-with the index of its entry, `e#`.
+The dump can also print the arrays as they are, node by node: the
+bitsets and indices, then each prefix with the index of its value and
+each slot with the index of its entry, `e#`.
 
 ![The arrays of the frozen example table, node by node](images/frozen-dump-arrays.svg)
 
@@ -206,7 +216,7 @@ the top 2 bits and an **index** in the other 30.
 
 | kind | the index points into | the lookup |
 |---|---|---|
-| node | `hot` and `cold` | continues at that node, one level deeper |
+| node | `nodes` | continues at that node, one level deeper |
 | fringe | `values` | is done, the fringe is the match |
 | leaf | `leaves` | checks the prefix of the leaf against the address |
 | skip | `skips` | checks the base of the jump and continues at its target |
@@ -227,9 +237,8 @@ Below a slot of node `n`, the match above is the longest prefix of `n`
 that covers the octet of the slot, if there is one, else the match above
 `n`: prefixes of `n` are longer than any above it. That is the
 intersection of [chapter 4](The-Bitset-Trick), done once per node below a
-slot, not on every lookup. It is stored in `hot[n].above`, as index into
-`values` plus one, 0 for none, in 4 of the 12 bytes the hot part had as
-padding to its cache line.
+slot, not on every lookup. It is stored in the node, `above`, as index
+into `values` plus one, 0 for none.
 
 In the example, 10.0.0.0/8 (v#0) covers the octets 1 and 5 of n#1, the
 slots of the node n#2 and of the jump to n#3: both have the match above
@@ -337,10 +346,10 @@ starts at depth 2, or at the target of a jump.
    it; if it does not match, stop. A jump: check it and continue at its
    target, or stop. An empty slot: stop.
 4. The descent stops in a node `n`. Its prefixes are the longest left: if
-   it has any (`hot[n].npfx`), intersect its prefix bitset with the
+   it has any (`npfx`), intersect its prefix bitset with the
    ancestors of the octet, as in [chapter 4](The-Bitset-Trick); the
    highest bit is the longest match.
-5. Otherwise the match above `n`, `hot[n].above`, or no match.
+5. Otherwise the match above `n`, its `above`, or no match.
 
 The match of depth 0 and 1 needs no extra variable either: it is the
 match above the node at depth 2 where the descent starts. Only a leaf or
@@ -351,7 +360,7 @@ The table is small, so they start at the root, step 3 to 5.
 
 **10.1.7.9** ends at a fringe. The descent goes through n#1 and n#2 to
 the fringe 10.1.7.0/24 in slot 7 of n#2: the answer, v#3. No prefix is
-read, `cold` is not touched.
+read.
 
 ![The lookup of 10.1.7.9 ends at a fringe](images/frozen-lookup-fringe.svg)
 
@@ -363,7 +372,7 @@ v#0, is shorter and not needed.
 
 **10.5.6.10** passes the jump to n#3. In n#3 the slot 10 is empty and
 neither /26 covers .10, the end node misses. The answer is the match
-above n#3, v#0, the value of 10.0.0.0/8: read from `hot[n#3]`, which the
+above n#3, v#0, the value of 10.0.0.0/8: read from n#3, which the
 descent has just loaded. `Table.Lookup` remembers n#1 on the way down
 and reads its prefixes at the end; the frozen table reads one set of
 prefixes, n#3, and none of n#1.
@@ -374,7 +383,7 @@ With direct pointing the same lookup would read `dir[10.5]`, the jump s#0.
 The address is below it, the descent starts at n#3, misses the same way,
 and the answer is again the match above n#3.
 
-So `cold` is read for one node at most, the end node. The loop has only
+So the prefixes are read for one node at most, the end node. The loop has only
 `n` and `d` live, which fit the registers: the Go compiler keeps them
 there on every level, and the CPU has no branch to mispredict on whether
 a node holds a match.
@@ -384,7 +393,7 @@ a node holds a match.
 `Contains` only needs to know whether any prefix matches, not which one is
 the longest. It descends like `Lookup` and asks at the end node: is there
 a match above it, or does one of its prefixes cover the octet? That is
-the only read of `cold`, where `Table.Contains` tests the prefixes of
+the only read of prefixes, where `Table.Contains` tests the prefixes of
 every node on the way down.
 
 It could stop earlier, at the first node with a match above. But that is
@@ -399,9 +408,8 @@ structs, it takes no memory.
 
 `freezeNode` appends a node and, recursively, everything below it:
 
-1. The index of the node first, `self = len(hot)`, and an empty element is
-   appended to `hot` and `cold`. The nodes below get the following
-   indices.
+1. The index of the node first, `self = len(nodes)`, and an empty node is
+   appended. The nodes below get the following indices.
 2. The prefixes: the bitset unchanged, `pfxIdx` counted from the current
    end of `values`, then the prefix values are appended, in bitset order.
 3. The slots: the whole run of the node is reserved in `entries` before
@@ -411,9 +419,8 @@ structs, it takes no memory.
    `leaves` and `skips`. A node below the slot, directly or behind a
    jump, gets its match above: the longest prefix of this node covering
    the octet of the slot, else the match above this node.
-4. The hot and cold part are assembled in local variables and stored at
-   the end, by index, because the recursion may have reallocated the
-   arrays.
+4. The node is assembled in a local variable and stored at the end, by
+   index, because the recursion may have reallocated the array.
 
 The arrays of the example show that order. Node n#1 reserves its run
 e#1 to e#3 before n#2 is frozen, so the run of n#2 comes behind it, e#4.
