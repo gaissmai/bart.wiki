@@ -121,11 +121,10 @@ An example. A node uses the slots 3, 70, 71 and 200, and its run in
 | 2 (slots 128..191) | none | 0 | 103 |
 | 3 (slots 192..255) | 200 | 1 | 103 |
 
-Where is slot 71? Word 71 >> 6 = 1, bit 71 & 63 = 7. Word 1 has the bits
-6 and 7 set (slots 70 and 71), the bits below bit 7 are 01000000₂, the
-popcount is 1. So slot 71 is `entries[101 + 1]` = `entries[102]`, the
-third element of the run: slot 3 is at 100, slot 70 at 101, slot 71 at 102,
-slot 200 at 103.
+Where is slot 71? In word 1, below bit 7, only slot 70 is set, so slot
+71 is `entries[101 + 1]` = `entries[102]`:
+
+![Finding slot 71 of a frozen node in three steps](images/frozen-slot.svg)
 
 The prefixes work the same way, with the prefix bitset and `pfxIdx[w]`
 pointing into `values`.
