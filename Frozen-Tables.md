@@ -14,88 +14,37 @@
 
 ## Why a second structure
 
-A lookup in BART descends the trie level by level, and an IPv4 lookup in
-the full Internet table passes about three levels. The time goes into the
-change from one level to the next: where the next node is in memory is
-only known after the current node has been read, the bit of the slot
-tested, the rank counted and the slot loaded. Only then can the CPU fetch
-the next node. These loads depend on each other, the CPU cannot overlap
-them, so every level costs at least one full memory access, and the work
-inside a node sits on that critical path.
+A lookup in BART descends the trie level by level, an IPv4 lookup in the
+full Internet table passes about three levels. Where the next node is in
+memory is known only after the current node has been read: the loads
+depend on each other, the CPU cannot overlap them, and every change of
+level costs at least one full memory access. A frozen table attacks that
+chain. It is the same trie in flat arrays, indices instead of pointers,
+the first two octets are resolved by one array access, and every node
+knows the longest match above it, so the descent keeps nothing and reads
+the prefixes of one node only.
 
-The frozen table came about in four steps. The percentages of the first
-three were measured with the benchmarks of that time, which ran their
-probes in a fixed order; the branch predictor learned the lookups, and the
-gains in the caches look larger than they are. The fourth step is the
-answer to that. The current numbers are in
-[What it costs, what it gives](#what-it-costs-what-it-gives).
-
-My first guess was that the pointers make it worse: every slot of a
-`Table` node is an interface value, and every fringe and leaf is an
-object of its own on the heap, so each level needs more than one
-dependent load. I tested that guess with a prototype that removes all of
-it, a flat layout with indices instead of pointers. The result on an AMD
-EPYC: 3% faster, but only a third of the memory. The extra loads inside a
-level were cheap, the change of level stayed, now through an index
-instead of a pointer.
-
-The second prototype removed level changes: an array over the first 16
-bits of the address, built once, resolves the root and the node at depth
-1 with one access. That made the IPv4 lookup about 30% faster.
-
-The third step removed reads of nodes that hold no match. Back then
-`Table.Lookup` learned which nodes on the path hold a match by reading
-their prefixes, on the way back up, until one of them matched; for an
-address without a match all these reads were for nothing. A frozen table
-knew on the way down which nodes hold a match: one bit in each slot
-entry, the covered bit, computed once by `Freeze`. That made a lookup
-without a match another 20% faster, a lookup in IPv6 host routes 42%.
-`Table` has since taken the idea over in its own form, a bitset of
-covered octets per node, kept up to date by insert and delete
-([chapter 5](Popcount-Compression#the-node)).
-
-The fourth step came with honest benchmarks. Once they drew their probes
-in a random order, the frozen copy was hardly faster than the `Table` in
-the caches, 3% for IPv4 hits instead of 30%. Without direct pointing it
-was even slower than the `Table`, by 45%. My guess was the memory: flat
-arrays, many nodes, cache misses. The hardware counters said otherwise:
-the frozen copy had *fewer* cache misses than the `Table`, but more
-mispredicted branches. Each level tested the covered bit of the slot
-entry and, if it was set, remembered the node. With random addresses that
-branch has no pattern, the CPU cannot predict it. And
-the remembered node was one live variable too many: the Go compiler sent
-the depth and the octet through the stack on every level.
-
-The answer is a property of the trie. A node has exactly one path from
-the root, so the longest match of the nodes above it is fixed, and a
-frozen table never changes: `Freeze` computes it once and stores it in
-the node, see [the match above a node](#the-match-above-a-node). The
-descent keeps nothing but the node and the depth, it has no branch on
-matches, and it reads the prefixes of one node only, the one where it
-ends. The covered bit was no longer needed. A lookup with a match got 28%
-faster for IPv4 and 20% for IPv6, and the frozen copy is now clearly
-faster than the `Table` in the caches too.
-
-Why not put the array of direct pointing into `Table` itself? A `Table` is mutable and
-persistent. A persistent update copies the path it changes; with a direct
-pointing array it would have to copy 512 KiB on every update, and every
-function that changes the trie, from `Insert` to `Union` and
+Why not put this into `Table` itself? A `Table` is mutable and
+persistent. A persistent update copies the path it changes; with the
+array of direct pointing it would have to copy 512 KiB on every update,
+and every function that changes the trie, from `Insert` to `Union` and
 `AggregatePersist`, would have to keep the array in sync. Frozen, the
 array is built once and never changes.
 
 For such a table the work can be split, as in a router. The control
 plane keeps the routing table, the RIB: complete, updated whenever a
-route changes, with all the information. The data plane forwards with
-the forwarding table, the FIB: compiled from the RIB for fast lookups,
-read for every packet, and replaced as a whole when the RIB has changed.
-In that role a `Table` is the RIB, a `Frozen` the FIB, and `Freeze` the
-compilation. But the split is a choice, not a requirement: most programs
-need no FIB, a `Table` alone is fast, can be updated at any time and has
-the full API. Unlike a classic FIB, a
-frozen table keeps every prefix and any value `T`; `AggregatePersist`
-before `Freeze` does what FIB compression does in a router, it removes
-the prefixes that change no lookup and merges neighbors with the same
-value.
+route changes. The data plane forwards with the forwarding table, the
+FIB: compiled from the RIB for fast lookups and replaced as a whole when
+the RIB has changed. In that role a `Table` is the RIB, a `Frozen` the
+FIB, and `Freeze` the compilation. But the split is a choice, not a
+requirement: most programs need no FIB, a `Table` alone is fast, can be
+updated at any time and has the full API. Unlike a classic FIB, a frozen
+table keeps every prefix and any value `T`; `AggregatePersist` before
+`Freeze` does what FIB compression does in a router, it removes the
+prefixes that change no lookup and merges neighbors with the same value.
+
+How the frozen table came about is told at the end, in
+[How it came about](#how-it-came-about).
 
 ## The same trie, flat
 
@@ -478,6 +427,33 @@ not close: Poptrie resolves 18 bits instead of 16 and has 16-bit leaves
 instead of an arbitrary `T`. In exchange, a frozen
 BART table keeps path compression, so long IPv6 host routes stay cheap,
 and it needs no separate routing table beside it for updates.
+
+## How it came about
+
+The frozen table came about in steps. The percentages of the first three
+were measured with the benchmarks of that time, which ran their probes in
+a fixed order: the branch predictor learned the lookups, and the gains in
+the caches look larger than they are.
+
+My first guess was that the pointers cost the time, every slot of a
+`Table` node an interface value, every fringe and leaf an object on the
+heap. A prototype with flat arrays and indices was 3% faster and needed a
+third of the memory: the change of level stayed, now through an index.
+The second prototype removed level changes with direct pointing, about
+30% for IPv4. The third gave each slot entry a covered bit, so a lookup
+knew on the way down which nodes hold a match; `Table` has since taken
+the idea over as a bitset of covered octets per node
+([chapter 5](Popcount-Compression#the-node)).
+
+With probes in a random order the frozen copy was hardly faster than the
+`Table` in the caches, 3% for IPv4 hits instead of 30%. The hardware
+counters showed fewer cache misses than in the `Table`, but more
+mispredicted branches: the test of the covered bit has no pattern for
+random addresses, and the remembered node was one live variable too many
+for the registers. The match above a node removed both, a lookup with a
+match got 28% faster for IPv4 and 20% for IPv6. The last step merged the
+hot and the cold array into one array of nodes, see
+[the same trie, flat](#the-same-trie-flat).
 
 ## Using it
 
