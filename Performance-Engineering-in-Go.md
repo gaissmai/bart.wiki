@@ -397,14 +397,14 @@ lookup and the probes in a random order:
 
 | probes | EPYC lookup | EPYC chase | EPYC frozen lookup | EPYC frozen chase | Ryzen lookup | Ryzen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 256 | 18.5 | 32 | 12.8 | 23 | 21 | 31 |
-| 1,024 | 19.2 | 35 | 13.6 | 28 | 29 | 43 |
-| 4,096 | 25.6 | 53 | 15.3 | 34 | 35 | 58 |
-| 16,384 | 30.2 | 62 | 19.6 | 43 | 127 | 213 |
-| 65,536 | 32.2 | 67 | 21.3 | 48 | 136 | 226 |
-| 262,144 | 36.7 | 80 | 20.3 | 50 | 139 | 240 |
-| 1,048,576 | 43.8 | 92 | 20.2 | 50 | 138 | 228 |
-| 4,194,304 | 46.5 | 97 | 20.0 | 50 | 138 | 228 |
+| 256 | 19.0 | 33 | 12.4 | 23 | 21 | 31 |
+| 1,024 | 19.3 | 35 | 12.9 | 27 | 29 | 43 |
+| 4,096 | 25.6 | 53 | 15.2 | 35 | 35 | 58 |
+| 16,384 | 31.6 | 65 | 19.0 | 45 | 127 | 213 |
+| 65,536 | 33.2 | 65 | 20.3 | 47 | 136 | 226 |
+| 262,144 | 40.0 | 81 | 18.8 | 49 | 139 | 240 |
+| 1,048,576 | 39.1 | 97 | 18.6 | 49 | 138 | 228 |
+| 4,194,304 | 42.7 | 96 | 18.7 | 48 | 138 | 228 |
 
 ![Lookup time over the number of probe addresses](images/cache-sweep.svg)
 
@@ -424,15 +424,15 @@ The steps are the caches:
   of 31 MB, just: **the full IPv4 Internet table, in BART, fits into the
   L3 cache of a server CPU.** That is the payoff of 29 bytes per prefix.
   The next section shows where that limit is.
-- **The frozen copy stays flat.** From 16k probes on it needs about 20 ns
-  per lookup, from 256k on 50 ns of latency, whatever the number of
-  probes: with 15 MB it fits into the L3 with room to spare, where the
-  table, 31 MB, fills it. Over the whole table it is 54% faster than the
-  table and its latency 45% lower. Two effects add up: direct pointing
+- **The frozen copy stays flat.** From 16k probes on it needs about 19 ns
+  per lookup and about 48 ns of latency, whatever the number of probes:
+  with 15 MB it fits into the L3 with room to spare, where the table,
+  31 MB, fills it. Over the whole table it is twice as fast as the table,
+  its latency half. Two effects add up: direct pointing
   saves two of the dependent loads, and half the memory saves cache misses
   on the rest.
 - **In the caches the frozen copy is faster too.** With 1k probes it
-  needs 13.6 ns, the table 19.2 ns. Its descent keeps nothing but the node
+  needs 12.9 ns, the table 19.3 ns. Its descent keeps nothing but the node
   and the depth and has no branch on whether a node holds a match, see
   [the match above a node](Frozen-Tables#the-match-above-a-node).
 
@@ -454,13 +454,13 @@ time.
 
 | prefixes | table size | lookup | chase | frozen size | frozen lookup | frozen chase |
 |---:|---:|---:|---:|---:|---:|---:|
-| 8,192 | 0.7 MiB | 16 ns | 26 ns | 1.0 MiB | 13 ns | 20 ns |
-| 65,536 | 3.7 MiB | 23 ns | 43 ns | 2.9 MiB | 19 ns | 34 ns |
-| 131,072 | 7.5 MiB | 25 ns | 46 ns | 5.3 MiB | 20 ns | 39 ns |
-| 262,144 | 15.3 MiB | 31 ns | 57 ns | 11.0 MiB | 24 ns | 46 ns |
-| 524,288 | 36 MiB | 81 ns | 145 ns | 25 MiB | 35 ns | 64 ns |
-| 1,048,576 | 87 MiB | 173 ns | 316 ns | 57 MiB | 101 ns | 200 ns |
-| 4,194,304 | 287 MiB | 256 ns | 513 ns | 194 MiB | 194 ns | 419 ns |
+| 8,192 | 0.7 MiB | 17 ns | 27 ns | 1.0 MiB | 12 ns | 20 ns |
+| 65,536 | 3.7 MiB | 23 ns | 44 ns | 2.9 MiB | 16 ns | 32 ns |
+| 131,072 | 7.5 MiB | 26 ns | 49 ns | 5.3 MiB | 19 ns | 38 ns |
+| 262,144 | 15.3 MiB | 32 ns | 56 ns | 11.0 MiB | 22 ns | 46 ns |
+| 524,288 | 36 MiB | 86 ns | 146 ns | 25 MiB | 38 ns | 71 ns |
+| 1,048,576 | 87 MiB | 170 ns | 309 ns | 57 MiB | 88 ns | 188 ns |
+| 4,194,304 | 287 MiB | 258 ns | 532 ns | 194 MiB | 175 ns | 383 ns |
 
 ![Lookup time over the table size](images/cache-size.svg)
 
@@ -476,17 +476,17 @@ IPv6 table with 13 MB far below.
 Drawn over the size, the frozen copies lie almost on the curves of the
 tables: what counts beyond the L2 is the number of bytes. A frozen copy
 gains most where its smaller size keeps it in a cache the table no
-longer fits into: at 524k prefixes, 25 instead of 36 MiB, it is 57%
-faster. In main memory the gain shrinks to about 25%: direct pointing
+longer fits into: at 524k prefixes, 25 instead of 36 MiB, it is 56%
+faster. In main memory the gain shrinks to about a third: direct pointing
 saves the top levels, which stay in the cache anyway, the deep levels miss
 for both.
 The 8k table is the exception the other way round, its frozen copy is
 larger than the table, the two arrays of direct pointing need 512 KiB.
 
 So the honest summary for IPv4 on the EPYC: `Lookup` takes **17 to 19 ns
-warm, about 45 ns over the whole table**, and 32 to 97 ns for a single
+warm, about 40 ns over the whole table**, and 33 to 97 ns for a single
 isolated lookup, depending on where its nodes are. On the frozen copy:
-**12 to 14 ns warm, about 20 ns over the whole table**, and 23 to 50 ns
+**12 to 13 ns warm, about 19 ns over the whole table**, and 23 to 49 ns
 isolated.
 
 ## Experiments that did not pay

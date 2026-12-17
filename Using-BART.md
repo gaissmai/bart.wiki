@@ -349,8 +349,8 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | memory, `Lite` / `Table[*T]` | 20 / 29 MiB | 10 / 12 MiB |
 | memory, frozen: `LiteFrozen` / `Frozen[*T]` | 6 / 14 MiB | 6 / 8 MiB |
 | `Contains`, warm, `Lite` / `LiteFrozen` | 15 / 10 ns | 27 / 26 ns |
-| `Lookup`, warm, `Table` / `Frozen` | 18 / 12 ns | 37 / 28 ns |
-| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 44 / 20 ns | |
+| `Lookup`, warm, `Table` / `Frozen` | 18 / 12 ns | 38 / 27 ns |
+| `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 39 / 19 ns | |
 | one persistent update | 5.1 µs | 2.9 µs |
 | 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
 | `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |
@@ -372,8 +372,8 @@ nanoseconds. On one core of the EPYC that gives, roughly, for `Lookup` on
 
 | lookups per second, one core | IPv4 | IPv6 |
 |---|---:|---:|
-| warm, `Table` / `Frozen` | 55–125 / 80–130 million | 27–39 / 36–40 million |
-| random addresses over the whole table, `Table` / `Frozen` | about 23 / 50 million | not measured |
+| warm, `Table` / `Frozen` | 55–125 / 85–135 million | 27–38 / 37–39 million |
+| random addresses over the whole table, `Table` / `Frozen` | about 26 / 54 million | not measured |
 
 For comparison, 10 Gbit/s Ethernet with the smallest packets is 14.9
 million packets per second. These numbers are for the lookup alone, in a

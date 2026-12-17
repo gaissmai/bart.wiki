@@ -105,7 +105,8 @@ same nodes. Only the representation is different.
 
 ![A Table node with pointers and the same node in the flat arrays of a frozen table](images/frozen-layout.svg)
 
-There are five arrays:
+There are five arrays for the trie; direct pointing adds two more, see
+[below](#direct-pointing).
 
 | array | element | what it holds |
 |---|---|---|
@@ -120,7 +121,8 @@ A node is not a struct somewhere on the heap, it is an index `n` into
 where the slots of that word are in `entries`, nothing else of the node.
 So the node keeps these together, word by word: per bitset word a
 **group** of 16 bytes, the word of the slot bitset, its `slotIdx` and the
-`pfxIdx` of the same word of the prefix bitset. The four groups fill the
+`pfxIdx` of the same word of the prefix bitset; what these indices are
+follows in [A slot in three steps](#a-slot-in-three-steps). The four groups fill the
 first 64 bytes, the prefix bitset, the match above and the number of
 prefixes follow. A node is 104 bytes of data padded to 112, a multiple
 of 16: a group never crosses a cache line, and a level reads one line,
@@ -136,13 +138,14 @@ itself, often in a line the prefetcher has already brought: on synthetic
 tables of 8k to 262k prefixes a lookup got 6 to 21% faster, with the
 same memory. Padded to 128 bytes, the offset of a node would be a shift
 instead of a multiplication by 112, but a table that just fit into the
-L3 did no longer: 37% slower at 524k prefixes.
+L3 no longer did: 37% slower at 524k prefixes.
 
 The pictures in this chapter come from the internal debug dump of a
 frozen table, for the example table of
 [chapter 8](A-Lookup-Step-by-Step). The dump reads the arrays and prints
-the trie in the format of the `Table` dump shown there, and at the end of
-each line where the element is: `n#` the index of a node in `nodes`,
+the trie in the format of the `Table` dump shown there, a line whether
+the version has direct pointing, and at the end of each line where the
+element is: `n#` the index of a node in `nodes`,
 `v#` of a value in `values`, `l#` of a leaf, `s#` of a jump, and
 `above v#` for [the match above a node](#the-match-above-a-node).
 
@@ -209,8 +212,10 @@ no bit below it in that word, so its value is v#2.
 ## The slot entry
 
 A slot of a `Table` node is an interface value, and the lookup asks for
-its type. In a frozen table a slot entry is an `uint32`: the **kind** in
-the top 2 bits and an **index** in the other 30.
+its type. In a frozen table a slot entry is a `uint32`: the **kind** in
+the top 2 bits and an **index** in the other 30, of which at most 29 are
+used, so that the same index fits into a direct pointing entry, see
+[Freezing](#freezing).
 
 ![The bit layout of a slot entry and of a direct pointing entry](images/frozen-entry.svg)
 
@@ -271,8 +276,10 @@ result in two arrays:
   continue with (`dirNode`), or a leaf or jump that has to be checked
   against the whole address first (`dirLeaf`, `dirSkip`).
 - `fallback[key]`: the longest match among the prefixes of the root and of
-  the node at depth 1, as index into `values` plus one, 0 for none. When
-  the walk goes on at depth 2 and finds nothing there, this is the answer.
+  the node at depth 1, as index into `values` plus one, 0 for none. It is
+  the answer when a leaf or jump in `dir` does not match the address. A
+  walk that goes on at depth 2 does not need it: the node there has the
+  same match as its match above.
 
 ![Direct pointing over the first two octets of an address](images/frozen-dir.svg)
 
@@ -285,7 +292,7 @@ To compute an entry, `directPointing` does exactly what a lookup would do:
 2. A node in the root slot: in that node, slot `octet1`, and its prefixes
    are longer than those of the root, so its longest match covering
    `octet1` replaces the root match as the fallback. Then the same cases
-   for its slot, and a node there becomes `dirNode`.
+   for its slot; a node there becomes `dirNode`, a jump `dirSkip`.
 3. A jump in the root slot is the subtle case. It leads past depth 1
    without a node. Only the keys whose `octet1` equals the second octet of
    the base of the jump can be below its target; for all others the walk
@@ -333,7 +340,7 @@ does not spread the lookups like for IPv4.
 `Frozen.Lookup` descends like `Table.Lookup`
 ([chapter 8](A-Lookup-Step-by-Step)) and returns at a fringe or a
 matching leaf. Unlike `Table.Lookup` it keeps nothing on the way down,
-neither a node with a match nor a bit to test: with direct pointing it
+neither a node with a match nor a bit to test. With direct pointing it
 starts at depth 2, or at the target of a jump.
 
 1. `key` from the first two octets, `e = dir[key]`.
@@ -358,7 +365,8 @@ jump in `dir` that does not match needs `fallback[key]`.
 Three lookups in the example table show three of the ways a lookup ends.
 The table is small, so they start at the root, step 3 to 5.
 
-**10.1.7.9** ends at a fringe. The descent goes through n#1 and n#2 to
+**10.1.7.9** ends at a fringe. The descent goes from the root n#0
+through n#1 and n#2 to
 the fringe 10.1.7.0/24 in slot 7 of n#2: the answer, v#3. No prefix is
 read.
 
@@ -393,8 +401,8 @@ a node holds a match.
 `Contains` only needs to know whether any prefix matches, not which one is
 the longest. It descends like `Lookup` and asks at the end node: is there
 a match above it, or does one of its prefixes cover the octet? That is
-the only read of prefixes, where `Table.Contains` tests the prefixes of
-every node on the way down.
+the only read of prefixes, where `Table.Contains` tests the covered
+octets of every node on the way down, until one matches.
 
 It could stop earlier, at the first node with a match above. But that is
 the test per level, the branch without a pattern; the descent to the end
@@ -415,8 +423,9 @@ structs, it takes no memory.
 3. The slots: the whole run of the node is reserved in `entries` before
    the recursion, so that it stays contiguous; the nodes below append
    their own runs behind it. Then each slot is filled: a node recursively,
-   a fringe as the index of its value, a leaf and a jump as entries in
-   `leaves` and `skips`. A node below the slot, directly or behind a
+   a fringe as the index of its value, a leaf as an entry in `leaves`, a
+   jump as an entry in `skips` after its target node is frozen
+   recursively. A node below the slot, directly or behind a
    jump, gets its match above: the longest prefix of this node covering
    the octet of the slot, else the match above this node.
 4. The node is assembled in a local variable and stored at the end, by
@@ -428,13 +437,13 @@ The values follow the same walk: v#0 for the prefix of n#1, v#1 and v#2
 for the prefixes of n#2, v#3 for its fringe, then v#4 and v#5 for n#3.
 
 After the trie, `directPointing` builds `dir` and `fallback`, and all
-arrays are copied to their exact length: `append` leaves up to a quarter
-of spare capacity, and a frozen table never grows.
+arrays are copied to their exact length: `append` leaves spare capacity,
+up to a quarter for large arrays, and a frozen table never grows.
 
 Two details guard the encoding. Every index must fit into the 29 bits of
 a direct pointing entry; `idx` converts every length and checks it, and
 `run` checks the last index of a run too, not only the first. A table
-with more than 2²⁹ elements in one array, about 32 GiB of nodes, makes
+with more than 2²⁹ elements in one array, about 56 GiB of nodes, makes
 `Freeze` panic instead of writing an index into the kind bits.
 
 ## What it costs, what it gives
@@ -445,9 +454,9 @@ order:
 
 | | IPv4 | IPv6 |
 |---|---|---|
-| `Lookup` in the caches, `Table` → `Frozen`, match / miss | −31% / −4% | −25% / −4% |
-| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −54% / −45% | |
-| `Contains` in the caches, `Lite` → `LiteFrozen`, match / miss | −37% / −6% | −5% / −3% |
+| `Lookup` in the caches, `Table` → `Frozen`, match / miss | −33% / −7% | −28% / ~ |
+| `Lookup` over the whole table ([cache sweep](Performance-Engineering-in-Go#what-the-numbers-mean-caches)), throughput / latency | −52% / −50% | |
+| `Contains` in the caches, `Lite` → `LiteFrozen`, match / miss | −36% / −8% | −5% / −2% |
 | bytes per prefix, `Table` → `Frozen` | 28.6 → 13.9 | 49.4 → 30.3 |
 | bytes per prefix, `Lite` → `LiteFrozen` | 19.4 → 5.9 | 40.6 → 22.2 |
 
@@ -455,7 +464,7 @@ Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
 for a `Lite`; with pointers every value stored costs a write barrier of
 the garbage collector.
 
-An address with a match is found 31% faster for IPv4 and 25% for IPv6,
+An address with a match is found 33% faster for IPv4 and 28% for IPv6,
 in the caches. An address without a match rarely gets past the first
 levels, in the `Table` as in the frozen copy, the gain is small. Where
 the table no longer fits into the caches, the frozen copy is more than

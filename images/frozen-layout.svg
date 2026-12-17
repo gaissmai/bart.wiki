@@ -107,21 +107,21 @@
 <rect x="295" y="300" width="110" height="30" rx="4" class="bx"/>
 <text x="350" y="320" class="tm" text-anchor="middle">nodes</text>
 <text x="350" y="348" class="ts" text-anchor="middle">node: the next node</text>
-<line x1="477" y1="222" x2="350" y2="300" class="lnd" marker-end="url(#arrg)"/>
+<line x1="477" y1="248" x2="350" y2="300" class="lnd" marker-end="url(#arrg)"/>
 <rect x="421" y="300" width="110" height="30" rx="4" class="bxh"/>
 <text x="476" y="320" class="tm" text-anchor="middle">values</text>
 <text x="476" y="348" class="ts" text-anchor="middle">fringe: the value</text>
-<line x1="525" y1="222" x2="476" y2="300" class="lnd" marker-end="url(#arrg)"/>
+<line x1="525" y1="248" x2="476" y2="300" class="lnd" marker-end="url(#arrg)"/>
 <rect x="547" y="300" width="110" height="30" rx="4" class="bx"/>
 <text x="602" y="320" class="tm" text-anchor="middle">leaves</text>
 <text x="602" y="348" class="ts" text-anchor="middle">prefix + value</text>
-<line x1="573" y1="222" x2="602" y2="300" class="lnd" marker-end="url(#arrg)"/>
+<line x1="573" y1="248" x2="602" y2="300" class="lnd" marker-end="url(#arrg)"/>
 <rect x="673" y="300" width="110" height="30" rx="4" class="bx"/>
 <text x="728" y="320" class="tm" text-anchor="middle">skips</text>
 <text x="728" y="348" class="ts" text-anchor="middle">base, depth, node</text>
-<line x1="621" y1="222" x2="728" y2="300" class="lnd" marker-end="url(#arrg)"/>
+<line x1="621" y1="248" x2="728" y2="300" class="lnd" marker-end="url(#arrg)"/>
 <text x="295" y="390" class="ts" text-anchor="start">A group: one word of the slot bitset, its slotIdx into entries and the pfxIdx into values.</text>
 <text x="295" y="412" class="ts" text-anchor="start">A level reads one group, one cache line; values also holds the prefix values.</text>
-<text x="295" y="434" class="ts" text-anchor="start">No interface, no pointer: an index is an uint32, the kind sits in its top bits.</text>
-<text x="295" y="456" class="ts" text-anchor="start">The garbage collector scans only the values and the prefixes of the leaves, not the trie.</text>
+<text x="295" y="434" class="ts" text-anchor="start">No interface, no pointer: an index is a uint32, the kind sits in its top bits.</text>
+<text x="295" y="456" class="ts" text-anchor="start">The garbage collector scans only values and leaves, which hold the values, not the trie.</text>
 </svg>

@@ -66,6 +66,8 @@
 <text x="36" y="293" class="ts" text-anchor="start">the lookup path</text>
 <text x="159" y="293" class="tmh">■</text>
 <text x="175" y="293" class="ts" text-anchor="start">the result</text>
-<text x="20" y="313" class="tmd">■</text>
-<text x="36" y="313" class="ts" text-anchor="start">not read</text>
+<text x="20" y="313" class="tm">■</text>
+<text x="36" y="313" class="ts" text-anchor="start">read, not the longest</text>
+<text x="324" y="313" class="tmd">■</text>
+<text x="340" y="313" class="ts" text-anchor="start">not read</text>
 </svg>
