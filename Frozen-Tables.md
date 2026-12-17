@@ -66,28 +66,13 @@ There are five arrays for the trie; direct pointing adds two more, see
 | `skips` | 32 bytes | the jumps of path compression: base, depth, target node |
 
 A node is not a struct somewhere on the heap, it is an index `n` into
-`nodes`. A level of the descent needs one word of the slot bitset and
-where the slots of that word are in `entries`, nothing else of the node.
-So the node keeps these together, word by word: per bitset word a
-**group** of 16 bytes, the word of the slot bitset, its `slotIdx` and the
-`pfxIdx` of the same word of the prefix bitset; what these indices are
-follows in [A slot in three steps](#a-slot-in-three-steps). The four groups fill the
-first 64 bytes, the prefix bitset, the match above and the number of
-prefixes follow. A node is 104 bytes of data padded to 112, a multiple
-of 16: a group never crosses a cache line, and a level reads one line,
-without the nodes being aligned to lines.
-
-The frozen table had for a long time two arrays instead, a hot part with
-what the descent reads, one cache line, and a cold part with the
-prefixes, after *hot/cold splitting*. It gained little: a level reads
-one line in either layout, and the nodes are a small part of a frozen
-table, 25,657 of them for the full IPv4 table, 2.9 MB of about 15 MB. In
-one array the prefixes of the node where a lookup ends lie in the node
-itself, often in a line the prefetcher has already brought: on synthetic
-tables of 8k to 262k prefixes a lookup got 6 to 21% faster, with the
-same memory. Padded to 128 bytes, the offset of a node would be a shift
-instead of a multiplication by 112, but a table that just fit into the
-L3 no longer did: 37% slower at 524k prefixes.
+`nodes`. Its fields are those of a `Table` node, with indices instead of
+slices: the slot bitset `slots`, for each of its 4 words the index
+`slotIdx` of the first slot entry in `entries`, the prefix bitset with
+the same kind of index `pfxIdx` into `values`, the number of prefixes,
+and the match above the node. How the indices find a slot follows in
+[A slot in three steps](#a-slot-in-three-steps), how the fields are
+arranged in memory in [The node in memory](#the-node-in-memory).
 
 The pictures in this chapter come from the internal debug dump of a
 frozen table, for the example table of
@@ -116,8 +101,7 @@ bitset words the number of bits in the words below.
 The frozen node goes one step further. All slot entries of a node are a
 contiguous run in the one big `entries` array, so the node does not need
 a slice of its own: it stores for each bitset word the **absolute index**
-in `entries` of its first element, `slotIdx[w]`, in the group of word
-`w`. The rank cache and the
+in `entries` of its first element, `slotIdx[w]`. The rank cache and the
 start of the run are added up once, when the table is frozen. The index
 of slot `i` is then
 
@@ -157,6 +141,38 @@ starts at `slotIdx[0]` = 1: e#1, e#2, e#3. Node n#2 shows the prefixes
 with two words: prefix 1 (10.1.0.0/16) is in word 0, `pfxIdx[0]` = 1, so
 its value is v#1; prefix 129 (10.1.2.0/23) is in word 2, `pfxIdx[2]` = 2,
 no bit below it in that word, so its value is v#2.
+
+## The node in memory
+
+A level of the descent needs exactly two fields of the node: the word
+`slots[w]` of the slot bitset, with `w = i >> 6`, and its `slotIdx[w]`.
+Stored field by field, they are far apart: `slots` fills the first
+32 bytes, the indices follow, and `slots[1]`, `slotIdx[1]` and
+`pfxIdx[1]` lie between byte 8 and byte 56, depending on where the node
+starts in two cache lines.
+
+So the node is stored word by word. The values of one word form a
+**group** of 16 bytes: `slots[w]`, `slotIdx[w]` and `pfxIdx[w]`, the
+index of the same word of the prefix bitset, which fills the group. The
+four groups fill the first 64 bytes; the prefix bitset, the match above
+and the number of prefixes follow, they are read only in the node where
+a lookup ends. A node is 104 bytes of data padded to 112, a multiple of
+16: a group never crosses a cache line, and a level reads one line,
+without the nodes being aligned to lines.
+
+![A frozen node in memory, ordered by field and by word](images/frozen-groups.svg)
+
+The frozen table had for a long time two arrays instead, a hot part with
+what the descent reads, one cache line, and a cold part with the
+prefixes, after *hot/cold splitting*. It gained little: a level reads
+one line in either layout, and the nodes are a small part of a frozen
+table, 25,657 of them for the full IPv4 table, 2.9 MB of about 15 MB. In
+one array the prefixes of the node where a lookup ends lie in the node
+itself, often in a line the prefetcher has already brought: on synthetic
+tables of 8k to 262k prefixes a lookup got 6 to 21% faster, with the
+same memory. Padded to 128 bytes, the offset of a node would be a shift
+instead of a multiplication by 112, but a table that just fit into the
+L3 no longer did: 37% slower at 524k prefixes.
 
 ## The slot entry
 
@@ -453,7 +469,7 @@ random addresses, and the remembered node was one live variable too many
 for the registers. The match above a node removed both, a lookup with a
 match got 28% faster for IPv4 and 20% for IPv6. The last step merged the
 hot and the cold array into one array of nodes, see
-[the same trie, flat](#the-same-trie-flat).
+[the node in memory](#the-node-in-memory).
 
 ## Using it
 
