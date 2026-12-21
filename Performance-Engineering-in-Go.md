@@ -54,14 +54,14 @@ must hold there:
 
 | function | cost |
 |---|---:|
-| `bitset.BitSet256.Overlaps` | 42 |
+| `nodes.Prefixes.Covers` | 21 |
+| `nodes.OctetsToU128` | 31 |
 | `sparse.Array256.Get` | 49 |
 | `netip.Addr.AsSlice` | 53 |
-| `netip.PrefixFrom` | 70 |
-| `netip.Prefix.Contains` | 182, not inlinable |
+| `nodes.Leaf.Covers` | 58 |
+| `nodes.Skip.Covers` | 72 |
 
-All of them except `netip.Prefix.Contains` are inlined into
-`Table.Contains`:
+All of them are inlined into `Table.Contains`, the walk calls no function:
 
 ![The hot path is inlined into one function](images/inline-hotpath.svg)
 
@@ -73,16 +73,18 @@ Some of the source is shaped by this budget:
   bitset word only once. With cost 49 it stays well below the budget, a
   test in `internal/sparse` makes sure that it stays there.
 - **The walk is written in `Table.Contains` itself,** not as a method of
-  the root node. `Table.Contains` is far too large to be inlined (cost 565),
+  the root node. `Table.Contains` is far too large to be inlined (cost 478),
   so a method on the node would cost a second, real call per lookup.
 - **Small wrappers inline into user code.** `Lite.Contains` only forwards
   to the walk of its table, cost 63. In your code the call of
   `Lite.Contains` disappears, you pay for the walk alone.
 
-The **leaf check** is the one real call: `netip.Prefix.Contains` is too
-large. It is called at most once per lookup, and only when the walk ends
-at a leaf. An inlined replacement was measured, see
-[experiments](#experiments-that-did-not-pay).
+The **leaf check** was the last real call for a long time:
+`netip.Prefix.Contains` has cost 182, far over the budget. Since a leaf
+stores its prefix as address bits and length, it is checked on the octets
+like a jump, `nodes.Leaf.Covers` is inlined, and the address is dead
+after `AsSlice`, see [Loops, registers and bounds checks](#loops-registers-and-bounds-checks) and the
+[experiments](#experiments-that-did-not-pay) that led there.
 
 ### Inlining also prevents allocations
 
