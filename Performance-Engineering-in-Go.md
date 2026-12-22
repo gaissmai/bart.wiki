@@ -191,7 +191,8 @@ Generic functions appear once per shape, the test merges them. Two rules:
 1. **No function calls the small helper packages** `bitset`, `sparse`,
    `art`, `lpm` and `allot`. A short allow list names the exceptions with
    a reason: `InsertAt`, `DeleteAt` and `DeleteMany` of the sparse array
-   shift the items, they are on the write path and too large to inline.
+   shift the items, they are on the write path and too large to inline;
+   `AllEnumerate` runs in the iterators, off the hot path.
 2. **`Contains` and `Lookup` of `Table` and `Frozen` call nothing** but
    the runtime (panics, stack growth) and `math/bits` (the `POPCNT`
    fallback, see below). The whole trie walk is one function, the leaf

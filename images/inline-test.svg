@@ -62,8 +62,8 @@
 <text x="370" y="261" class="t" text-anchor="start">fail on any CALL that is not allowed</text>
 <text x="20" y="306" class="tb" text-anchor="start">rule 1:</text>
 <text x="90" y="306" class="t" text-anchor="start">no function calls bitset, sparse, art, lpm or allot, except a short allow list</text>
-<text x="90" y="326" class="ts" text-anchor="start">(InsertAt, DeleteAt, DeleteMany: write path, they shift the items)</text>
+<text x="90" y="326" class="ts" text-anchor="start">(InsertAt, DeleteAt, DeleteMany: write path; AllEnumerate: iterators off the hot path)</text>
 <text x="20" y="352" class="tb" text-anchor="start">rule 2:</text>
-<text x="90" y="352" class="t" text-anchor="start">Contains and Lookup call nothing but the runtime, math/bits and</text>
-<text x="90" y="372" class="t" text-anchor="start">netip.Prefix.Contains: the whole trie walk is one function</text>
+<text x="90" y="352" class="t" text-anchor="start">Contains and Lookup of Table and Frozen call nothing but the runtime</text>
+<text x="90" y="372" class="t" text-anchor="start">and math/bits: the whole trie walk is one function, the leaf check included</text>
 </svg>
