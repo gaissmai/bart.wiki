@@ -443,6 +443,51 @@ instead of an arbitrary `T`. In exchange, a frozen
 BART table keeps path compression, so long IPv6 host routes stay cheap,
 and it needs no separate routing table beside it for updates.
 
+### By the length of the match
+
+`BenchmarkLookupDepth` splits the lookups over the whole table by the
+length of the longest match: 1Mi addresses per group, in the order of
+the probes as in the cache sweep, independent lookups (throughput) and
+dependent ones (chase, latency). The misses lie near the routes, so the
+walk goes down before it misses. Time per lookup:
+
+| longest match | `Lookup`, `Table` → `Frozen` | chase, `Table` → `Frozen` |
+|---|---|---|
+| IPv4 /8–/16 | 17.2 → 8.6 ns, −50% | 32.1 → 18.8 ns, −41% |
+| IPv4 /17–/24 | 42.6 → 18.8 ns, −56% | 89.6 → 46.6 ns, −48% |
+| IPv4 miss | 10.0 → 8.7 ns, −13% | |
+| IPv6 /17–/32 | 26.4 → 17.4 ns, −34% | 49.9 → 36.4 ns, −27% |
+| IPv6 /33–/40 | 37.6 → 26.7 ns, −29% | 61.6 → 48.5 ns, −21% |
+| IPv6 /41–/48 | 51.9 → 32.8 ns, −37% | 86.2 → 63.5 ns, −26% |
+| IPv6 miss | 31.6 → 28.2 ns, −11% | |
+
+The frozen copy is faster in every group, most for the IPv4 /17–/24,
+where 688k of the 1.08M IPv4 routes lie: direct pointing resolves the
+first two octets, of three nodes one is left. Its chase of 46.6 ns is the
+48.5 ns of the cache sweep over the whole table.
+
+What a level costs shows in the latency, the step from one group to the
+next:
+
+| | `Table` | `Frozen` |
+|---|---:|---:|
+| IPv4 /8–/16 → /17–/24 | +57.5 ns | +27.8 ns |
+| IPv6 /17–/32 → /33–/40 | +11.7 ns | +12.1 ns |
+| IPv6 /33–/40 → /41–/48 | +24.6 ns | +15.0 ns |
+
+For IPv4 the `Table` adds two nodes that are not in the caches, the
+frozen copy one; each costs almost 30 ns, a load from L3 or main memory.
+The upper IPv6 nodes, of 263k routes, are more often in the caches, a
+level costs 12 to 15 ns there.
+
+Independent lookups gain more than dependent ones: a frozen lookup has
+fewer instructions, more of them fit into the window of the CPU at once,
+and their cache misses overlap. A miss near an IPv4 route lies in a
+sparse region and ends after one or two octets, for the frozen copy
+mostly in `dir`. A miss near an IPv6 route goes down to the depth of a
+/48 before it ends, direct pointing saves only the first two octets of
+it.
+
 ## How it came about
 
 The frozen table came about in steps. The percentages of the first three
