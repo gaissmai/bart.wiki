@@ -88,13 +88,13 @@ exactly once.
 The longest match is still easy to find, because the numbering encodes the
 tree: the prefixes that cover an octet are the parent of the octet's index
 and all its ancestors, `i>>1, i>>2, …, 1`. That set depends only on the
-octet, so it can be **precomputed** for all 256 octets: the lookup table
-`lpm.LookupTbl`. The covering prefixes that are stored are then the
-intersection of two bitsets, **one AND**. And because a longer prefix
-always has a larger index, the highest set bit of the result is the
-longest match, **one leading-zero count**. No loop over the prefix lengths,
-no branch per prefix. Chapter 4 shows this
-[bitset trick](The-Bitset-Trick) in detail.
+parent `i>>1`, so it can be **precomputed** for every index: in the lookup
+table `lpm.LookupTbl`, entry `idx` holds `idx` and all its ancestors. The
+covering prefixes that are stored are then the intersection of two bitsets,
+**one AND**. And because a longer prefix always has a larger index, the
+highest set bit of the result is the longest match, **one leading-zero
+count**. No loop over the prefix lengths, no branch per prefix. Chapter 4
+shows this [bitset trick](The-Bitset-Trick) in detail.
 
 The same bitset gives the second half for free. The values are kept in a
 dense array, only as many entries as there are prefixes. The position of

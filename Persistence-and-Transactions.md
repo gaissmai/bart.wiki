@@ -48,10 +48,10 @@ EPYC 9275F, one core:
 
 | one persistent update | time | memory | allocations |
 |---|---:|---:|---:|
-| IPv4 `InsertPersist` | 5.1 µs | 9.4 KB | 9 |
-| IPv4 `DeletePersist` | 5.2 µs | 9.4 KB | 8 |
-| IPv6 `InsertPersist` | 2.9 µs | 5.4 KB | 14 |
-| IPv6 `DeletePersist` | 3.0 µs | 5.4 KB | 13 |
+| IPv4 `InsertPersist` | 5.0 µs | 9.5 KB | 9 |
+| IPv4 `DeletePersist` | 5.1 µs | 9.5 KB | 8 |
+| IPv6 `InsertPersist` | 3.0 µs | 5.6 KB | 14 |
+| IPv6 `DeletePersist` | 3.1 µs | 5.6 KB | 13 |
 
 IPv6 paths are longer, hence more allocations, but the IPv6 root is far
 less crowded than the IPv4 root, so less is copied. A persistent update
@@ -140,10 +140,10 @@ tables on an AMD EPYC 9275F, one core, time and memory allocated per batch:
 
 | batch of 1,000 updates | as persistent updates | as one transaction | in place, for reference |
 |---|---:|---:|---:|
-| IPv4, random routes | 5.4 ms, 9.5 MB | 1.5 ms, 2.2 MB | 26 µs |
-| IPv4, neighboring routes | 4.4 ms, 8.9 MB | 57 µs, 33 KB | 18 µs |
-| IPv6, random routes | 3.0 ms, 5.3 MB | 0.95 ms, 1.3 MB | 54 µs |
-| IPv6, neighboring routes | 1.8 ms, 3.6 MB | 115 µs, 58 KB | 34 µs |
+| IPv4, random routes | 5.3 ms, 9.6 MB | 1.5 ms, 2.3 MB | 27 µs |
+| IPv4, neighboring routes | 4.5 ms, 9.0 MB | 58 µs, 33 KB | 18 µs |
+| IPv6, random routes | 3.0 ms, 5.4 MB | 0.97 ms, 1.4 MB | 55 µs |
+| IPv6, neighboring routes | 1.9 ms, 3.7 MB | 114 µs, 60 KB | 33 µs |
 
 Random routes still spread over many paths, the transaction saves a
 factor of about four in memory and is three to four times faster.

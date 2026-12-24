@@ -3,10 +3,10 @@
 > **In short:** a lookup in a full Internet table takes 8 to 37 ns. That
 > leaves no room for a single unnecessary function call or heap
 > allocation. In Go this mostly means one thing: **inlining**. This chapter
-> shows how the Go compiler decides what to inline, why generics and one
-> blank import matter, how a test checks the machine code, how to write
-> benchmarks that measure what users run, and which ideas were measured and
-> thrown away.
+> shows how the Go compiler decides what to inline, why generics and
+> imports matter, how to check the machine code, how to write benchmarks
+> that measure what users run, and which ideas were measured and thrown
+> away.
 
 ## The budget
 
@@ -118,95 +118,45 @@ that instantiates it**. If your program uses `bart.Table[int]`, the walk of
 decisions made there.
 
 That has a surprising consequence. `Table.Lookup` calls
-`n.Prefixes.AndTop(…)`. `Prefixes` holds a sparse array, `AndTop` is a
-method of the `BitSet256` embedded in it, from package `internal/bitset`.
-Package `bart` does not import `bitset` itself, only through `nodes` and
-`lpm`. Compiled like that, **`AndTop` is not inlined**, neither in `bart`
-nor in your package. The same happened to `Overlaps` (cost 42) and to
-several bitset methods in `internal/nodes`.
+`n.Prefixes.AndTop(…)`, a method of the `BitSet256` embedded in the sparse
+array, from package `internal/bitset`. Its cost is below 80, and yet it
+was a real call as long as `bart` imported `bitset` only indirectly,
+through `nodes` and `sparse`. The same happened to `Overlaps` (cost 42),
+in `bart` and in the packages of the users.
 
-The fix is one blank import in `doc.go`:
+To inline a function the compiler needs its body, and it reads bodies only
+from the export data of the packages it imports. A package exports the
+bodies of its own functions, and those of foreign functions **that it
+inlined somewhere itself**
+([`exportBody`](https://github.com/golang/go/blob/go1.24.7/src/cmd/compile/internal/noder/linker.go#L219)
+in the compiler). `nodes` and `sparse` call the bitset methods only in
+generic code. That code is not compiled in its own package, so nothing is
+inlined there and no body is passed on: `bart` got it from nowhere.
 
-```go
-import (
-	// Inlining: the compiler inlines a function only if it has its body,
-	// and it reads bodies only from the export data of the packages it
-	// imports. A package passes on the body of a foreign function only if
-	// it inlined that function itself (exportBody in
-	// cmd/compile/internal/noder/linker.go). nodes and sparse call the
-	// BitSet256 methods only in generic code, which is compiled here, not
-	// there, so they pass no bodies on. Without this import Overlaps in
-	// Table.Contains, AndTop in Table.Lookup, Test in nodes.Find and more
-	// are real calls, here and in the packages of the users (Table[int]).
-	// With it, bart inlines them and passes the bodies on to the users.
-	// TestInlinedHotPath fails without it.
-	_ "github.com/gaissmai/bart/internal/bitset"
-)
-```
-
-![One blank import decides the inlining](images/blank-import.svg)
-
-With it, all bitset methods are inlined, in `bart` and in the package of
-the user. This was checked with Go 1.24 in both places: in the assembly of
-`bart` and of a small program that uses `Table[int]`.
-
-The reason is the second condition, the body. The compiler reads inline
-bodies only from the export data of the packages it imports. Which bodies
-a package puts into its export data is decided in
-[`exportBody`](https://github.com/golang/go/blob/go1.24.7/src/cmd/compile/internal/noder/linker.go#L219): the bodies of its own functions,
-and the bodies of foreign functions **that it inlined somewhere itself**.
-The comment there even names the remedy: *"in the worst case, adding a
-blank import ensures the function body is available for inlining."*
-
-For BART that means:
-
-- `nodes` and `sparse` call `Overlaps` only in generic code. Generic code
-  is not compiled in its own package, so nothing is inlined there, and
-  the body of `Overlaps` is not passed on.
-- Without the blank import, `bart` gets the body from nowhere. Cost 42
-  doesn't help, there is nothing to copy.
-- With the blank import, `bart` reads the export data of `bitset` itself
-  and inlines `Overlaps`. Because it did, it passes the body on in its own
-  export data, and **your package gets it from `bart`**, without ever
-  importing `bitset`.
-
-Such a mistake shows up nowhere in `-m`. Noticing it is the job of the next
-test.
+The remedy is an import. If `bart` imports `bitset` itself, it reads the
+bodies, inlines them, and passes them on in its own export data: **your
+package gets them from `bart`**, without ever importing `bitset`. For a
+while that was a blank import only for this purpose. Today the
+[frozen tables](Frozen-Tables) use `bitset` directly, and their import
+does it for the whole package.
 
 ## Trust the machine code, not the diagnostics
 
 `-gcflags=-m` prints `can inline Overlaps with cost 42`. That only says
 that the function *may* be inlined. Whether a particular call site in a
 particular package really got the body is a different question, as the
-blank import shows. A test on the `-m` output would have missed it.
+missing import shows. Only the machine code has the answer:
 
-So `TestInlinedHotPath` reads the **assembly**:
+```
+go build -gcflags=-S . 2>&1 | grep -E 'TEXT|CALL'
+```
 
-![The inliner test reads the assembly](images/inline-test.svg)
-
-It runs `go build -gcflags=-S .` and parses the output: every `TEXT` line
-starts a function, every `CALL` inside it is a call that was not inlined.
-Generic functions appear once per shape, the test merges them. Two rules:
-
-1. **No function calls the small helper packages** `bitset`, `sparse`,
-   `art`, `lpm` and `allot`. A short allow list names the exceptions with
-   a reason: `InsertAt`, `DeleteAt` and `DeleteMany` of the sparse array
-   shift the items, they are on the write path and too large to inline;
-   `AllEnumerate` runs in the iterators, off the hot path.
-2. **`Contains` and `Lookup` of `Table` and `Frozen` call nothing** but
-   the runtime (panics, stack growth) and `math/bits` (the `POPCNT`
-   fallback, see below). The whole trie walk is one function, the leaf
-   check included.
-
-Two details make the test cheap. It does not pass `-o`: without it, `go
-build` replays the compiler output from the build cache, so a second run
-costs almost nothing. With `-o`, a cached build prints no assembly at all.
-And the test only runs on amd64 and arm64, where the machine code was
-checked.
-
-The test fails if someone removes the blank import, adds a helper that is
-too large, or a new Go version changes its inliner. Then it is time to look
-again, before users notice.
+Every `TEXT` line starts a function, every `CALL` below it is a call that
+was not inlined. Generic functions appear once per shape. In `Contains`
+and `Lookup` of `Table` and `Frozen` only calls into the runtime (panics,
+stack growth) and into `math/bits` (the `POPCNT` fallback, see below) are
+left: the whole trie walk is one function, the leaf check included. A new
+Go version may change its inliner, then it is time to look again.
 
 ### POPCNT and GOAMD64
 
@@ -215,7 +165,7 @@ amd64 that is a single `POPCNT` instruction, but only CPUs from about 2008
 on have it. With the default `GOAMD64=v1` the compiler therefore checks
 a CPU flag before every `POPCNT` and keeps a call to the software fallback.
 With `GOAMD64=v3` it may assume the instruction: in `Table.Contains` the
-flag tests and the fallback call disappear, the function shrinks from 1,143
+flag tests and the fallback call disappear, the function shrinks from 1,031
 to 901 bytes. **Build with `GOAMD64=v3` or higher** for the numbers that
 matter. The benchmarks in the README are run with `GOAMD64=v4`.
 
@@ -281,12 +231,13 @@ a known range:
   `[4]uint8`, are read with that same word index, without checks. Only the
   index into the items slice is checked, its length is known only at run
   time.
-- In `Delete`, `f.sp&depthMask` before `f.path[...] = frame{...}` proves
-  that the index fits into the path of 16 frames that the delete keeps
-  for the cleanup on its way back, and the check disappears. For
-  `octets[d]` in `Lookup` and `Contains` it stays: the slice has 4 or 16
-  bytes, the compiler cannot know which. That check is a compare of two
-  registers and is always predicted correctly.
+- In `Find`, the walk that `Get`, `Delete` and `Modify` share,
+  `f.sp&depthMask` before `f.path[...] = frame{...}` proves that the index
+  fits into the path of 16 frames that the delete keeps for the cleanup on
+  its way back, and the check disappears. For `octets[d]` in `Lookup` and
+  `Contains` it stays: the slice has 4 or 16 bytes, the compiler cannot
+  know which. That check is a compare of two registers and is always
+  predicted correctly.
 
 `-gcflags=-d=ssa/check_bce` lists all checks that remain.
 
@@ -326,9 +277,9 @@ A few more rules, each learned the hard way:
 
 - **Names in key=value form.** A benchmark is named like
   `BenchmarkLookup/ip=v4/data=tier1/probe=match/op=Contains/impl=Lite`.
-  `benchstat` can then put any key into the columns: `-col /impl` compares
-  `Table` and `Lite`, `-row /ip,/probe -col /op` gives the matrix of the
-  README.
+  `benchstat` can then put any key into the rows and columns:
+  `-row /op,/ip,/probe -col /impl` gives the tables of the README, with
+  `Table` or `Lite` beside its frozen copy.
 - **`-bench` splits at the slashes.** Each part of the pattern matches one
   level of the name, an empty part matches anything:
   `-bench='^BenchmarkTxn$////impl=Table'`.
@@ -545,12 +496,12 @@ For anyone who writes a hot path in Go:
 
 - Keep the helpers on the hot path below cost 80, check with `-gcflags=-m=2`.
 - Import the packages whose functions you want inlined, a blank import is
-  enough.
+  enough if you don't need them otherwise.
 - Write short fixed-size loops out by hand, as long as the cost stays
   below 80, and let the compiler prove your indices (fixed arrays, masks).
 - Write the hot loop in the function the user calls, not one call further.
 - Check the inlining in the machine code (`-gcflags=-S`) of the package
-  where the generic code is instantiated, and do it in a test.
+  where the generic code is instantiated.
 - Inlining decides about allocations, too: check `-benchmem` for 0
   allocations.
 - Keep few variables live across the hot loop.

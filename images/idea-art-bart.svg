@@ -242,7 +242,7 @@
 <rect x="693" y="308" width="22" height="24" rx="4" class="bx"/>
 <text x="704" y="325" class="tm" text-anchor="middle">0</text>
 <text x="730" y="325" class="ts" text-anchor="start">2³ − 1 = 7 prefixes</text>
-<text x="500" y="352" class="ts" text-anchor="start">LookupTbl[5]: the ancestors of index 13, precomputed:</text>
+<text x="500" y="352" class="ts" text-anchor="start">LookupTbl[6]: 6 and its ancestors, precomputed (6 = 13 &gt;&gt; 1):</text>
 <text x="496" y="378" class="tb" text-anchor="middle">&amp;</text>
 <rect x="511" y="360" width="22" height="24" rx="4" class="bx"/>
 <text x="522" y="377" class="tmd" text-anchor="middle">–</text>

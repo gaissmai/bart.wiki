@@ -139,7 +139,7 @@ counted by their entries, prefixes plus occupied slots:
 | 65 to 256 | 6,233 | 579 |
 | more than 256 | 45 | 16 |
 
-The fullest node has 416 entries in IPv4 and 400 in IPv6, of 512
+The fullest node has 416 entries in IPv4 and 400 in IPv6, of 511
 possible. Uncompressed, the 25,657 nodes of the IPv4 table alone would
 take 100 MiB; BART needs 29 MiB for the whole table, with a pointer as
 payload for every prefix.
@@ -149,10 +149,11 @@ the slot is occupied, one popcount for its position, one load.
 
 **This is the balance in BART's name.** The uncompressed ART node finds a
 slot with a single array access, as fast as it gets, but pays with 4 KiB
-per node. BART pays one popcount per step and needs about a twentieth of
-the memory. It gives up the last bit of speed for a large gain in memory,
-and with millions of prefixes, memory that fits into the caches also makes
-the lookups fast again.
+per node. BART pays one popcount per step and needs, values included, less
+than a third of that memory for the full IPv4 table and less than a tenth
+for the IPv6 table. It gives up the last bit of speed for a large gain in
+memory, and with millions of prefixes, memory that fits into the caches
+also makes the lookups fast again.
 
 But some nodes would still be wasteful: a node with a single entry, just to
 carry one prefix further down. The next chapter removes them.

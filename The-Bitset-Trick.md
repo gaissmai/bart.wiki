@@ -80,20 +80,22 @@ leading zeros) per word:
 This is the code at the end of BART's `Lookup`, slightly shortened:
 
 ```go
-// the longest stored prefix in this node that covers the octet
-if top, ok := n.Prefixes.AndTop(&lpm.LookupTbl[art.OctetToIdx(octet)]); ok {
+// does a stored prefix in this node cover the octet, and which is the longest?
+if n.Prefixes.Covers(octet) {
+	top, _ := n.Prefixes.AndTop(&lpm.LookupTbl[art.OctetToIdx(octet)])
 	return n.Prefixes.MustGet(top), true
 }
 ```
 
 `AndTop` is "AND, then the highest set bit", its sibling `Overlaps` is
 "AND, then test for non-zero", the question whether *any* stored prefix
-covers the octet. Both are a handful of instructions without a loop and
-without data-dependent branches, and the Go compiler inlines them.
+covers the octet. `Overlaps` has no loop and no branch, `AndTop` looks at
+the four words from the top and stops at the first hit. Both are a handful
+of instructions, and the Go compiler inlines them.
 
-For that second question, asked on the way down, BART even keeps the
-answer ready: each node has a bitset of the octets its prefixes cover,
-one bit per octet ([chapter 5](Popcount-Compression#the-node)). `Overlaps`
+For that second question BART even keeps the answer ready, `Covers` in the
+code above: each node has a bitset of the octets its prefixes cover, one
+bit per octet ([chapter 5](Popcount-Compression#the-node)). `Overlaps`
 is still the tool where no such bitset exists, for instance when two
 tables are compared.
 

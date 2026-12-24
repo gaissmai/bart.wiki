@@ -9,7 +9,7 @@ specific prefix that contains it, in 10 to 40 nanoseconds.
 The *balanced* in the name is not about balancing a tree. It is the
 balance between speed and memory: BART does not chase the last nanosecond
 that plain arrays in every node would give, at many times the memory.
-It aims for very good speed with very little memory, about 19 to 28 bytes
+It aims for very good speed with very little memory, about 19 to 29 bytes
 per IPv4 prefix.
 
 This wiki explains what makes BART fast and small, and how it works inside.
@@ -96,7 +96,7 @@ more or less memory, see
 
 The lookup times are the warm case: 1,024 probe addresses that repeat in a
 random order, the touched part of the table stays in the CPU caches. With
-random addresses over the whole IPv4 table, `Lookup` takes about 45 ns; the table fits
+random addresses over the whole IPv4 table, `Lookup` takes about 40 ns; the table fits
 into the L3 cache of the EPYC. See
 [What the numbers mean](Performance-Engineering-in-Go#what-the-numbers-mean-caches).
 

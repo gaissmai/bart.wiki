@@ -428,14 +428,14 @@ Freezing the full IPv4 table takes about 50 ms with pointer values, 14 ms
 for a `Lite`; with pointers every value stored costs a write barrier of
 the garbage collector.
 
-An address with a match is found 33% faster for IPv4 and 28% for IPv6,
-in the caches. An address without a match rarely gets past the first
-levels, in the `Table` as in the frozen copy, the gain is small. Where
-the table no longer fits into the caches, the frozen copy is more than
-twice as fast over the whole table, with half the memory. Direct pointing
-is worth a quarter to a third at every size. For IPv6 hits `Contains`
-gains little: the early stop of `Table.Contains` at the first match pays
-off there about as much as the missing branch.
+An address with a match is found 33% faster for IPv4 and 28% for IPv6, in
+the caches. An address without a match gains little: its walk mostly ends
+at an empty slot, without loading an item or a value, and that is cheap in
+the `Table` too. Over the whole table, where L1 and L2 are too small, the
+frozen copy is more than twice as fast, with half the memory. Direct
+pointing is worth a quarter to a third at every size. For IPv6 hits
+`Contains` gains little: the early stop of `Table.Contains` at the first
+match pays off there about as much as the missing branch.
 
 The gap to a pure forwarding structure like Poptrie gets smaller, but does
 not close: Poptrie resolves 18 bits instead of 16 and has 16-bit leaves
@@ -462,9 +462,9 @@ walk goes down before it misses. Time per lookup:
 | IPv6 miss | 31.6 → 28.2 ns, −11% | |
 
 The frozen copy is faster in every group, most for the IPv4 /17–/24,
-where 688k of the 1.08M IPv4 routes lie: direct pointing resolves the
-first two octets, of three nodes one is left. Its chase of 46.6 ns is the
-48.5 ns of the cache sweep over the whole table.
+where 1.06M of the 1.08M IPv4 routes lie: direct pointing resolves the
+first two octets, of three nodes one is left. Its chase of 46.6 ns is
+close to the 48.5 ns of the cache sweep over the whole table.
 
 What a level costs shows in the latency, the step from one group to the
 next:
@@ -475,18 +475,23 @@ next:
 | IPv6 /17–/32 → /33–/40 | +11.7 ns | +12.1 ns |
 | IPv6 /33–/40 → /41–/48 | +24.6 ns | +15.0 ns |
 
-For IPv4 the `Table` adds two nodes that are not in the caches, the
-frozen copy one; each costs almost 30 ns, a load from L3 or main memory.
-The upper IPv6 nodes, of 263k routes, are more often in the caches, a
-level costs 12 to 15 ns there.
+For IPv4 both walks add the same node, the one at depth 2. In the `Table`
+it costs twice as much: the node, its items and the fringe or leaf with
+the value are separate objects on the heap, in the frozen copy they lie in
+flat arrays of half the size. The IPv6 table is smaller, with 263k routes
+more of it is in the caches: a level costs 12 to 15 ns in the frozen copy,
+12 to 25 ns in the `Table`.
 
 Independent lookups gain more than dependent ones: a frozen lookup has
 fewer instructions, more of them fit into the window of the CPU at once,
-and their cache misses overlap. A miss near an IPv4 route lies in a
-sparse region and ends after one or two octets, for the frozen copy
-mostly in `dir`. A miss near an IPv6 route goes down to the depth of a
-/48 before it ends, direct pointing saves only the first two octets of
-it.
+and their cache misses overlap.
+
+A miss is cheap, although it goes about as deep as a match: 90% of the
+IPv4 misses end in a node at depth 2, the IPv6 misses at depth 3 to 5. But
+nine of ten or more end at an empty slot, and to see that, the node is
+enough, no item and no value is loaded. The nodes are the smaller part of
+the memory, 4 of 31 MB in the IPv4 table. So there is little to save for
+the frozen copy, 11 to 13%.
 
 ## How it came about
 

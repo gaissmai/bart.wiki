@@ -80,12 +80,12 @@ suggests. BART stores the jump in a separate small object in the slot
 instead, for three reasons:
 
 - **Only jumps pay.** A base needs the address and its length, 24 bytes
-  with alignment. Every node would grow from 128 to 152 bytes, which Go
-  allocates in its 160-byte size class: 25% more per node. Measured with
-  the Tier-1 tables, that is 4% more memory per prefix for IPv4, where the
-  fringes dominate, and 11% for IPv6. But the IPv4 table has one skip for
-  25,657 nodes, the IPv6 table 2,189 skips for 36,271 nodes. A skip object
-  costs 32 bytes, and only where a jump is.
+  with alignment. Every node would grow from 160 to 184 bytes, which Go
+  allocates in its 192-byte size class: 20% more per node. For the Tier-1
+  tables, with a pointer as payload, that adds up to 3% more memory per
+  prefix for IPv4, where the fringes dominate, and 8% for IPv6. But the
+  IPv4 table has one skip for 25,657 nodes, the IPv6 table 2,189 skips for
+  36,271 nodes. A skip object costs 32 bytes, and only where a jump is.
 - **No extra test on the common path.** A lookup already looks at the type
   of each slot content: node, leaf or fringe. A skip is just one more case
   of the same type switch, and plain edges run exactly the code they would

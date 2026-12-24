@@ -6,8 +6,9 @@
 > of the ART indices for the precomputed tables. Beyond the answers, the
 > tests check what no lookup reveals: that the structure is canonical,
 > that persistent updates leave old versions alone, that lookups don't
-> allocate and that the hot path stays inlined. A fuzzer writes the
-> sequences of operations that nobody thought of.
+> allocate and that the helpers of the hot path stay small enough to be
+> inlined. A fuzzer writes the sequences of operations that nobody thought
+> of.
 
 ## What can go wrong
 
@@ -26,7 +27,8 @@ many ways to fail, and only some of them show up as a wrong answer:
   into a node that an older version still uses. Readers of the old version
   suddenly see the new route, or half of it.
 - **Wrong counters.** `Size` drifts after a `Union` with duplicates.
-- **A slow path.** A lookup allocates, or a helper is no longer inlined.
+- **A slow path.** A lookup allocates, or a helper gets too large to be
+  inlined.
   Correct, but no longer what BART promises.
 
 Each of these needs its own kind of test.
@@ -263,7 +265,7 @@ go test -run='^$' -fuzz='^FuzzTableOps$' -fuzztime=30m .
 If it finds something, Go stores the input in `testdata/fuzz`, and from
 then on every `go test` runs it as a regression test.
 
-## Allocations and machine code
+## Allocations and inlining
 
 Two promises of BART are about cost, not correctness, and they are tested
 like correctness:
@@ -274,11 +276,11 @@ like correctness:
   nothing. A transaction of 2,000 updates must allocate less than half of
   what the same updates as persistent operations allocate. These tests run
   serially: `AllocsPerRun` counts the allocations of the whole process.
-- **Inlining.** `TestInlinedHotPath` reads the machine code and fails if
-  a helper on the hot path becomes a real call, see
+- **Inlining.** Tests in `internal/bitset` and `internal/sparse` compile
+  the package with `-gcflags=-m=2` and fail if one of the important methods
+  gets too large to be inlined. Whether they really are inlined into the
+  lookups shows only the machine code, see
   [chapter 12](Performance-Engineering-in-Go#trust-the-machine-code-not-the-diagnostics).
-  Smaller tests in `internal/bitset` and `internal/sparse` watch the inline
-  costs of the most important methods.
 
 ## Examples are tests
 
@@ -291,11 +293,11 @@ silently break.
 
 | | |
 |---|---:|
-| test functions | 235 |
+| test functions | 238 |
 | examples, all with checked output | 10 |
 | fuzz targets | 7 |
 | coverage, package `bart` | 98.1 % |
-| coverage, `internal/nodes` | 94.8 % |
+| coverage, `internal/nodes` | 94.0 % |
 | coverage, `bitset`, `sparse`, `art`, `value` | 100 % |
 
 Coverage alone proves little; a line can run without being checked. It is

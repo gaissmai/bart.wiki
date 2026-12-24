@@ -240,9 +240,9 @@ prefixes in the order they are stored. But `AllSorted`, `Subnets` and
 Two steps make that possible without sorting:
 
 1. **rank instead of index.** `art.RankOfIdx` gives every index its
-   position in the CIDR order of the stride, from a table built once
-   (chapter 3). Setting the ranks in a bitset and reading them back yields
-   the prefixes in address order.
+   position in the CIDR order of the stride, from a table built once.
+   Setting the ranks in a bitset and reading them back yields the prefixes
+   in address order.
 2. **merge with the slots.** The occupied slots are already in octet order.
    Prefixes and slots are merged like two sorted lists: slots below the
    first octet of the next prefix come first, a slot with the same octet

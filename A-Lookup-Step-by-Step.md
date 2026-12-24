@@ -240,17 +240,17 @@ and a lookup without a match walked all the way back. Without the covered
 bit, asking every node on the way down with an AND against
 `lpm.LookupTbl` instead was faster in the caches but up to a third
 slower in throughput over a whole table, where the prefixes of each node
-on the way are one more memory access (chapter 14 has the measurements).
+on the way are one more memory access (chapter 12 has the measurements).
 With the covered bit, and asking only the nodes the walk leaves, the walk
 with `best` is faster than the stack everywhere: a lookup on the Tier-1
 tables 6 to 42% in the caches, and at least as fast over the whole
 table.
 
-In real tables the paths are short. In the Tier-1 IPv4 table, 1,065,889
-of the 1,079,475 prefixes are held by a node two edges below the root, the
-/17 to /24 routes; on average a prefix is 1.99 edges away. In the IPv6
-table it is 4.41 edges, although the nodes that hold the prefixes are
-4.50 octets deep on average: the skip edges save the difference. (The
+In real tables the paths are short. In the Tier-1 IPv4 table, 1,065,889 of
+the 1,079,475 prefixes are held by a node two edges below the root, nearly
+all of them /17 to /24 routes; on average a prefix is 1.99 edges away. In
+the IPv6 table it is 4.41 edges, although the nodes that hold the prefixes
+are 4.50 octets deep on average: the skip edges save the difference. (The
 numbers come from the internal statistics of the trie, `Stats` in
 `internal/nodes`.)
 

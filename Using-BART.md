@@ -115,7 +115,7 @@ So:
   place; store a new one instead, see [the rules](#rules).
 
 A frozen copy stores the values the same way, once per prefix and fringe,
-but without the overhead of the nodes: 14 instead of 28 bytes per IPv4
+but without the overhead of the nodes: 14 instead of 29 bytes per IPv4
 prefix with `*Route`, 6 instead of 19 for a `Lite`.
 
 ## Which method answers which question
@@ -351,15 +351,15 @@ From the measurements in this wiki, for the full Tier-1 tables:
 | `Contains`, warm, `Lite` / `LiteFrozen` | 15 / 10 ns | 27 / 26 ns |
 | `Lookup`, warm, `Table` / `Frozen` | 18 / 12 ns | 38 / 27 ns |
 | `Lookup`, random addresses over the whole table, `Table` / `Frozen` | about 39 / 19 ns | |
-| one persistent update | 5.1 µs | 2.9 µs |
-| 1,000 neighboring updates in one transaction | 57 µs | 115 µs |
+| one persistent update | 5.0 µs | 3.0 µs |
+| 1,000 neighboring updates in one transaction | 58 µs | 114 µs |
 | `Freeze` of the whole table, `Lite` / `Table[*T]` | 14 / 50 ms | 12 / 21 ms |
 
 The times are from an AMD EPYC 9275F, see [Home](Home) and
 [12. Performance Engineering in Go](Performance-Engineering-in-Go#what-the-numbers-mean-caches)
 for what "warm" means. The whole IPv4 table fits into the L3 cache of a
 server CPU. On a laptop with a small L3, lookups over the whole table take
-about four times as long.
+three to four times as long.
 
 Build with `GOAMD64=v3` or higher on amd64: the rank computation then uses
 the `POPCNT` instruction directly.
@@ -392,7 +392,7 @@ lock, so more cores should add up, but I have not measured that.
 - Questions, ideas and bugs: [issues](https://github.com/gaissmai/bart/issues).
   Please open an issue before sending a pull request.
 
-And if you want to know why a lookup takes 9 nanoseconds, start at
+And if you want to know what happens in these few nanoseconds, start at
 [1. Longest Prefix Match](Longest-Prefix-Match).
 
 ---
