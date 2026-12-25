@@ -240,7 +240,7 @@ every prefix, copies its value into every entry below it, down to the
 fringe indices, that has no longer prefix of its own, so that a lookup
 reads one entry, the fringe of its octet. The price is paid by the
 updates. In the example of
-[The Idea Behind BART](The-Idea-Behind-BART#what-art-does), with
+[The Idea Behind BART](The-Idea-Behind-BART#what-art-does-with-it-allotment), with
 stride 3, A at index 3 and B at index 6:
 
 1. Insert A: A goes into its own entry and all six below it, 6, 7, 12,

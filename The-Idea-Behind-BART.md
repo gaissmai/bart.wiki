@@ -28,39 +28,59 @@ The idea that started BART was a chain of four steps: **ART → bitset →
 lookup tables and AND → the same bitset for popcount.** The rest came
 during the development, as I will show below.
 
-## What ART does
+## The heart of ART: one function
 
-ART numbers the prefixes inside a node like a binary heap: `/0` is 1, the
-two `/1` prefixes are 2 and 3, the four `/2` prefixes 4 to 7, and so on.
-The number of a prefix, its **base index**, is its prefix bits with a 1
-in front, and the position of that 1 is the length. The octets get the numbers after the
-prefixes, and the tree structure is a division by 2:
+ART gives every prefix inside a node a number, its **base index**. One
+function computes it, everything else follows from it:
 
-```text
-index of a prefix    = 2^len + bits       bits: the len prefix bits
-index of an octet o  = 2^stride + o
-parent of index i    = i / 2
+```go
+// baseIndex returns the number of the prefix key/len within a stride.
+func baseIndex(key, len int) int {
+	return 1<<len | key>>(stride-len)
+}
 ```
 
-With stride 8 the `/7` prefixes get the indices 128 to 255, and the
-octets 256 to 511. The prefixes that cover a prefix or an octet are the
-ancestors of its index: *i*/2, *i*/4, …, 1. Chapter 3 explains the
-[base index](ART-Base-Index) in detail.
+The shift to the right leaves the `len` bits of the prefix, and `1<<len`
+puts a 1 in front of them. Why the 1? `0₂`, `00₂` and `000₂` all have the
+value 0, but they are three different prefixes. With the 1 in front they
+are `10₂`, `100₂` and `1000₂`, three different numbers: the position of the
+1 is the length.
 
-Classic ART stores the node as an array over all these positions and
+Three prefixes with a stride of 3, so that the numbers stay small:
+
+| | bits | call | index |
+|---|---|---|---|
+| prefix A | `1₂` | `baseIndex(100₂, 1)` | `11₂` = 3 |
+| prefix B | `10₂` | `baseIndex(100₂, 2)` | `110₂` = 6 |
+| key 5 | `101₂` | `baseIndex(101₂, 3)` | `1101₂` = 13 |
+
+The key of a lookup needs no rule of its own, it is the prefix with the
+full length. And now the tree comes for free:
+
+- **One bit more or less.** A prefix one bit longer has one bit more at
+  the end of its index, `2i` or `2i+1`, one bit shorter it is `i>>1`. So
+  the numbers form a complete binary tree, numbered like a heap, with the
+  `/0` as root 1.
+- **The covering prefixes** of index *i* are its ancestors,
+  `i>>1, i>>2, …, 1`: for key 5 the indices 6, 3 and 1, so both B and A
+  cover it.
+- **A longer prefix has a larger index** than every prefix that covers it:
+  B with 6 is the longest match, not A with 3.
+
+With stride 8 the key is an octet of the address, the prefixes `/0` to
+`/7` get the indices 1 to 255 and the octets 256 to 511.
+In BART the function is `art.PfxToIdx`, for `/0` to `/7` only, as I will
+show below. [Chapter 3](ART-Base-Index) derives all this step by step.
+
+## What ART does with it: allotment
+
+Classic ART stores the node as an array over all these indices and
 **allots** every prefix: its value is copied into every position below it
 that has no longer prefix of its own. A lookup then reads one entry, the
-one of the octet, and has the longest match at once.
+one of the key, and has the longest match at once.
 
-The drawing shows a node with stride 3 instead of 8, so that it fits.
-Both sides hold the same two prefixes and look up the same key, the 3
-bits of the address in this stride; with stride 8 the key is the octet:
-
-| | bits | length | index |
-|---|---|---:|---|
-| prefix A | `1₂` | 1 | 2¹ + 1₂ = 3 |
-| prefix B | `10₂` | 2 | 2² + 10₂ = 6 |
-| key 5 | `101₂` | 3 | 2³ + 101₂ = 13 |
+The drawing shows the node with the prefixes A and B from above, on both
+sides, and the lookup of key 5:
 
 ![ART with allotment and BART with bitsets, for one node](images/idea-art-bart.svg)
 
